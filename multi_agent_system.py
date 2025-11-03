@@ -1,0 +1,650 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+多Agent协作系统
+将搜索、下载、分析、报告生成等任务分配给不同的专业化Agent
+"""
+
+import os
+import json
+import logging
+import threading
+from pathlib import Path
+from typing import List, Dict, Optional, Callable
+from dataclasses import dataclass, field
+from datetime import datetime
+from openai import OpenAI
+from llm_paper_agent import Paper, LLMPaperAgent
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class AgentMessage:
+    """Agent之间的消息"""
+    sender: str
+    receiver: str
+    message_type: str  # 'task', 'result', 'status', 'error'
+    content: Dict
+    timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
+
+
+class BaseAgent:
+    """基础Agent类"""
+    
+    def __init__(self, name: str, coordinator=None):
+        self.name = name
+        self.coordinator = coordinator
+        self.status = 'idle'  # idle, running, completed, error
+        self.result = None
+        self.error = None
+        
+    def execute(self, task_data: Dict) -> Dict:
+        """执行任务（子类需要实现）"""
+        raise NotImplementedError
+    
+    def send_message(self, receiver: str, message_type: str, content: Dict):
+        """向其他Agent发送消息"""
+        if self.coordinator:
+            message = AgentMessage(
+                sender=self.name,
+                receiver=receiver,
+                message_type=message_type,
+                content=content
+            )
+            self.coordinator.route_message(message)
+    
+    def log(self, message: str, level='info'):
+        """记录日志"""
+        log_func = getattr(logger, level, logger.info)
+        log_func(f"[{self.name}] {message}")
+
+
+class SearchAgent(BaseAgent):
+    """搜索Agent - 专门负责搜索论文和数据集"""
+    
+    def __init__(self, serpapi_key: str = None, coordinator=None):
+        super().__init__('SearchAgent', coordinator)
+        self.serpapi_key = serpapi_key
+        self.base_agent = None  # 复用LLMPaperAgent的搜索功能
+    
+    def execute(self, task_data: Dict) -> Dict:
+        """执行搜索任务"""
+        self.status = 'running'
+        self.log(f"开始搜索: {task_data.get('keywords')}")
+        
+        try:
+            keywords = task_data.get('keywords', '')
+            search_type = task_data.get('search_type', 'papers')
+            max_items = task_data.get('max_papers', 3)
+            
+            # 初始化基础Agent（仅用于搜索）
+            if not self.base_agent:
+                # 需要一个临时的API key，实际搜索不需要LLM
+                temp_key = 'sk-temp'  # 临时key，搜索不需要LLM API
+                # 从coordinator获取输出目录（搜索阶段不需要，但保持一致性）
+                output_dir = None
+                if self.coordinator:
+                    output_dir = getattr(self.coordinator, 'output_dir', None)
+                self.base_agent = LLMPaperAgent(temp_key, self.serpapi_key, max_workers_download=3, max_workers_analysis=2, output_dir=output_dir)
+            
+            # 执行搜索
+            if search_type == 'papers':
+                papers = self.base_agent.search_papers(keywords, max_items)
+            elif search_type == 'datasets':
+                papers = self.base_agent.search_datasets(keywords, max_items)
+            else:
+                raise ValueError(f"未知的搜索类型: {search_type}")
+            
+            self.status = 'completed'
+            self.result = {
+                'papers': papers,
+                'search_type': search_type,
+                'keywords': keywords
+            }
+            self.log(f"搜索完成，找到 {len(papers)} 个结果")
+            return self.result
+            
+        except Exception as e:
+            self.status = 'error'
+            self.error = str(e)
+            self.log(f"搜索失败: {e}", 'error')
+            raise
+
+
+class DownloadAgent(BaseAgent):
+    """下载Agent - 专门负责下载PDF文件"""
+    
+    def __init__(self, coordinator=None, output_dir=None, username=None, conversation_number=None):
+        super().__init__('DownloadAgent', coordinator)
+        self.base_agent = None
+        self.output_dir = output_dir  # 用户专属输出目录
+        self.username = username  # 用户名（用于文件前缀）
+        self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
+    
+    def execute(self, task_data: Dict) -> Dict:
+        """执行下载任务"""
+        self.status = 'running'
+        papers = task_data.get('papers', [])
+        search_type = task_data.get('search_type', 'papers')
+        
+        self.log(f"开始下载 {len(papers)} 个文件")
+        
+        try:
+            if not self.base_agent:
+                temp_key = 'sk-temp'
+                self.base_agent = LLMPaperAgent(
+                    temp_key, 
+                    None, 
+                    max_workers_download=3, 
+                    max_workers_analysis=2,
+                    output_dir=self.output_dir,
+                    username=self.username,
+                    conversation_number=self.conversation_number
+                )
+                self.base_agent.papers = papers
+            
+            downloaded_files = []
+            if search_type == 'papers':
+                # 只有论文需要下载PDF
+                downloaded_files = self.base_agent.download_papers()
+            
+            self.status = 'completed'
+            self.result = {
+                'papers': papers,
+                'downloaded_files': downloaded_files,
+                'search_type': search_type
+            }
+            self.log(f"下载完成，成功下载 {len(downloaded_files)} 个文件")
+            return self.result
+            
+        except Exception as e:
+            self.status = 'error'
+            self.error = str(e)
+            self.log(f"下载失败: {e}", 'error')
+            raise
+
+
+class AnalysisAgent(BaseAgent):
+    """分析Agent - 专门负责使用LLM进行分析"""
+    
+    def __init__(self, deepseek_api_key: str, coordinator=None, max_workers: int = 2, output_dir=None, username=None, conversation_number=None):
+        super().__init__('AnalysisAgent', coordinator)
+        self.api_key = deepseek_api_key
+        self.max_workers = max_workers  # 并行分析的工作线程数
+        self.output_dir = output_dir  # 用户专属输出目录
+        self.username = username  # 用户名（用于文件前缀）
+        self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
+        self.client = OpenAI(
+            api_key=deepseek_api_key,
+            base_url="https://api.deepseek.com"
+        )
+        self.base_agent = None
+    
+    def execute(self, task_data: Dict) -> Dict:
+        """执行分析任务"""
+        self.status = 'running'
+        papers = task_data.get('papers', [])
+        search_type = task_data.get('search_type', 'papers')
+        
+        self.log(f"开始分析 {len(papers)} 个项目")
+        
+        try:
+            # 每次都重新创建，确保papers是最新的（传递并发配置和输出目录）
+            # 从coordinator获取输出目录和用户信息
+            output_dir = None
+            username = None
+            conversation_number = None
+            if self.coordinator:
+                output_dir = getattr(self.coordinator, 'output_dir', None)
+                username = getattr(self.coordinator, 'username', None)
+                conversation_number = getattr(self.coordinator, 'conversation_number', None)
+            
+            # 如果coordinator没有，使用自己的
+            if not username:
+                username = self.username
+            if not conversation_number:
+                conversation_number = self.conversation_number
+            
+            self.base_agent = LLMPaperAgent(
+                self.api_key, 
+                None,
+                max_workers_download=3,  # 下载已经在DownloadAgent中完成
+                max_workers_analysis=self.max_workers,
+                output_dir=output_dir,
+                username=username,
+                conversation_number=conversation_number
+            )
+            self.base_agent.papers = papers
+            
+            # 执行分析（这会修改self.base_agent.papers）
+            self.base_agent.extract_summaries(search_type=search_type)
+            
+            # 获取分析后的papers
+            analyzed_papers = self.base_agent.papers
+            
+            self.status = 'completed'
+            self.result = {
+                'papers': analyzed_papers,
+                'search_type': search_type
+            }
+            self.log(f"分析完成")
+            return self.result
+            
+        except Exception as e:
+            self.status = 'error'
+            self.error = str(e)
+            self.log(f"分析失败: {e}", 'error')
+            raise
+
+
+class ReportAgent(BaseAgent):
+    """报告Agent - 专门负责生成报告"""
+    
+    def __init__(self, coordinator=None, output_dir=None, username=None, conversation_number=None):
+        super().__init__('ReportAgent', coordinator)
+        self.base_agent = None
+        self.output_dir = output_dir  # 用户专属输出目录
+        self.username = username  # 用户名（用于文件前缀）
+        self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
+    
+    def execute(self, task_data: Dict) -> Dict:
+        """执行报告生成任务"""
+        self.status = 'running'
+        papers = task_data.get('papers', [])
+        search_type = task_data.get('search_type', 'papers')
+        
+        self.log("开始生成报告")
+        
+        try:
+            if not self.base_agent:
+                # ReportAgent不需要API key
+                temp_key = 'sk-temp'
+                self.base_agent = LLMPaperAgent(
+                    temp_key, 
+                    None, 
+                    max_workers_download=3, 
+                    max_workers_analysis=2,
+                    output_dir=self.output_dir,
+                    username=self.username,
+                    conversation_number=self.conversation_number
+                )
+                self.base_agent.papers = papers
+            
+            # 生成报告
+            report_path = self.base_agent.generate_report(search_type=search_type)
+            
+            self.status = 'completed'
+            self.result = {
+                'papers': papers,
+                'report_path': report_path,
+                'search_type': search_type
+            }
+            self.log(f"报告生成完成: {report_path}")
+            return self.result
+            
+        except Exception as e:
+            self.status = 'error'
+            self.error = str(e)
+            self.log(f"报告生成失败: {e}", 'error')
+            raise
+
+
+class RecommendationAgent(BaseAgent):
+    """个性化推荐Agent - 基于用户对话历史提供个性化推荐"""
+    
+    def __init__(self, deepseek_api_key: str, coordinator=None):
+        super().__init__('RecommendationAgent', coordinator)
+        self.api_key = deepseek_api_key
+        self.client = OpenAI(
+            api_key=deepseek_api_key,
+            base_url="https://api.deepseek.com"
+        )
+    
+    def execute(self, task_data: Dict) -> Dict:
+        """执行个性化推荐任务"""
+        self.status = 'running'
+        conversation_history = task_data.get('conversation_history', [])
+        username = task_data.get('username', None)
+        
+        self.log("开始生成个性化推荐")
+        
+        try:
+            # 分析对话历史，提取用户兴趣点
+            keywords_list = []
+            search_types = []
+            for item in conversation_history:
+                keywords_list.append(item.get('keywords', ''))
+                search_types.append(item.get('search_type', 'papers'))
+            
+            # 构建提示词
+            keywords_summary = ', '.join(set(keywords_list[:10]))  # 取最近10个不同的关键词
+            type_summary = ', '.join(set(search_types))
+            
+            prompt = f"""基于用户的搜索历史，提供5个个性化的研究推荐。用户关注的关键词包括：{keywords_summary}。搜索类型：{type_summary}。
+
+请分析用户的兴趣领域，并推荐相关的：
+1. 研究方向（2-3个）
+2. 值得关注的新兴技术或方法（2-3个）
+
+请用中文回答，格式为JSON：
+{{
+    "research_directions": ["方向1", "方向2", "方向3"],
+    "emerging_technologies": ["技术1", "技术2", "技术3"],
+    "recommended_keywords": ["关键词1", "关键词2", "关键词3", "关键词4", "关键词5"],
+    "reasoning": "推荐理由（简短说明）"
+}}"""
+
+            response = self.client.chat.completions.create(
+                model="deepseek-chat",
+                messages=[
+                    {"role": "system", "content": "你是一个学术研究推荐专家，能够根据用户的搜索历史提供精准的个性化推荐。"},
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=0.7,
+                max_tokens=1500
+            )
+            
+            result_text = response.choices[0].message.content.strip()
+            
+            # 尝试解析JSON（处理可能的markdown代码块）
+            import re
+            json_match = re.search(r'\{[\s\S]*\}', result_text)
+            if json_match:
+                result_text = json_match.group(0)
+            
+            try:
+                recommendation_data = json.loads(result_text)
+            except:
+                # 如果解析失败，使用默认结构
+                recommendation_data = {
+                    "research_directions": ["基于用户历史的推荐研究方向"],
+                    "emerging_technologies": ["相关新兴技术"],
+                    "recommended_keywords": keywords_list[:5] if keywords_list else ["LLM", "AI", "机器学习"],
+                    "reasoning": "基于您的搜索历史分析得出"
+                }
+            
+            self.status = 'completed'
+            self.result = {
+                'recommendations': recommendation_data,
+                'history_summary': {
+                    'total_searches': len(conversation_history),
+                    'keywords': keywords_summary
+                }
+            }
+            self.log(f"个性化推荐生成完成")
+            return self.result
+            
+        except Exception as e:
+            self.status = 'error'
+            self.error = str(e)
+            self.log(f"推荐生成失败: {e}", 'error')
+            raise
+
+
+class TrendAnalysisAgent(BaseAgent):
+    """研究趋势分析Agent - 分析研究趋势和预测热点"""
+    
+    def __init__(self, deepseek_api_key: str, coordinator=None):
+        super().__init__('TrendAnalysisAgent', coordinator)
+        self.api_key = deepseek_api_key
+        self.client = OpenAI(
+            api_key=deepseek_api_key,
+            base_url="https://api.deepseek.com"
+        )
+    
+    def execute(self, task_data: Dict) -> Dict:
+        """执行研究趋势分析任务"""
+        self.status = 'running'
+        conversation_history = task_data.get('conversation_history', [])
+        papers_data = task_data.get('papers', [])
+        
+        self.log("开始分析研究趋势")
+        
+        try:
+            # 分析对话历史和论文数据
+            keywords_list = [item.get('keywords', '') for item in conversation_history[-10:]]
+            keywords_summary = ', '.join(set(keywords_list))
+            
+            # 提取论文信息用于趋势分析
+            paper_titles = [p.get('title', '') if isinstance(p, dict) else getattr(p, 'title', '') for p in papers_data[-20:]]
+            paper_dates = [p.get('published_date', '') if isinstance(p, dict) else getattr(p, 'published_date', '') for p in papers_data[-20:]]
+            
+            prompt = f"""基于用户的搜索历史和论文数据，分析研究趋势并预测未来热点。
+
+用户关注领域的关键词：{keywords_summary}
+最近研究的论文标题（示例）：{', '.join(paper_titles[:5]) if paper_titles else '无'}
+论文发表时间范围：{min(paper_dates) if paper_dates else '未知'} 至 {max(paper_dates) if paper_dates else '未知'}
+
+请分析并提供：
+1. 当前研究趋势（3-5个趋势）
+2. 未来1-2年的研究热点预测（3-5个）
+3. 可能的研究机会（2-3个）
+
+请用中文回答，格式为JSON：
+{{
+    "current_trends": [
+        {{"trend": "趋势名称", "description": "趋势描述", "impact": "高/中/低"}},
+        ...
+    ],
+    "future_hotspots": [
+        {{"hotspot": "热点名称", "description": "热点描述", "timeline": "预计时间"}},
+        ...
+    ],
+    "research_opportunities": [
+        {{"opportunity": "机会名称", "description": "机会描述", "potential": "高/中/低"}},
+        ...
+    ],
+    "summary": "总体趋势总结（2-3句话）"
+}}"""
+
+            response = self.client.chat.completions.create(
+                model="deepseek-chat",
+                messages=[
+                    {"role": "system", "content": "你是一个研究趋势分析专家，能够基于数据洞察学术研究的发展方向和未来趋势。"},
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=0.7,
+                max_tokens=2000
+            )
+            
+            result_text = response.choices[0].message.content.strip()
+            
+            # 尝试解析JSON（处理可能的markdown代码块）
+            import re
+            json_match = re.search(r'\{[\s\S]*\}', result_text)
+            if json_match:
+                result_text = json_match.group(0)
+            
+            try:
+                trend_data = json.loads(result_text)
+            except:
+                # 如果解析失败，使用默认结构
+                trend_data = {
+                    "current_trends": [
+                        {"trend": "基于用户历史分析的研究趋势", "description": "正在兴起的相关研究方向", "impact": "中"}
+                    ],
+                    "future_hotspots": [
+                        {"hotspot": "预测的研究热点", "description": "未来可能的热点方向", "timeline": "1-2年"}
+                    ],
+                    "research_opportunities": [
+                        {"opportunity": "研究机会", "description": "值得关注的研究方向", "potential": "中"}
+                    ],
+                    "summary": "基于您的搜索历史分析得出的研究趋势概览"
+                }
+            
+            self.status = 'completed'
+            self.result = {
+                'trend_analysis': trend_data,
+                'analysis_basis': {
+                    'searches_count': len(conversation_history),
+                    'papers_count': len(papers_data)
+                }
+            }
+            self.log(f"研究趋势分析完成")
+            return self.result
+            
+        except Exception as e:
+            self.status = 'error'
+            self.error = str(e)
+            self.log(f"趋势分析失败: {e}", 'error')
+            raise
+
+
+class CoordinatorAgent:
+    """协调Agent - 负责协调多个Agent的协作"""
+    
+    def __init__(self, deepseek_api_key: str, serpapi_key: str = None, 
+                 max_workers_download: int = 3, max_workers_analysis: int = 2, output_dir: Path = None,
+                 username: str = None, conversation_number: int = None):
+        self.agents = {}
+        self.message_queue = []
+        self.task_status = {
+            'status': 'idle',
+            'current_agent': None,
+            'progress': 0,
+            'message': ''
+        }
+        self.status_callback: Optional[Callable] = None
+        self.output_dir = output_dir  # 用户专属输出目录
+        self.username = username  # 用户名（用于文件前缀）
+        self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
+        
+        # 创建各个专业化Agent（传递并发配置和输出目录）
+        self.agents['search'] = SearchAgent(serpapi_key, self)
+        self.agents['download'] = DownloadAgent(self, output_dir=output_dir, username=username, conversation_number=conversation_number)
+        self.agents['analysis'] = AnalysisAgent(deepseek_api_key, self, max_workers_analysis, output_dir=output_dir, username=username, conversation_number=conversation_number)
+        self.agents['report'] = ReportAgent(self, output_dir=output_dir, username=username, conversation_number=conversation_number)
+        
+        # 保存配置用于传递给基础Agent
+        self.max_workers_download = max_workers_download
+        self.max_workers_analysis = max_workers_analysis
+        
+        logger.info(f"多Agent系统初始化完成 (下载并发数: {max_workers_download}, 分析并发数: {max_workers_analysis}, 输出目录: {output_dir})")
+    
+    def set_status_callback(self, callback: Callable):
+        """设置状态更新回调函数"""
+        self.status_callback = callback
+    
+    def update_status(self, agent_name: str, progress: int, message: str):
+        """更新任务状态"""
+        self.task_status.update({
+            'status': 'running',
+            'current_agent': agent_name,
+            'progress': progress,
+            'message': message
+        })
+        
+        if self.status_callback:
+            try:
+                self.status_callback(progress, agent_name, message)
+            except Exception as e:
+                logger.error(f"状态回调失败: {e}")
+    
+    def route_message(self, message: AgentMessage):
+        """路由消息到目标Agent"""
+        self.message_queue.append(message)
+        logger.info(f"收到消息: {message.sender} -> {message.receiver}: {message.message_type}")
+    
+    def execute_workflow(self, keywords: str, max_papers: int = 3, 
+                        search_type: str = 'papers') -> Dict:
+        """执行完整的工作流程"""
+        self.task_status['status'] = 'running'
+        workflow_result = {
+            'keywords': keywords,
+            'search_type': search_type,
+            'papers': [],
+            'report_path': '',
+            'error': None
+        }
+        
+        try:
+            # 阶段1: 搜索
+            self.update_status('SearchAgent', 10, f'正在搜索关键词: {keywords}')
+            search_result = self.agents['search'].execute({
+                'keywords': keywords,
+                'search_type': search_type,
+                'max_papers': max_papers
+            })
+            papers = search_result.get('papers', [])
+            
+            if not papers:
+                workflow_result['error'] = f'未找到相关{search_type}'
+                self.task_status['status'] = 'completed'
+                return workflow_result
+            
+            # 阶段2: 下载（仅论文需要）
+            if search_type == 'papers':
+                self.update_status('DownloadAgent', 30, f'正在下载 {len(papers)} 个PDF文件...')
+                download_result = self.agents['download'].execute({
+                    'papers': papers,
+                    'search_type': search_type
+                })
+                papers = download_result.get('papers', papers)
+            else:
+                self.update_status('DownloadAgent', 30, f'收集 {len(papers)} 个数据集信息...')
+            
+            # 阶段3: 分析
+            self.update_status('AnalysisAgent', 60, '正在使用DeepSeek API分析内容...')
+            analysis_result = self.agents['analysis'].execute({
+                'papers': papers,
+                'search_type': search_type
+            })
+            analyzed_papers = analysis_result.get('papers', papers)
+            
+            # 阶段4: 生成报告
+            self.update_status('ReportAgent', 80, '正在生成结构化报告...')
+            report_result = self.agents['report'].execute({
+                'papers': analyzed_papers,
+                'search_type': search_type
+            })
+            
+            # 准备最终结果
+            workflow_result['papers'] = analyzed_papers
+            workflow_result['report_path'] = report_result.get('report_path', '')
+            self.update_status('Coordinator', 100, '所有任务完成')
+            self.task_status['status'] = 'completed'
+            
+            logger.info("工作流程执行完成")
+            return workflow_result
+            
+        except Exception as e:
+            self.task_status['status'] = 'error'
+            workflow_result['error'] = str(e)
+            self.update_status('Coordinator', 100, f'执行失败: {str(e)}')
+            logger.error(f"工作流程执行失败: {e}")
+            return workflow_result
+    
+    def get_agent_status(self, agent_name: str = None) -> Dict:
+        """获取Agent状态"""
+        if agent_name:
+            agent = self.agents.get(agent_name)
+            if agent:
+                return {
+                    'name': agent.name,
+                    'status': agent.status,
+                    'has_result': agent.result is not None,
+                    'has_error': agent.error is not None
+                }
+            return {}
+        else:
+            return {
+                name: {
+                    'status': agent.status,
+                    'has_result': agent.result is not None,
+                    'has_error': agent.error is not None
+                }
+                for name, agent in self.agents.items()
+            }
+    
+    def reset(self):
+        """重置所有Agent状态"""
+        for agent in self.agents.values():
+            agent.status = 'idle'
+            agent.result = None
+            agent.error = None
+        self.task_status['status'] = 'idle'
+        self.task_status['current_agent'] = None
+        self.task_status['progress'] = 0
+        self.message_queue = []
+

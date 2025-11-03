@@ -1,0 +1,27 @@
+{
+    "deepseek_api_key": "sk-b408ee37d1a344bb8d3398c25a9664d0",
+    "serpapi_key": "3011a968449dc77ca6e001058506f3a97ccce5908667aa7fcab667cd27d19bd6",
+    "api_base_url": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "max_papers": 3,
+    "max_tokens": 2000,
+    "temperature": 0.3,
+    "output_directory": "papers_output",
+    "max_workers_download": 3,
+    "max_workers_analysis": 3,
+    "search_keywords": [
+        "LLM reasoning optimization",
+        "inference acceleration",
+        "model compression",
+        "quantization",
+        "pruning",
+        "attention optimization"
+    ],
+    "arxiv_categories": [
+        "cs.AI",
+        "cs.LG", 
+        "cs.CL",
+        "cs.DC"
+    ],
+    "time_range_days": 365
+}

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM-学术资料搜索智能体</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                    <h1>LLM-学术资料搜索智能体</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" onclick="showConfig()">
+                        <i class="fas fa-cog"></i> 配置
+                    </button>
+                    <button class="btn btn-outline" onclick="showFiles()">
+                        <i class="fas fa-folder"></i> 文件
+                    </button>
+                    <button id="loginBtn" class="btn btn-outline" onclick="showLogin()">
+                        <i class="fas fa-user"></i> 登录
+                    </button>
+                    <div id="userInfo" class="user-info" style="display: none;">
+                        <span id="userName"></span>
+                        <button class="btn btn-outline btn-small" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> 退出
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 左侧：历史搜索面板 -->
+            <div class="content-left">
+                <div class="history-panel">
+                    <div class="history-header">
+                        <h3><i class="fas fa-comments"></i> 对话历史</h3>
+                        <button class="btn btn-outline btn-small" onclick="createNewConversation()" title="新建对话">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <!-- 对话列表 -->
+                    <div class="conversations-list" id="conversationsList">
+                        <!-- 对话列表将在这里动态生成 -->
+                    </div>
+                    <div class="history-header" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                        <h4><i class="fas fa-history"></i> 搜索历史</h4>
+                        <button class="btn btn-outline btn-small" onclick="clearHistory()">
+                            <i class="fas fa-trash"></i> 清空
+                        </button>
+                    </div>
+                    <div class="history-filter">
+                        <select id="historyFilter" onchange="filterHistory()">
+                            <option value="all">全部类型</option>
+                            <option value="papers">学术论文</option>
+                            <option value="datasets">数据集</option>
+                        </select>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <!-- 历史记录将在这里动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：搜索和结果区域 -->
+            <div class="content-right">
+            <!-- 搜索面板 -->
+            <div class="search-panel">
+                <div class="search-form">
+                    <div class="form-group">
+                        <label for="searchType">搜索类型</label>
+                        <select id="searchType" onchange="onSearchTypeChange()">
+                            <option value="papers">学术论文</option>
+                            <option value="datasets">数据集</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="keywords" id="keywordsLabel">搜索关键词</label>
+                        <input type="text" id="keywords" placeholder="输入搜索关键词，如：LLM推理优化、transformer optimization等" 
+                               value="LLM reasoning optimization inference acceleration">
+                    </div>
+                    <div class="form-group">
+                        <label for="maxPapers" id="maxPapersLabel">数量</label>
+                        <select id="maxPapers">
+                            <option value="3">3个</option>
+                            <option value="5">5个</option>
+                            <option value="10">10个</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button id="startBtn" class="btn btn-primary" onclick="startTask()">
+                            <i class="fas fa-play"></i> 开始搜索
+                        </button>
+                        <button id="stopBtn" class="btn btn-danger" onclick="stopTask()" style="display: none;">
+                            <i class="fas fa-stop"></i> 停止任务
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 进度面板 -->
+            <div class="progress-panel" id="progressPanel" style="display: none;">
+                <div class="progress-header">
+                    <h3>任务进度</h3>
+                    <span id="progressText">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-details">
+                    <div class="step-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="currentStep">准备中...</span>
+                    </div>
+                    <div class="message-info">
+                        <i class="fas fa-comment"></i>
+                        <span id="currentMessage">正在初始化...</span>
+                    </div>
+                </div>
+                <!-- Agent状态显示区域 -->
+                <div class="agents-status" id="agentsStatus" style="display: none;">
+                    <div class="agents-status-header">
+                        <h4><i class="fas fa-robot"></i> Agent工作状态</h4>
+                        <button class="btn btn-outline btn-small" onclick="toggleAgentsStatus()">
+                            <i class="fas fa-chevron-right" id="agentsToggleIcon"></i>
+                        </button>
+                    </div>
+                    <div class="agents-status-content collapsed" id="agentsStatusContent">
+                        <div class="agents-grid" id="agentsGrid">
+                            <!-- Agent状态卡片将在这里动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 结果面板 -->
+            <div class="results-panel" id="resultsPanel" style="display: none;">
+                <div class="results-header">
+                    <h3>搜索结果</h3>
+                    <div class="results-actions">
+                        <button class="btn btn-outline" onclick="downloadReport()">
+                            <i class="fas fa-download"></i> 下载报告
+                        </button>
+                        <button class="btn btn-outline" onclick="previewReport()">
+                            <i class="fas fa-eye"></i> 预览报告
+                        </button>
+                    </div>
+                </div>
+                <div class="papers-list" id="papersList">
+                    <!-- 论文列表将在这里动态生成 -->
+                </div>
+            </div>
+
+            <!-- 错误面板 -->
+            <div class="error-panel" id="errorPanel" style="display: none;">
+                <div class="error-content">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>执行出错</h3>
+                    <p id="errorMessage"></p>
+                    <button class="btn btn-primary" onclick="hideError()">确定</button>
+                </div>
+            </div>
+
+            <!-- 个性化推荐模块 -->
+            <div class="recommendation-panel" id="recommendationPanel" style="display: none;">
+                <div class="panel-header">
+                    <h3><i class="fas fa-lightbulb"></i> 个性化推荐</h3>
+                    <button class="btn btn-outline btn-small" onclick="refreshRecommendations()">
+                        <i class="fas fa-sync-alt"></i> 刷新
+                    </button>
+                </div>
+                <div class="panel-content" id="recommendationContent">
+                    <div class="loading-spinner" id="recommendationLoading">
+                        <i class="fas fa-spinner fa-spin"></i> 正在生成推荐...
+                    </div>
+                </div>
+            </div>
+
+            <!-- 研究趋势分析模块 -->
+            <div class="trend-analysis-panel" id="trendAnalysisPanel" style="display: none;">
+                <div class="panel-header">
+                    <h3><i class="fas fa-chart-line"></i> 研究趋势分析</h3>
+                    <button class="btn btn-outline btn-small" onclick="refreshTrends()">
+                        <i class="fas fa-sync-alt"></i> 刷新
+                    </button>
+                </div>
+                <div class="panel-content" id="trendAnalysisContent">
+                    <div class="loading-spinner" id="trendLoading">
+                        <i class="fas fa-spinner fa-spin"></i> 正在分析趋势...
+                    </div>
+                </div>
+            </div>
+            </div>
+        </main>
+
+        <!-- 配置模态框 -->
+        <div class="modal" id="configModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>配置设置</h3>
+                    <button class="close-btn" onclick="hideConfig()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="apiKey">DeepSeek API密钥</label>
+                        <input type="password" id="apiKey" placeholder="输入您的DeepSeek API密钥">
+                    </div>
+                    <div class="form-group">
+                        <label for="maxTokens">最大Token数</label>
+                        <input type="number" id="maxTokens" value="2000" min="1000" max="4000">
+                    </div>
+                    <div class="form-group">
+                        <label for="temperature">温度参数</label>
+                        <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.3">
+                        <span id="temperatureValue">0.3</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="hideConfig()">取消</button>
+                    <button class="btn btn-primary" onclick="saveConfig()">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 文件管理模态框 -->
+        <div class="modal" id="filesModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>文件管理</h3>
+                    <button class="close-btn" onclick="hideFiles()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="files-filter" style="margin-bottom: 15px;">
+                        <label for="filesConversationFilter" style="display: block; margin-bottom: 8px; font-size: 14px; color: #666;">筛选对话：</label>
+                        <select id="filesConversationFilter" onchange="filterFilesByConversation()" style="width: 100%; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 13px; background: white; color: #333; cursor: pointer;">
+                            <option value="">全部文件</option>
+                            <!-- 对话选项将在这里动态生成 -->
+                        </select>
+                    </div>
+                    <!-- 批量操作工具栏 -->
+                    <div class="files-toolbar" style="display:flex; align-items:center; justify-content: space-between; gap: 12px; margin: 8px 0 12px 0;">
+                        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#555;">
+                            <input type="checkbox" id="filesSelectAll" onchange="toggleSelectAllFiles(this.checked)">
+                            全选
+                        </label>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-outline" onclick="batchDownloadSelected()"><i class="fas fa-file-archive"></i> 批量下载</button>
+                            <button class="btn btn-outline btn-danger" onclick="batchDeleteSelected()"><i class="fas fa-trash"></i> 批量删除</button>
+                        </div>
+                    </div>
+                    <div class="files-list" id="filesList">
+                        <!-- 文件列表将在这里动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 报告预览模态框 -->
+        <div class="modal" id="reportModal">
+            <div class="modal-content large">
+                <div class="modal-header">
+                    <h3>报告预览</h3>
+                    <button class="close-btn" onclick="hideReport()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="report-content" id="reportContent">
+                        <!-- 报告内容将在这里显示 -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="hideReport()">关闭</button>
+                    <button class="btn btn-primary" onclick="downloadReport()">下载报告</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 登录模态框 -->
+        <div class="modal" id="loginModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>用户登录</h3>
+                    <button class="close-btn" onclick="hideLogin()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="loginUsername">用户名</label>
+                        <input type="text" id="loginUsername" placeholder="请输入用户名">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">密码</label>
+                        <input type="password" id="loginPassword" placeholder="请输入密码">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="rememberMe"> 记住我
+                        </label>
+                    </div>
+                    <div id="loginError" class="error-message" style="display: none; color: #ff6b6b; margin-top: 10px; font-size: 14px;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="hideLogin()">取消</button>
+                    <button class="btn btn-primary" onclick="doLogin()">
+                        <i class="fas fa-sign-in-alt"></i> 登录
+                    </button>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #e1e5e9; padding-top: 15px; margin-top: 15px;">
+                    <p style="text-align: center; color: #999; font-size: 12px; margin: 0;">
+                        还没有账号？<a href="#" onclick="showRegister(); return false;" style="color: #667eea;">立即注册</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 注册模态框 -->
+        <div class="modal" id="registerModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>用户注册</h3>
+                    <button class="close-btn" onclick="hideRegister()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="registerUsername">用户名</label>
+                        <input type="text" id="registerUsername" placeholder="请输入用户名（3-20个字符）">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">密码</label>
+                        <input type="password" id="registerPassword" placeholder="请输入密码（至少6个字符）">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPasswordConfirm">确认密码</label>
+                        <input type="password" id="registerPasswordConfirm" placeholder="请再次输入密码">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">邮箱（可选）</label>
+                        <input type="email" id="registerEmail" placeholder="请输入邮箱地址">
+                    </div>
+                    <div id="registerError" class="error-message" style="display: none; color: #ff6b6b; margin-top: 10px; font-size: 14px;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="hideRegister()">取消</button>
+                    <button class="btn btn-primary" onclick="doRegister()">
+                        <i class="fas fa-user-plus"></i> 注册
+                    </button>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #e1e5e9; padding-top: 15px; margin-top: 15px;">
+                    <p style="text-align: center; color: #999; font-size: 12px; margin: 0;">
+                        已有账号？<a href="#" onclick="showLogin(); return false;" style="color: #667eea;">立即登录</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
