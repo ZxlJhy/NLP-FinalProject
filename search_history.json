@@ -163,11 +163,11 @@
         "venue": "Google Scholar",
         "url": "https://arxiv.org/abs/2410.06916",
         "pdf_filename": "admin-3-paper_1_Swift_ On-the-fly self-speculative decoding for ll.pdf",
-        "summary": "以下是对论文《Swift: On-the-fly self-speculative decoding for llm inference acceleration》的详细中文摘要，按照要求的结构组织内容：\n\n---\n\n### 1. 研究背景和动机\n大语言模型（LLM）在各类下游任务中展现出卓越能力，但其推理过程通常计算密集且耗时。推测解码（Speculative Decoding，SD）作为一种主...",
+        "summary": "以下是为论文《Swift: On-the-fly Self-Speculative Decoding for LLM Inference Acceleration》生成的详细中文摘要，按照要求的结构组织内容：\n\n---\n\n### 1. 研究背景和动机\n大语言模型（LLM）在各种下游任务中展现出卓越能力，但其推理过程计算成本高昂，限制了实际应用效率。推测解码（Speculative Decoding...",
         "key_contributions": [
           "1. 提出无需额外参数或训练的即插即用式推测解码方案",
-          "2. 创新采用层跳跃机制，将目标LLM中间层作为草稿模型",
-          "3. 发现LLM通过层稀疏性实现自加速的潜力及任务特定性"
+          "2. 创新性采用目标LLM的层跳跃机制作为草稿模型",
+          "3. 发现LLM通过层稀疏性具备自我加速潜力"
         ],
         "data_introduction": ""
       },
@@ -183,11 +183,11 @@
         "venue": "ArXiv",
         "url": "http://arxiv.org/abs/2510.27629v1",
         "pdf_filename": "admin-3-paper_2_Best Practices for Biorisk Evaluations on Open-Wei.pdf",
-        "summary": "以下是根据论文《Best Practices for Biorisk Evaluations on Open-Weight Bio-Foundation Models》生成的中文摘要，内容涵盖研究背景和动机、主要方法和技术、实验结果和性能提升、创新点和贡献，以及实际应用价值，并突出论文在LLM推理优化方面的贡献：\n\n---\n\n### 1. 研究背景和动机  \n开放权重的生物基础模型（Open-we...",
+        "summary": "以下是根据论文《Best Practices for Biorisk Evaluations on Open-Weight Bio-Foundation Models》生成的中文详细摘要，内容涵盖研究背景、方法、结果、创新点及应用价值，并突出其在LLM推理优化方面的贡献：\n\n---\n\n### 1. 研究背景和动机\n开放权重的生物基础模型（bio-foundation models）在加速科学研究和...",
         "key_contributions": [
           "1. 提出BIORISKEVAL评估框架，用于评估生物基础模型的双重用途风险缓解措施",
           "2. 通过序列建模、突变效应预测和毒力预测三个维度评估模型对病毒的理解能力",
-          "3. 证明当前生物危害数据过滤方法在防止恶意微调方面效果有限"
+          "3. 证明当前基于数据过滤的风险缓解方法效果有限，被排除知识可被快速恢复"
         ],
         "data_introduction": ""
       },
@@ -203,19 +203,19 @@
         "venue": "ArXiv",
         "url": "http://arxiv.org/abs/2510.27598v1",
         "pdf_filename": "admin-3-paper_3_InnovatorBench_ Evaluating Agents' Ability to Cond.pdf",
-        "summary": "以下是根据论文《InnovatorBench: Evaluating Agents' Ability to Conduct Innovative LLM Research》生成的详细中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能提升、创新点与贡献，以及实际应用价值：\n\n---\n\n### 1. 研究背景和动机\n当前，人工智能（AI）智能体有望通过自动化科学发现流程（包括假设形成、实验设...",
+        "summary": "以下是根据论文《InnovatorBench: Evaluating Agents' Ability to Conduct Innovative LLM Research》生成的详细中文摘要，涵盖研究背景和动机、主要方法和技术、实验结果和性能提升、创新点和贡献，以及实际应用价值：\n\n---\n\n### 1. 研究背景和动机  \n当前，AI智能体有望通过自动化科学发现流程（如假设形成、实验设计、代码编...",
         "key_contributions": [
-          "1. 提出首个面向LLM研究的端到端智能体评估基准InnovatorBench，涵盖6类20项任务",
+          "1. 提出首个端到端LLM研究能力评估基准InnovatorBench，涵盖6大研究任务类型",
           "2. 开发ResearchGym研究环境，支持分布式长周期任务执行与异步监控",
-          "3. 实现轻量化ReAct智能体框架，集成前沿模型进行代码驱动研究"
+          "3. 实现轻量化ReAct智能体框架，融合显式推理与可执行规划"
         ],
         "data_introduction": ""
       }
     ],
-    "report_path": "papers_output/admin/admin-3-论文研究报告_20251103_185529.md",
+    "report_path": "papers_output/admin/admin-3-论文研究报告_20251103_191728.md",
     "result_count": 3,
-    "timestamp": "2025-11-03T18:54:50.042502",
-    "time_str": "2025-11-03 18:54:50"
+    "timestamp": "2025-11-03T19:16:49.892033",
+    "time_str": "2025-11-03 19:16:49"
   },
   {
     "id": 8,

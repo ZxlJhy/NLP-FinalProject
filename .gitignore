@@ -1,0 +1,50 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments & env files
+.venv/
+venv/
+env/
+ENV/
+.venv*/
+venv*/
+.env
+*.env
+
+# Logs & runtime files
+*.log
+llm_agent.log
+gunicorn.out
+gunicorn.error
+gunicorn.access
+*.pid
+gunicorn.pid
+
+# Build / dist
+build/
+dist/
+pip-wheel-metadata/
+
+# Caches
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node (if present)
+node_modules/
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project outputs
+papers_output/
+
