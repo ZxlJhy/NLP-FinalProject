@@ -10564,3 +10564,457 @@ TypeError: 'NoneType' object is not iterable
 2025-11-03 15:30:19,354 - ERROR - [TrendAnalysisAgent] 趋势分析失败: 'NoneType' object has no attribute 'choices'
 2025-11-03 15:30:19,354 - ERROR - 获取趋势分析失败: 'NoneType' object has no attribute 'choices'
 2025-11-03 15:30:19,355 - INFO - 127.0.0.1 - - [03/Nov/2025 15:30:19] "[35m[1mGET /api/trends HTTP/1.1[0m" 500 -
+2025-11-03 18:02:38,986 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.26.70.28:5000
+2025-11-03 18:02:38,986 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-03 18:02:42,435 - INFO - 127.0.0.1 - - [03/Nov/2025 18:02:42] "GET / HTTP/1.1" 200 -
+2025-11-03 18:02:42,465 - INFO - 127.0.0.1 - - [03/Nov/2025 18:02:42] "GET /static/css/style.css HTTP/1.1" 200 -
+2025-11-03 18:02:42,521 - INFO - 127.0.0.1 - - [03/Nov/2025 18:02:42] "GET /static/js/app.js HTTP/1.1" 200 -
+2025-11-03 18:02:42,882 - INFO - 127.0.0.1 - - [03/Nov/2025 18:02:42] "GET /api/config HTTP/1.1" 200 -
+2025-11-03 18:02:42,883 - INFO - 127.0.0.1 - - [03/Nov/2025 18:02:42] "GET /api/files HTTP/1.1" 200 -
+2025-11-03 18:02:42,900 - INFO - 127.0.0.1 - - [03/Nov/2025 18:02:42] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:02:42,950 - INFO - 127.0.0.1 - - [03/Nov/2025 18:02:42] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2025-11-03 18:32:38,113 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.26.70.28:5000
+2025-11-03 18:32:38,113 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-03 18:32:39,363 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:39] "GET / HTTP/1.1" 200 -
+2025-11-03 18:32:39,378 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:39] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-03 18:32:39,440 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:39] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2025-11-03 18:32:39,501 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:39] "GET /api/config HTTP/1.1" 200 -
+2025-11-03 18:32:39,510 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:39] "GET /api/files HTTP/1.1" 200 -
+2025-11-03 18:32:39,520 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:39] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:32:43,021 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:43] "POST /api/user/login HTTP/1.1" 200 -
+2025-11-03 18:32:43,081 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:43] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:32:43,082 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:43] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:32:43,099 - INFO - [RecommendationAgent] 开始生成个性化推荐
+2025-11-03 18:32:43,099 - INFO - [TrendAnalysisAgent] 开始分析研究趋势
+2025-11-03 18:32:43,185 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:43] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:32:43,185 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:43] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:32:43,589 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:32:43,604 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:32:50,047 - INFO - [RecommendationAgent] 个性化推荐生成完成
+2025-11-03 18:32:50,048 - INFO - 127.0.0.1 - - [03/Nov/2025 18:32:50] "GET /api/recommendations HTTP/1.1" 200 -
+2025-11-03 18:33:00,361 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:00] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:00,421 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:00] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:00,423 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:00] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:00,429 - INFO - [RecommendationAgent] 开始生成个性化推荐
+2025-11-03 18:33:00,480 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:00] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:00,565 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:01,290 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:01] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:01,351 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:01] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:01,352 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:01] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:01,410 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:01] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:02,231 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:02] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:02,292 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:02] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:02,292 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:02] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:02,360 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:02] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:02,831 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:02] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:02,901 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:02] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:02,902 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:02] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:02,980 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:02] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:03,361 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:03] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:03,421 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:03] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:03,421 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:03] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:03,490 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:03] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:03,871 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:03] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:03,931 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:03] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:03,931 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:03] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:04,000 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:04] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:04,341 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:04] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:04,401 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:04] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:04,402 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:04] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:04,461 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:04] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:04,840 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:04] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:04,900 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:04] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:04,910 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:04] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:04,980 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:04] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:05,681 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:05] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:05,751 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:05] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:05,752 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:05] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:05,810 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:05] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:05,874 - INFO - [RecommendationAgent] 个性化推荐生成完成
+2025-11-03 18:33:05,875 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:05] "GET /api/recommendations HTTP/1.1" 200 -
+2025-11-03 18:33:05,945 - INFO - [RecommendationAgent] 开始生成个性化推荐
+2025-11-03 18:33:06,064 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:06,328 - INFO - [TrendAnalysisAgent] 研究趋势分析完成
+2025-11-03 18:33:06,329 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:06] "GET /api/trends HTTP/1.1" 200 -
+2025-11-03 18:33:06,395 - INFO - [TrendAnalysisAgent] 开始分析研究趋势
+2025-11-03 18:33:06,497 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:08,200 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:08] "POST /api/user/logout HTTP/1.1" 200 -
+2025-11-03 18:33:10,790 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:10] "[31m[1mPOST /api/conversations HTTP/1.1[0m" 401 -
+2025-11-03 18:33:11,788 - INFO - [RecommendationAgent] 个性化推荐生成完成
+2025-11-03 18:33:11,789 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:11] "GET /api/recommendations HTTP/1.1" 200 -
+2025-11-03 18:33:11,855 - INFO - [RecommendationAgent] 开始生成个性化推荐
+2025-11-03 18:33:11,990 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:13,440 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:13] "POST /api/user/login HTTP/1.1" 200 -
+2025-11-03 18:33:13,511 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:13] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:13,512 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:13] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:13,570 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:13] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:13,571 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:13] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:17,251 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:17] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:17,311 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:17] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:17,312 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:17] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:17,370 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:17] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:17,959 - INFO - [RecommendationAgent] 个性化推荐生成完成
+2025-11-03 18:33:17,960 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:17] "GET /api/recommendations HTTP/1.1" 200 -
+2025-11-03 18:33:18,011 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:18] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:18,024 - INFO - [RecommendationAgent] 开始生成个性化推荐
+2025-11-03 18:33:18,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:18] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:18,072 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:18] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:18,151 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:18] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:18,151 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:18,611 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:18] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:18,670 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:18] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:18,680 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:18] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:18,740 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:18] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:19,401 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:19] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:19,461 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:19] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:19,461 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:19] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:19,520 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:19] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:19,961 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:19] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:20,020 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:20] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:20,030 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:20] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:20,080 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:20] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:20,540 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:20] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:20,600 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:20] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:20,610 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:20] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:20,680 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:20] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:21,091 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:21] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:21,151 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:21] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:21,152 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:21] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:21,220 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:21] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:21,364 - INFO - [TrendAnalysisAgent] 开始分析研究趋势
+2025-11-03 18:33:21,466 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:21,611 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:21] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:21,671 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:21] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:21,672 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:21] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:21,730 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:21] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:22,161 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:22] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:22,220 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:22] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:22,230 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:22] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:22,280 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:22] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:22,315 - INFO - [TrendAnalysisAgent] 开始分析研究趋势
+2025-11-03 18:33:22,440 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:22,895 - INFO - [TrendAnalysisAgent] 开始分析研究趋势
+2025-11-03 18:33:22,951 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:22] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:23,011 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:23] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:23,014 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:23,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:23] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:33:23,130 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:23] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:33:23,445 - INFO - [RecommendationAgent] 开始生成个性化推荐
+2025-11-03 18:33:23,560 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:24,085 - INFO - [RecommendationAgent] 个性化推荐生成完成
+2025-11-03 18:33:24,085 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:24] "GET /api/recommendations HTTP/1.1" 200 -
+2025-11-03 18:33:24,146 - INFO - [TrendAnalysisAgent] 开始分析研究趋势
+2025-11-03 18:33:24,260 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:28,734 - INFO - [TrendAnalysisAgent] 研究趋势分析完成
+2025-11-03 18:33:28,734 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:28] "GET /api/trends HTTP/1.1" 200 -
+2025-11-03 18:33:28,801 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:28] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:28,864 - INFO - [RecommendationAgent] 开始生成个性化推荐
+2025-11-03 18:33:28,973 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:30,178 - INFO - [RecommendationAgent] 个性化推荐生成完成
+2025-11-03 18:33:30,179 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:30] "GET /api/recommendations HTTP/1.1" 200 -
+2025-11-03 18:33:30,256 - INFO - [TrendAnalysisAgent] 开始分析研究趋势
+2025-11-03 18:33:30,356 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:34,868 - INFO - [RecommendationAgent] 个性化推荐生成完成
+2025-11-03 18:33:34,868 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:34] "GET /api/recommendations HTTP/1.1" 200 -
+2025-11-03 18:33:34,935 - INFO - [RecommendationAgent] 开始生成个性化推荐
+2025-11-03 18:33:35,058 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:37,552 - INFO - [TrendAnalysisAgent] 研究趋势分析完成
+2025-11-03 18:33:37,553 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:37] "GET /api/trends HTTP/1.1" 200 -
+2025-11-03 18:33:37,621 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:37] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:33:37,694 - INFO - [TrendAnalysisAgent] 开始分析研究趋势
+2025-11-03 18:33:37,819 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:40,720 - INFO - [TrendAnalysisAgent] 研究趋势分析完成
+2025-11-03 18:33:40,720 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:40] "GET /api/trends HTTP/1.1" 200 -
+2025-11-03 18:33:40,786 - INFO - [RecommendationAgent] 开始生成个性化推荐
+2025-11-03 18:33:40,804 - INFO - [RecommendationAgent] 个性化推荐生成完成
+2025-11-03 18:33:40,805 - INFO - 127.0.0.1 - - [03/Nov/2025 18:33:40] "GET /api/recommendations HTTP/1.1" 200 -
+2025-11-03 18:33:40,875 - INFO - [TrendAnalysisAgent] 开始分析研究趋势
+2025-11-03 18:33:40,932 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:33:41,091 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:50:48,840 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.26.70.28:5000
+2025-11-03 18:50:48,841 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-03 18:50:55,194 - INFO - 127.0.0.1 - - [03/Nov/2025 18:50:55] "GET / HTTP/1.1" 200 -
+2025-11-03 18:50:55,210 - INFO - 127.0.0.1 - - [03/Nov/2025 18:50:55] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-03 18:50:55,260 - INFO - 127.0.0.1 - - [03/Nov/2025 18:50:55] "GET /static/js/app.js HTTP/1.1" 200 -
+2025-11-03 18:50:55,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:50:55] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:50:55,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:50:55] "GET /api/files HTTP/1.1" 200 -
+2025-11-03 18:50:55,340 - INFO - 127.0.0.1 - - [03/Nov/2025 18:50:55] "GET /api/config HTTP/1.1" 200 -
+2025-11-03 18:51:00,671 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:00] "POST /api/user/login HTTP/1.1" 200 -
+2025-11-03 18:51:00,731 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:00] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:51:00,731 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:00] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:51:00,790 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:00] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:51:00,791 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:00] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:51:02,501 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:02] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:51:02,561 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:02] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:51:02,562 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:02] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-03 18:51:02,630 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:02] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-03 18:51:07,002 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:07] "POST /api/start HTTP/1.1" 200 -
+2025-11-03 18:51:07,011 - INFO - 多Agent系统初始化完成 (下载并发数: 3, 分析并发数: 3, 输出目录: papers_output/admin)
+2025-11-03 18:51:07,011 - INFO - [SearchAgent] 开始搜索: LLM reasoning optimization inference acceleration
+2025-11-03 18:51:07,015 - INFO - 开始搜索数据集: LLM reasoning optimization inference acceleration
+2025-11-03 18:51:07,385 - INFO - 找到 2 个数据集
+2025-11-03 18:51:07,385 - INFO - [SearchAgent] 搜索完成，找到 2 个结果
+2025-11-03 18:51:07,385 - INFO - [AnalysisAgent] 开始分析 2 个项目
+2025-11-03 18:51:07,390 - INFO - 处理 1/2: Llm-inference-bench: Inference benchmarking of lar...
+2025-11-03 18:51:07,391 - INFO - 处理 2/2: Inference-time computations for llm reasoning and ...
+2025-11-03 18:51:07,674 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:51:07,690 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:51:08,070 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:08] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:08,072 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:08] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:51:08,150 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:08] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:09,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:09] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:09,150 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:09] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:10,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:10] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:10,150 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:10] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:11,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:11] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:11,131 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:11] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:12,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:12] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:12,141 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:12] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:13,070 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:13] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:13,150 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:13] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:14,060 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:14] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:14,120 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:14] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:15,070 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:15] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:15,140 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:15] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:16,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:16] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:16,141 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:16] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:17,061 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:17] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:17,131 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:17] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:18,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:18] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:18,131 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:18] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:19,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:19] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:19,140 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:19] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:20,081 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:20] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:20,151 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:20] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:21,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:21] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:21,141 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:21] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:22,061 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:22] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:22,131 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:22] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:23,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:23] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:23,141 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:23] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:24,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:24] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:24,141 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:24] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:25,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:25] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:25,141 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:25] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:26,070 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:26] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:26,140 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:26] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:27,080 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:27] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:27,140 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:27] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:28,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:28] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:28,141 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:28] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:29,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:29] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:29,141 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:29] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:30,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:30] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:30,131 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:30] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:31,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:31] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:31,131 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:31] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:32,071 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:32] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:32,131 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:32] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:33,081 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:33] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:33,150 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:33] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:34,070 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:34] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:34,130 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:34] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:35,070 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:35] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:35,140 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:35] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:36,330 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:36] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:36,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:36] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:36,849 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:51:37,311 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:37] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:37,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:37] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:37,649 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:51:38,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:38] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:38,370 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:38] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:39,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:39] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:39,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:39] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:40,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:40] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:40,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:40] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:41,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:41] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:41,382 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:41] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:42,341 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:42] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:42,401 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:42] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:43,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:43] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:43,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:43] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:44,330 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:44] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:44,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:44] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:45,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:45] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:45,400 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:45] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:46,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:46] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:46,391 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:46] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:47,321 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:47] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:47,381 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:47] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:48,321 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:48] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:48,400 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:48] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:49,321 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:49] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:49,381 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:49] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:50,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:50] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:50,391 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:50] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:51,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:51] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:51,381 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:51] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:52,321 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:52] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:52,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:52] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:53,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:53] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:53,391 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:53] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:54,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:54] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:54,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:54] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:55,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:55] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:55,401 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:55] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:56,341 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:56] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:56,400 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:56] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:57,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:57] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:57,400 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:57] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:58,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:58] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:58,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:58] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:51:59,226 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:51:59,321 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:59] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:51:59,381 - INFO - 127.0.0.1 - - [03/Nov/2025 18:51:59] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:52:00,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:00] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:52:00,381 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:00] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:52:01,330 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:01] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:52:01,401 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:01] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:52:02,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:02] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:52:02,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:02] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:52:02,782 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:52:03,311 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:03] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:52:03,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:03] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:52:03,531 - INFO - 完成处理: Inference-time computations for llm reasoning and ...
+2025-11-03 18:52:04,321 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:04] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:52:04,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:04] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:52:05,321 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:05] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:52:05,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:05] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:52:06,341 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:06] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:52:06,400 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:06] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:52:06,605 - INFO - 完成处理: Llm-inference-bench: Inference benchmarking of lar...
+2025-11-03 18:52:06,606 - INFO - [AnalysisAgent] 分析完成
+2025-11-03 18:52:06,606 - INFO - [ReportAgent] 开始生成报告
+2025-11-03 18:52:06,611 - INFO - 报告已生成: papers_output/admin/admin-3-数据集研究报告_20251103_185206.md
+2025-11-03 18:52:06,611 - INFO - [ReportAgent] 报告生成完成: papers_output/admin/admin-3-数据集研究报告_20251103_185206.md
+2025-11-03 18:52:06,611 - INFO - 工作流程执行完成
+2025-11-03 18:52:07,341 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:07] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:52:08,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:52:08] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:54:50,047 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:50] "POST /api/start HTTP/1.1" 200 -
+2025-11-03 18:54:50,052 - INFO - 多Agent系统初始化完成 (下载并发数: 3, 分析并发数: 3, 输出目录: papers_output/admin)
+2025-11-03 18:54:50,052 - INFO - [SearchAgent] 开始搜索: LLM reasoning optimization inference acceleration
+2025-11-03 18:54:50,057 - INFO - 开始搜索关键词: LLM reasoning optimization inference acceleration
+2025-11-03 18:54:50,058 - INFO - Requesting page (first: True, try: 0): https://export.arxiv.org/api/query?search_query=all%3ALLM+reasoning+optimization+inference+acceleration+AND+%28cat%3Acs.AI+OR+cat%3Acs.LG+OR+cat%3Acs.CL%29&id_list=&sortBy=submittedDate&sortOrder=descending&start=0&max_results=100
+2025-11-03 18:54:50,058 - INFO - 开始搜索Google Scholar: LLM reasoning optimization inference acceleration
+2025-11-03 18:54:50,748 - INFO - Got first page: 25 of 12569 total results
+2025-11-03 18:54:51,111 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:51] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:54:51,111 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:51] "GET /api/history HTTP/1.1" 200 -
+2025-11-03 18:54:51,180 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:51] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:54:52,120 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:52] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:54:52,180 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:52] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:54:52,888 - INFO - Google Scholar找到 6 篇论文
+2025-11-03 18:54:52,889 - INFO - 成功解析 6 篇Google Scholar论文
+2025-11-03 18:54:52,889 - INFO - 找到 3 篇论文
+2025-11-03 18:54:52,889 - INFO - [SearchAgent] 搜索完成，找到 3 个结果
+2025-11-03 18:54:52,889 - INFO - [DownloadAgent] 开始下载 3 个文件
+2025-11-03 18:54:52,895 - INFO - 下载论文 1/3: Swift: On-the-fly self-speculative decoding for ll...
+2025-11-03 18:54:52,895 - INFO - 下载论文 2/3: Best Practices for Biorisk Evaluations on Open-Wei...
+2025-11-03 18:54:52,897 - INFO - 下载论文 3/3: InnovatorBench: Evaluating Agents' Ability to Cond...
+2025-11-03 18:54:53,110 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:53] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:54:53,180 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:53] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:54:53,744 - INFO - 已下载: admin-3-paper_2_Best Practices for Biorisk Evaluations on Open-Wei.pdf
+2025-11-03 18:54:53,903 - INFO - 已下载: admin-3-paper_1_Swift_ On-the-fly self-speculative decoding for ll.pdf
+2025-11-03 18:54:54,299 - INFO - 已下载: admin-3-paper_3_InnovatorBench_ Evaluating Agents' Ability to Cond.pdf
+2025-11-03 18:54:54,301 - INFO - [DownloadAgent] 下载完成，成功下载 3 个文件
+2025-11-03 18:54:54,301 - INFO - [AnalysisAgent] 开始分析 3 个项目
+2025-11-03 18:54:54,306 - INFO - 处理 1/3: Swift: On-the-fly self-speculative decoding for ll...
+2025-11-03 18:54:54,307 - INFO - 处理 2/3: Best Practices for Biorisk Evaluations on Open-Wei...
+2025-11-03 18:54:54,307 - INFO - 处理 3/3: InnovatorBench: Evaluating Agents' Ability to Cond...
+2025-11-03 18:54:54,312 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:54] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:54:54,371 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:54] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:54:55,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:55] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:54:55,370 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:55] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:54:55,463 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:54:55,464 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:54:55,473 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:54:56,110 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:56] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:54:56,170 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:56] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:54:57,110 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:57] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:54:57,180 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:57] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:54:58,321 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:58] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:54:58,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:58] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:54:59,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:59] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:54:59,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:54:59] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:00,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:00] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:00,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:00] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:01,321 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:01] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:01,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:01] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:02,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:02] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:02,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:02] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:03,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:03] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:03,370 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:03] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:04,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:04] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:04,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:04] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:05,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:05] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:05,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:05] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:06,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:06] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:06,370 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:06] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:07,330 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:07] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:07,400 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:07] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:08,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:08] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:08,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:08] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:09,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:09] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:09,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:09] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:10,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:10] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:10,370 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:10] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:11,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:11] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:11,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:11] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:12,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:12] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:12,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:12] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:13,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:13] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:13,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:13] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:14,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:14] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:14,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:14] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:15,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:15] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:15,381 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:15] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:16,330 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:16] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:16,401 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:16] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:17,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:17] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:17,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:17] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:18,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:18] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:18,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:18] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:19,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:19] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:19,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:19] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:20,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:20] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:20,410 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:20] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:21,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:21] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:21,370 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:21] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:22,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:22] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:22,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:22] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:22,441 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:55:23,321 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:23] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:23,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:23] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:24,214 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:55:24,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:24] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:24,370 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:24] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:24,380 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-03 18:55:25,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:25] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:25,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:25] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:26,310 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:26] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:26,370 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:26] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:27,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:27] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:27,367 - INFO - 完成处理: Best Practices for Biorisk Evaluations on Open-Wei...
+2025-11-03 18:55:27,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:27] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:28,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:28] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:28,380 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:28] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:29,156 - INFO - 完成处理: Swift: On-the-fly self-speculative decoding for ll...
+2025-11-03 18:55:29,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:29] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:29,390 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:29] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-03 18:55:29,875 - INFO - 完成处理: InnovatorBench: Evaluating Agents' Ability to Cond...
+2025-11-03 18:55:29,876 - INFO - [AnalysisAgent] 分析完成
+2025-11-03 18:55:29,876 - INFO - [ReportAgent] 开始生成报告
+2025-11-03 18:55:29,882 - INFO - 报告已生成: papers_output/admin/admin-3-论文研究报告_20251103_185529.md
+2025-11-03 18:55:29,882 - INFO - [ReportAgent] 报告生成完成: papers_output/admin/admin-3-论文研究报告_20251103_185529.md
+2025-11-03 18:55:29,882 - INFO - 工作流程执行完成
+2025-11-03 18:55:30,320 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:30] "GET /api/status HTTP/1.1" 200 -
+2025-11-03 18:55:31,331 - INFO - 127.0.0.1 - - [03/Nov/2025 18:55:31] "GET /api/history HTTP/1.1" 200 -

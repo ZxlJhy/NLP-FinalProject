@@ -98,17 +98,124 @@
     "time_str": "2025-11-02 22:56:21"
   },
   {
+    "id": 9,
+    "keywords": "LLM reasoning optimization inference acceleration",
+    "search_type": "datasets",
+    "max_papers": 3,
+    "username": "admin",
+    "conversation_id": "conv_3",
+    "results": [
+      {
+        "id": 1,
+        "title": "Llm-inference-bench: Inference benchmarking of large language models on ai accelerators",
+        "authors": [],
+        "published_date": "2025-11-03",
+        "venue": "Dataset",
+        "url": "https://ieeexplore.ieee.org/abstract/document/10820566/",
+        "pdf_filename": "",
+        "summary": "基于论文《Llm-inference-bench: AI加速器上的大语言模型推理基准测试》的研究内容，现生成结构化中文摘要如下：\n\n1. 研究背景与动机\n随着大语言模型参数量级突破千亿级别，AI加速器的异构计算架构为LLM推理服务带来新的优化挑战。当前业界缺乏系统性的推理性能评估标准，导致硬件选型缺乏数据支撑，模型部署存在计算资源浪费问题。本研究旨在构建标准化评估体系，解决LLM在多样化AI加速器...",
+        "key_contributions": [
+          "- 专注于大语言模型推理性能的基准测试，评估AI加速器上的表现。",
+          "- 整合多个数据集形成统一基准，便于综合比较模型性能。",
+          "- 旨在优化LLM性能并辅助硬件选择，适应AI加速领域的快速发展。"
+        ],
+        "data_introduction": "# Llm-inference-bench 数据集详细介绍\n\n## 1. 数据集概述和用途\n\nLlm-inference-bench 是一个专门用于评估大型语言模型在AI加速器上推理性能的基准测试数据集。该数据集旨在为研究者和从业者提供全面的性能评估框架，帮助他们在快速发展的AI加速领域中优化LLM性能并进行硬件选择决策。\n\n**主要用途包括：**\n- 评估不同AI加速器上的LLM推理性能\n- 比较各种优化策略的效果\n- 为硬件选型提供数据支持\n- 推动AI加速技术的标准化评估\n\n## 2. 数据规模和结构\n\n**数据规模：**\n- 整合了多个基准测试数据集，形成统一的大规模评估数据集\n- 涵盖多种模型规模（从数十亿到数千亿参数）\n- 包含多样化的推理任务和工作负载\n\n**数据结构：**\n- **性能指标数据**：延迟、吞吐量、内存使用率、能耗等\n- **硬件配置信息**：加速器类型、内存容量、互联拓扑等\n- **模型配置参数**：模型架构、精度设置、优化策略等\n- **工作负载特征**：输入序列长度、批处理大小、任务类型等\n\n## 3. 数据来源和采集方式\n\n**数据来源：**\n- 整合了多个公开和专有的基准测试数据集\n- 涵盖主流AI加速器平台（如GPU、TPU、专用AI芯片等）\n- 包含业界领先的LLM模型评估结果\n\n**采集方式：**\n- 在受控环境中进行标准化测试\n- 使用统一的评估协议和度量标准\n- 通过自动化测试流水线确保数据一致性\n- 采用重复测试和统计验证保证数据可靠性\n\n## 4. 数据特点和优势\n\n**核心特点：**\n- **全面性**：覆盖广泛的硬件平台和模型配置\n- **标准化**：采用统一的评估方法和指标\n- **可重现性**：提供详细的测试环境和配置信息\n- **时效性**：持续更新以反映最新的技术发展\n\n**独特优势：**\n- 首次将多个分散的基准测试数据集统一整合\n- 提供跨平台的性能对比分析\n- 支持端到端的推理性能评估\n- 包含实际部署场景的优化建议\n\n## 5. 适用场景和应用领域\n\n**主要应用场景：**\n- **硬件选型决策**：为组织选择适合的AI加速器提供数据支持\n- **性能优化**：识别性能瓶颈并指导优化策略\n- **学术研究**：支持AI加速器和模型优化的相关研究\n- **产品开发**：指导AI产品的架构设计和资源配置\n\n**适用领域：**\n- 云计算服务提供商\n- AI芯片制造商\n- 大型语言模型开发者\n- 企业AI解决方案集成商\n- 学术研究机构\n\n## 6. 数据获取方式和许可协议\n\n**获取方式：**\n- 通过官方GitHub仓库或项目网站获取\n- 提供完整数据集下载和API访问接口\n- 支持按需获取特定子集数据\n\n**许可协议：**\n- 采用开放数据许可协议（具体协议类型需参考官方文档）\n- 允许学术和商业使用，需遵守引用要求\n- 部分专有数据可能受到使用限制\n\n**注意事项：**\n建议用户在使用前仔细阅读相关的使用条款和引用指南，确保合规使用数据集。数据集会定期更新，用户应关注最新版本以获取最准确的信息。\n\n该数据集为AI加速器领域的性能评估提供了宝贵的基准资源，对于推动LLM推理性能的优化和硬件技术的发展具有重要意义。"
+      },
+      {
+        "id": 2,
+        "title": "Inference-time computations for llm reasoning and planning: A benchmark and insights",
+        "authors": [],
+        "published_date": "2025-11-03",
+        "venue": "Dataset",
+        "url": "https://arxiv.org/abs/2502.12521",
+        "pdf_filename": "",
+        "summary": "# 中文摘要：面向大语言模型推理与规划的推理时计算优化研究\n\n## 1. 研究背景和动机\n随着大语言模型在复杂推理任务中的应用日益广泛，现有模型在逻辑推理和规划任务中的表现仍存在明显局限。特别是在处理需要多步推理和约束满足的复杂场景时，模型往往难以保持逻辑一致性和推理准确性。当前缺乏专门针对推理时计算优化的系统性评估基准，导致相关算法的开发与比较缺乏统一标准。本研究旨在通过构建标准化评估体系，深入...",
+        "key_contributions": [
+          "- 包含11个不同推理任务的数据集，用于评估大语言模型推理能力",
+          "- 专门开发ProntoQA数据集测试LLM的逻辑推理与约束处理",
+          "- 聚焦推理时间计算，分析模型在推理过程中的表现"
+        ],
+        "data_introduction": "# 数据集中文详细介绍\n\n## 1. 数据集概述和用途\n\n**Inference-time computations for llm reasoning and planning** 是一个专门设计用于评估大型语言模型推理和规划能力的基准数据集。该数据集的核心目标是系统性地测试LLM在复杂推理任务中的表现，特别是在需要多步推理和规划的场景下。\n\n**主要用途包括：**\n- 评估LLM在推理任务中的表现和能力边界\n- 测试模型处理约束条件和优化算法的能力\n- 为推理时间计算研究提供标准化评估基准\n- 支持规划算法的开发和优化\n\n## 2. 数据规模和结构\n\n**数据规模：**\n- 包含11个不同的子数据集，涵盖多种推理场景\n- 每个子数据集包含大量精心设计的推理问题\n- 问题数量达到数千个，确保统计显著性\n\n**数据结构：**\n- 采用层次化结构组织，包含多个推理领域\n- 每个问题包含完整的上下文信息、约束条件和预期输出\n- 数据格式标准化，便于模型训练和评估\n- 包含ProntoQA等专门设计的评估子集\n\n## 3. 数据来源和采集方式\n\n**数据来源：**\n- 专业研究人员基于理论框架人工构建\n- 整合了现有的推理基准数据集\n- 包含专门为评估推理能力设计的原创问题\n\n**采集方式：**\n- 通过系统化的方法论设计问题模板\n- 采用专家验证确保问题质量\n- 经过多轮测试和优化，确保评估的有效性\n- 问题设计考虑了不同难度级别和推理类型\n\n## 4. 数据特点和优势\n\n**核心特点：**\n- **多样性**：涵盖多种推理类型，包括逻辑推理、数学推理、常识推理等\n- **复杂性**：问题设计包含多步推理过程，测试模型的深度推理能力\n- **约束性**：包含明确的约束条件，评估模型处理限制的能力\n- **标准化**：提供统一的评估框架，便于不同模型间的比较\n\n**独特优势：**\n- 专门针对推理时间计算优化设计\n- 提供对规划算法的系统评估\n- 支持对模型推理过程的深入分析\n- 具有高度的可扩展性和可重复性\n\n## 5. 适用场景和应用领域\n\n**主要应用场景：**\n- **模型评估**：为LLM开发者提供标准化的推理能力测试平台\n- **算法研究**：支持推理和规划算法的开发和改进\n- **学术研究**：为认知科学和人工智能研究提供实验数据\n- **工业应用**：为需要复杂推理的实际应用提供基准测试\n\n**具体应用领域：**\n- 自动规划和调度系统\n- 智能问答系统\n- 决策支持系统\n- 教育技术中的智能辅导系统\n- 自动化问题解决工具\n\n## 6. 数据获取方式和许可协议\n\n**数据获取：**\n- 通常通过学术论文的补充材料或项目官方网站获取\n- 可能托管在开源数据平台如Hugging Face Datasets或GitHub\n- 研究人员可通过引用相关论文申请访问\n\n**许可协议：**\n- 具体许可信息需参考原始发布说明\n- 通常遵循学术研究使用的开放许可协议\n- 可能包含CC-BY或类似的知识共享许可\n- 商业使用可能需要额外授权\n\n**注意事项：**\n建议使用者查阅最新的官方文档以获取准确的访问方式和许可条款，确保合规使用。该数据集主要面向学术研究社区，为推进LLM推理能力研究提供重要支持。"
+      }
+    ],
+    "report_path": "papers_output/admin/admin-3-数据集研究报告_20251103_185206.md",
+    "result_count": 2,
+    "timestamp": "2025-11-03T18:51:07.001120",
+    "time_str": "2025-11-03 18:51:07"
+  },
+  {
     "id": 6,
     "keywords": "LLM reasoning optimization inference acceleration",
     "search_type": "papers",
     "max_papers": 3,
     "username": "admin",
     "conversation_id": "conv_3",
-    "results": null,
-    "report_path": null,
-    "result_count": 0,
-    "timestamp": "2025-11-02T22:51:51.654827",
-    "time_str": "2025-11-02 22:51:51"
+    "results": [
+      {
+        "id": 1,
+        "title": "Swift: On-the-fly self-speculative decoding for llm inference acceleration",
+        "authors": [
+          "H Xia",
+          "Y Li",
+          "J Zhang"
+        ],
+        "published_date": "2410-01-01",
+        "venue": "Google Scholar",
+        "url": "https://arxiv.org/abs/2410.06916",
+        "pdf_filename": "admin-3-paper_1_Swift_ On-the-fly self-speculative decoding for ll.pdf",
+        "summary": "以下是对论文《Swift: On-the-fly self-speculative decoding for llm inference acceleration》的详细中文摘要，按照要求的结构组织内容：\n\n---\n\n### 1. 研究背景和动机\n大语言模型（LLM）在各类下游任务中展现出卓越能力，但其推理过程通常计算密集且耗时。推测解码（Speculative Decoding，SD）作为一种主...",
+        "key_contributions": [
+          "1. 提出无需额外参数或训练的即插即用式推测解码方案",
+          "2. 创新采用层跳跃机制，将目标LLM中间层作为草稿模型",
+          "3. 发现LLM通过层稀疏性实现自加速的潜力及任务特定性"
+        ],
+        "data_introduction": ""
+      },
+      {
+        "id": 2,
+        "title": "Best Practices for Biorisk Evaluations on Open-Weight Bio-Foundation Models",
+        "authors": [
+          "Boyi Wei",
+          "Zora Che",
+          "Nathaniel Li"
+        ],
+        "published_date": "2025-10-31",
+        "venue": "ArXiv",
+        "url": "http://arxiv.org/abs/2510.27629v1",
+        "pdf_filename": "admin-3-paper_2_Best Practices for Biorisk Evaluations on Open-Wei.pdf",
+        "summary": "以下是根据论文《Best Practices for Biorisk Evaluations on Open-Weight Bio-Foundation Models》生成的中文摘要，内容涵盖研究背景和动机、主要方法和技术、实验结果和性能提升、创新点和贡献，以及实际应用价值，并突出论文在LLM推理优化方面的贡献：\n\n---\n\n### 1. 研究背景和动机  \n开放权重的生物基础模型（Open-we...",
+        "key_contributions": [
+          "1. 提出BIORISKEVAL评估框架，用于评估生物基础模型的双重用途风险缓解措施",
+          "2. 通过序列建模、突变效应预测和毒力预测三个维度评估模型对病毒的理解能力",
+          "3. 证明当前生物危害数据过滤方法在防止恶意微调方面效果有限"
+        ],
+        "data_introduction": ""
+      },
+      {
+        "id": 3,
+        "title": "InnovatorBench: Evaluating Agents' Ability to Conduct Innovative LLM Research",
+        "authors": [
+          "Yunze Wu",
+          "Dayuan Fu",
+          "Weiye Si"
+        ],
+        "published_date": "2025-10-31",
+        "venue": "ArXiv",
+        "url": "http://arxiv.org/abs/2510.27598v1",
+        "pdf_filename": "admin-3-paper_3_InnovatorBench_ Evaluating Agents' Ability to Cond.pdf",
+        "summary": "以下是根据论文《InnovatorBench: Evaluating Agents' Ability to Conduct Innovative LLM Research》生成的详细中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能提升、创新点与贡献，以及实际应用价值：\n\n---\n\n### 1. 研究背景和动机\n当前，人工智能（AI）智能体有望通过自动化科学发现流程（包括假设形成、实验设...",
+        "key_contributions": [
+          "1. 提出首个面向LLM研究的端到端智能体评估基准InnovatorBench，涵盖6类20项任务",
+          "2. 开发ResearchGym研究环境，支持分布式长周期任务执行与异步监控",
+          "3. 实现轻量化ReAct智能体框架，集成前沿模型进行代码驱动研究"
+        ],
+        "data_introduction": ""
+      }
+    ],
+    "report_path": "papers_output/admin/admin-3-论文研究报告_20251103_185529.md",
+    "result_count": 3,
+    "timestamp": "2025-11-03T18:54:50.042502",
+    "time_str": "2025-11-03 18:54:50"
   },
   {
     "id": 8,

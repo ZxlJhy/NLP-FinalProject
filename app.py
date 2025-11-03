@@ -526,99 +526,13 @@ def start_task():
 
 @app.route('/api/recommendations', methods=['GET'])
 def get_recommendations():
-    """获取个性化推荐"""
-    username = session.get('username')
-    conversation_id = session.get('current_conversation_id')
-    
-    if not username:
-        return jsonify({'error': '请先登录'}), 401
-    
-    try:
-        # 获取当前对话的搜索历史
-        conversation_history = load_history(username, conversation_id)
-        
-        if not conversation_history:
-            return jsonify({
-                'recommendations': {
-                    'research_directions': [],
-                    'emerging_technologies': [],
-                    'recommended_keywords': [],
-                    'reasoning': '暂无搜索历史，无法生成推荐'
-                },
-                'history_summary': {'total_searches': 0, 'keywords': ''}
-            })
-        
-        # 加载配置
-        config_path = Path('config.json')
-        if config_path.exists():
-            with open(config_path, 'r', encoding='utf-8') as f:
-                config = json.load(f)
-            api_key = config.get('deepseek_api_key', 'sk-b408ee37d1a344bb8d3398c25a9664d0')
-        else:
-            api_key = 'sk-b408ee37d1a344bb8d3398c25a9664d0'
-        
-        # 创建推荐Agent并执行
-        agent = RecommendationAgent(api_key)
-        result = agent.execute({
-            'conversation_history': conversation_history,
-            'username': username
-        })
-        
-        return jsonify(result)
-    except Exception as e:
-        logger.error(f"获取推荐失败: {e}")
-        return jsonify({'error': str(e)}), 500
+    """获取个性化推荐（暂时下线）"""
+    return jsonify({'error': '个性化推荐功能已暂时下线'}), 404
 
 @app.route('/api/trends', methods=['GET'])
 def get_trends():
-    """获取研究趋势分析"""
-    username = session.get('username')
-    conversation_id = session.get('current_conversation_id')
-    
-    if not username:
-        return jsonify({'error': '请先登录'}), 401
-    
-    try:
-        # 获取当前对话的搜索历史
-        conversation_history = load_history(username, conversation_id)
-        
-        # 获取最近一次搜索的论文数据（如果有）
-        papers_data = []
-        if conversation_history:
-            latest_history = sorted(conversation_history, key=lambda x: x.get('timestamp', ''), reverse=True)[0]
-            papers_data = latest_history.get('results', [])
-        
-        if not conversation_history:
-            return jsonify({
-                'trend_analysis': {
-                    'current_trends': [],
-                    'future_hotspots': [],
-                    'research_opportunities': [],
-                    'summary': '暂无搜索历史，无法分析趋势'
-                },
-                'analysis_basis': {'searches_count': 0, 'papers_count': 0}
-            })
-        
-        # 加载配置
-        config_path = Path('config.json')
-        if config_path.exists():
-            with open(config_path, 'r', encoding='utf-8') as f:
-                config = json.load(f)
-            api_key = config.get('deepseek_api_key', 'sk-b408ee37d1a344bb8d3398c25a9664d0')
-        else:
-            api_key = 'sk-b408ee37d1a344bb8d3398c25a9664d0'
-        
-        # 创建趋势分析Agent并执行
-        agent = TrendAnalysisAgent(api_key)
-        result = agent.execute({
-            'conversation_history': conversation_history,
-            'papers': papers_data
-        })
-        
-        return jsonify(result)
-    except Exception as e:
-        logger.error(f"获取趋势分析失败: {e}")
-        return jsonify({'error': str(e)}), 500
+    """获取研究趋势分析（暂时下线）"""
+    return jsonify({'error': '研究趋势分析功能已暂时下线'}), 404
 
 @app.route('/api/stop', methods=['POST'])
 def stop_task():

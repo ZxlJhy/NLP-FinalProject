@@ -248,9 +248,7 @@ async function updateStatus() {
             // 延迟一下确保后端已经保存了结果
             setTimeout(() => {
                 loadHistory();
-                // 任务完成后也刷新推荐和趋势分析
-                loadRecommendations();
-                loadTrends();
+                // 推荐与趋势功能暂时下线：不再触发
             }, 500);
         } else if (status.error) {
             showError(status.error);
@@ -1566,17 +1564,7 @@ function updateUserInterface(username) {
         userName.textContent = username;
         loadConversations();  // 加载该用户的对话列表
         loadHistory();  // 加载该用户的搜索历史
-        // 加载推荐和趋势分析（使用try-catch包裹，失败不影响主流程）
-        try {
-            loadRecommendations();
-        } catch (e) {
-            console.warn('加载推荐失败:', e);
-        }
-        try {
-            loadTrends();
-        } catch (e) {
-            console.warn('加载趋势分析失败:', e);
-        }
+        // 推荐与趋势功能暂时下线：不再自动加载
     } else {
         // 未登录时隐藏推荐和趋势分析模块
         const recommendationPanel = document.getElementById('recommendationPanel');
@@ -1875,46 +1863,11 @@ async function logout() {
 
 // ========== 个性化推荐和趋势分析功能 ==========
 
-// 加载个性化推荐
+// 加载个性化推荐（暂时下线）
 async function loadRecommendations() {
     const panel = document.getElementById('recommendationPanel');
-    const content = document.getElementById('recommendationContent');
-    
-    if (!panel || !content) return;
-    
-    try {
-        panel.style.display = 'block';
-        content.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> 正在生成推荐...</div>';
-        
-        const response = await fetch('/api/recommendations');
-        if (response.ok) {
-            const data = await response.json();
-            displayRecommendations(data);
-        } else {
-            // 尝试解析错误信息
-            let errorMessage = '加载推荐失败';
-            try {
-                const errorData = await response.json();
-                errorMessage = errorData.error || errorMessage;
-            } catch (e) {
-                errorMessage = `HTTP ${response.status}`;
-            }
-            
-            // 如果是未登录错误，隐藏面板；其他错误显示错误信息
-            if (response.status === 401) {
-                panel.style.display = 'none';
-                return;
-            }
-            
-            content.innerHTML = `<div class="error-message" style="color: #ff6b6b; padding: 20px; text-align: center;">
-                <i class="fas fa-exclamation-triangle"></i> ${errorMessage}
-            </div>`;
-        }
-    } catch (error) {
-        console.error('加载推荐失败:', error);
-        // 网络错误时隐藏面板，避免显示错误信息
-        panel.style.display = 'none';
-    }
+    if (panel) panel.style.display = 'none';
+    return; // no-op
 }
 
 // 显示个性化推荐
@@ -1979,46 +1932,11 @@ function refreshRecommendations() {
     loadRecommendations();
 }
 
-// 加载研究趋势分析
+// 加载研究趋势分析（暂时下线）
 async function loadTrends() {
     const panel = document.getElementById('trendAnalysisPanel');
-    const content = document.getElementById('trendAnalysisContent');
-    
-    if (!panel || !content) return;
-    
-    try {
-        panel.style.display = 'block';
-        content.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> 正在分析趋势...</div>';
-        
-        const response = await fetch('/api/trends');
-        if (response.ok) {
-            const data = await response.json();
-            displayTrends(data);
-        } else {
-            // 尝试解析错误信息
-            let errorMessage = '加载趋势分析失败';
-            try {
-                const errorData = await response.json();
-                errorMessage = errorData.error || errorMessage;
-            } catch (e) {
-                errorMessage = `HTTP ${response.status}`;
-            }
-            
-            // 如果是未登录错误，隐藏面板；其他错误显示错误信息
-            if (response.status === 401) {
-                panel.style.display = 'none';
-                return;
-            }
-            
-            content.innerHTML = `<div class="error-message" style="color: #ff6b6b; padding: 20px; text-align: center;">
-                <i class="fas fa-exclamation-triangle"></i> ${errorMessage}
-            </div>`;
-        }
-    } catch (error) {
-        console.error('加载趋势分析失败:', error);
-        // 网络错误时隐藏面板，避免显示错误信息
-        panel.style.display = 'none';
-    }
+    if (panel) panel.style.display = 'none';
+    return; // no-op
 }
 
 // 显示研究趋势分析
