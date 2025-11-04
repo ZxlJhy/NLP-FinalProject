@@ -115,12 +115,13 @@ class SearchAgent(BaseAgent):
 class DownloadAgent(BaseAgent):
     """下载Agent - 专门负责下载PDF文件"""
     
-    def __init__(self, coordinator=None, output_dir=None, username=None, conversation_number=None):
+    def __init__(self, coordinator=None, output_dir=None, username=None, conversation_number=None, conversation_local_id=None):
         super().__init__('DownloadAgent', coordinator)
         self.base_agent = None
         self.output_dir = output_dir  # 用户专属输出目录
         self.username = username  # 用户名（用于文件前缀）
         self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
+        self.conversation_local_id = conversation_local_id  # 对话内搜索编号（用于文件前缀）
     
     def execute(self, task_data: Dict) -> Dict:
         """执行下载任务"""
@@ -140,7 +141,8 @@ class DownloadAgent(BaseAgent):
                     max_workers_analysis=2,
                     output_dir=self.output_dir,
                     username=self.username,
-                    conversation_number=self.conversation_number
+                    conversation_number=self.conversation_number,
+                    conversation_local_id=self.conversation_local_id
                 )
                 self.base_agent.papers = papers
             
@@ -168,13 +170,14 @@ class DownloadAgent(BaseAgent):
 class AnalysisAgent(BaseAgent):
     """分析Agent - 专门负责使用LLM进行分析"""
     
-    def __init__(self, deepseek_api_key: str, coordinator=None, max_workers: int = 2, output_dir=None, username=None, conversation_number=None):
+    def __init__(self, deepseek_api_key: str, coordinator=None, max_workers: int = 2, output_dir=None, username=None, conversation_number=None, conversation_local_id=None):
         super().__init__('AnalysisAgent', coordinator)
         self.api_key = deepseek_api_key
         self.max_workers = max_workers  # 并行分析的工作线程数
         self.output_dir = output_dir  # 用户专属输出目录
         self.username = username  # 用户名（用于文件前缀）
         self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
+        self.conversation_local_id = conversation_local_id  # 对话内搜索编号（用于文件前缀）
         self.client = OpenAI(
             api_key=deepseek_api_key,
             base_url="https://api.deepseek.com"
@@ -241,12 +244,13 @@ class AnalysisAgent(BaseAgent):
 class ReportAgent(BaseAgent):
     """报告Agent - 专门负责生成报告"""
     
-    def __init__(self, coordinator=None, output_dir=None, username=None, conversation_number=None):
+    def __init__(self, coordinator=None, output_dir=None, username=None, conversation_number=None, conversation_local_id=None):
         super().__init__('ReportAgent', coordinator)
         self.base_agent = None
         self.output_dir = output_dir  # 用户专属输出目录
         self.username = username  # 用户名（用于文件前缀）
         self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
+        self.conversation_local_id = conversation_local_id  # 对话内编号（用于报告命名）
     
     def execute(self, task_data: Dict) -> Dict:
         """执行报告生成任务"""
@@ -267,12 +271,13 @@ class ReportAgent(BaseAgent):
                     max_workers_analysis=2,
                     output_dir=self.output_dir,
                     username=self.username,
-                    conversation_number=self.conversation_number
+                    conversation_number=self.conversation_number,
+                    conversation_local_id=self.conversation_local_id
                 )
                 self.base_agent.papers = papers
             
-            # 生成报告
-            report_path = self.base_agent.generate_report(search_type=search_type)
+            # 生成报告（传入对话内编号用于命名）
+            report_path = self.base_agent.generate_report(search_type=search_type, conversation_local_id=self.conversation_local_id)
             
             self.status = 'completed'
             self.result = {
@@ -496,7 +501,7 @@ class CoordinatorAgent:
     
     def __init__(self, deepseek_api_key: str, serpapi_key: str = None, 
                  max_workers_download: int = 3, max_workers_analysis: int = 2, output_dir: Path = None,
-                 username: str = None, conversation_number: int = None):
+                 username: str = None, conversation_number: int = None, history_id: int = None, conversation_local_id: int = None):
         self.agents = {}
         self.message_queue = []
         self.task_status = {
@@ -509,12 +514,14 @@ class CoordinatorAgent:
         self.output_dir = output_dir  # 用户专属输出目录
         self.username = username  # 用户名（用于文件前缀）
         self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
+        self.history_id = history_id  # 搜索历史ID（全局唯一，用于系统内部）
+        self.conversation_local_id = conversation_local_id  # 对话内编号（用于报告命名和显示）
         
         # 创建各个专业化Agent（传递并发配置和输出目录）
         self.agents['search'] = SearchAgent(serpapi_key, self)
-        self.agents['download'] = DownloadAgent(self, output_dir=output_dir, username=username, conversation_number=conversation_number)
-        self.agents['analysis'] = AnalysisAgent(deepseek_api_key, self, max_workers_analysis, output_dir=output_dir, username=username, conversation_number=conversation_number)
-        self.agents['report'] = ReportAgent(self, output_dir=output_dir, username=username, conversation_number=conversation_number)
+        self.agents['download'] = DownloadAgent(self, output_dir=output_dir, username=username, conversation_number=conversation_number, conversation_local_id=conversation_local_id)
+        self.agents['analysis'] = AnalysisAgent(deepseek_api_key, self, max_workers_analysis, output_dir=output_dir, username=username, conversation_number=conversation_number, conversation_local_id=conversation_local_id)
+        self.agents['report'] = ReportAgent(self, output_dir=output_dir, username=username, conversation_number=conversation_number, conversation_local_id=conversation_local_id)
         
         # 保存配置用于传递给基础Agent
         self.max_workers_download = max_workers_download
@@ -567,10 +574,14 @@ class CoordinatorAgent:
                 'max_papers': max_papers
             })
             papers = search_result.get('papers', [])
+            # 搜索完成后立即更新状态
+            if papers:
+                self.update_status('SearchAgent', 20, f'搜索完成，找到 {len(papers)} 个结果')
             
             if not papers:
                 workflow_result['error'] = f'未找到相关{search_type}'
                 self.task_status['status'] = 'completed'
+                self.update_status('SearchAgent', 20, '搜索完成，未找到结果')
                 return workflow_result
             
             # 阶段2: 下载（仅论文需要）
@@ -581,8 +592,12 @@ class CoordinatorAgent:
                     'search_type': search_type
                 })
                 papers = download_result.get('papers', papers)
+                # 下载完成后立即更新状态
+                self.update_status('DownloadAgent', 50, '下载完成')
             else:
                 self.update_status('DownloadAgent', 30, f'收集 {len(papers)} 个数据集信息...')
+                # 数据集收集完成后立即更新状态
+                self.update_status('DownloadAgent', 50, '信息收集完成')
             
             # 阶段3: 分析
             self.update_status('AnalysisAgent', 60, '正在使用DeepSeek API分析内容...')
@@ -591,6 +606,8 @@ class CoordinatorAgent:
                 'search_type': search_type
             })
             analyzed_papers = analysis_result.get('papers', papers)
+            # 分析完成后立即更新状态
+            self.update_status('AnalysisAgent', 70, '分析完成')
             
             # 阶段4: 生成报告
             self.update_status('ReportAgent', 80, '正在生成结构化报告...')
@@ -598,6 +615,8 @@ class CoordinatorAgent:
                 'papers': analyzed_papers,
                 'search_type': search_type
             })
+            # 报告生成完成后立即更新状态
+            self.update_status('ReportAgent', 95, '报告生成完成')
             
             # 准备最终结果
             workflow_result['papers'] = analyzed_papers

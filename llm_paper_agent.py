@@ -57,7 +57,7 @@ class Paper:
 class LLMPaperAgent:
     """LLM-学术资料搜索智能体"""
     
-    def __init__(self, deepseek_api_key: str, serpapi_key: str = None, max_workers_download: int = 3, max_workers_analysis: int = 2, output_dir: Path = None, username: str = None, conversation_number: int = None):
+    def __init__(self, deepseek_api_key: str, serpapi_key: str = None, max_workers_download: int = 3, max_workers_analysis: int = 2, output_dir: Path = None, username: str = None, conversation_number: int = None, conversation_local_id: int = None):
         self.deepseek_api_key = deepseek_api_key
         self.serpapi_key = serpapi_key
         self.client = OpenAI(
@@ -75,6 +75,7 @@ class LLMPaperAgent:
         self.max_workers_analysis = max_workers_analysis  # LLM分析并发数
         self.username = username  # 用户名（用于文件前缀）
         self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
+        self.conversation_local_id = conversation_local_id  # 对话内搜索编号（用于文件前缀）
         
     def search_papers(self, keywords: str, max_papers: int = 5) -> List[Paper]:
         """并行搜索论文"""
@@ -347,10 +348,12 @@ class LLMPaperAgent:
             try:
                 logger.info(f"下载论文 {index+1}/{len(self.papers)}: {paper.title[:50]}...")
                 
-                # 生成文件名（添加用户名-对话编号-前缀）
+                # 生成文件名（格式：用户名-对话(对话编号)-搜索(搜索编号)-paper_序号_标题.pdf）
                 prefix = ""
                 if self.username and self.conversation_number:
-                    prefix = f"{self.username}-{self.conversation_number}-"
+                    prefix = f"{self.username}-对话{self.conversation_number}-"
+                if self.conversation_local_id:
+                    prefix = f"{prefix}搜索{self.conversation_local_id}-"
                 filename = f"{prefix}paper_{index+1}_{self._sanitize_filename(paper.title)}.pdf"
                 filepath = self.output_dir / filename
                 
@@ -409,10 +412,12 @@ class LLMPaperAgent:
                 
                 if search_type == 'papers':
                     # 处理论文
-                    # 生成文件名（添加用户名-对话编号-前缀）
+                    # 生成文件名（格式：用户名-对话(对话编号)-搜索(搜索编号)-paper_序号_标题.pdf）
                     prefix = ""
                     if self.username and self.conversation_number:
-                        prefix = f"{self.username}-{self.conversation_number}-"
+                        prefix = f"{self.username}-对话{self.conversation_number}-"
+                    if self.conversation_local_id:
+                        prefix = f"{prefix}搜索{self.conversation_local_id}-"
                     pdf_path = self.output_dir / f"{prefix}paper_{index+1}_{self._sanitize_filename(paper.title)}.pdf"
                     if pdf_path.exists():
                         # 提取PDF文本
@@ -626,7 +631,7 @@ class LLMPaperAgent:
             logger.error(f"数据集特点提取失败: {e}")
             return ["特点提取失败"]
     
-    def generate_report(self, search_type: str = 'papers') -> str:
+    def generate_report(self, search_type: str = 'papers', conversation_local_id: int = None) -> str:
         """生成结构化报告"""
         # 根据搜索类型生成不同的报告标题
         type_names = {
@@ -635,48 +640,55 @@ class LLMPaperAgent:
         }
         type_name = type_names.get(search_type, '论文')
         
-        # 生成报告文件名（添加用户名-对话编号-前缀）
+        # 生成报告文件名（格式：用户名-对话(对话编号)-搜索(搜索编号)-论文研究报告_时间戳.md）
         prefix = ""
         if self.username and self.conversation_number:
-            prefix = f"{self.username}-{self.conversation_number}-"
+            prefix = f"{self.username}-对话{self.conversation_number}-"
+        # 如果提供了对话内编号，添加到文件名中
+        if conversation_local_id or self.conversation_local_id:
+            search_id = conversation_local_id or self.conversation_local_id
+            prefix = f"{prefix}搜索{search_id}-"
         report_path = self.output_dir / f"{prefix}{type_name}研究报告_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
         
-        # 生成文件前缀（用于报告中的PDF链接）
+        # 生成文件前缀（用于报告中的PDF链接，格式：用户名-对话(对话编号)-搜索(搜索编号)-）
         file_prefix = ""
         if self.username and self.conversation_number:
-            file_prefix = f"{self.username}-{self.conversation_number}-"
+            file_prefix = f"{self.username}-对话{self.conversation_number}-"
+        if conversation_local_id or self.conversation_local_id:
+            search_id = conversation_local_id or self.conversation_local_id
+            file_prefix = f"{file_prefix}搜索{search_id}-"
         
         # 根据类型生成不同的报告内容
         if search_type == 'papers':
-            report_content = f"""# LLM推理优化论文研究报告
+            report_content = f"""## LLM推理优化论文研究报告
 
 生成时间: {datetime.now().strftime('%Y年%m月%d日 %H:%M:%S')}
 论文数量: {len(self.papers)}
 
-## 执行摘要
+### 执行摘要
 
 本报告收集并分析了{len(self.papers)}篇关于LLM推理优化的最新学术论文，涵盖了推理加速、模型压缩、计算优化等多个方面。
 
-## 论文详细分析
+### 论文详细分析
 
 """
         elif search_type == 'datasets':
-            report_content = f"""# 数据集研究报告
+            report_content = f"""## 数据集研究报告
 
 生成时间: {datetime.now().strftime('%Y年%m月%d日 %H:%M:%S')}
 数据集数量: {len(self.papers)}
 
-## 执行摘要
+### 执行摘要
 
 本报告收集并分析了{len(self.papers)}个相关数据集，涵盖了机器学习、深度学习等领域的数据资源。
 
-## 数据集详细分析
+### 数据集详细分析
 
 """
         
         for i, paper in enumerate(self.papers, 1):
             report_content += f"""
-### {i}. {paper.title}
+#### {i}. {paper.title}
 
 """
             if search_type == 'papers':
@@ -700,20 +712,20 @@ class LLMPaperAgent:
 
 """
             
-            report_content += f"""#### 摘要
+            report_content += f"""##### 摘要
 {paper.summary if paper.summary else paper.abstract}
 
 """
             
             # 如果是数据集，添加数据介绍
             if search_type == 'datasets' and paper.data_introduction:
-                report_content += f"""#### 数据介绍
+                report_content += f"""##### 数据介绍
 {paper.data_introduction}
 
 """
             
             if paper.key_contributions:
-                report_content += """#### 关键特点
+                report_content += """##### 关键特点
 """
                 for j, contribution in enumerate(paper.key_contributions, 1):
                     report_content += f"{j}. {contribution}\n"
@@ -723,7 +735,7 @@ class LLMPaperAgent:
         # 添加总结部分
         if search_type == 'papers':
             report_content += """
-## 总结与建议
+### 总结与建议
 
 基于对以上论文的分析，LLM推理优化领域的主要发展趋势包括：
 
@@ -736,7 +748,7 @@ class LLMPaperAgent:
 """
         elif search_type == 'datasets':
             report_content += """
-## 总结与建议
+### 总结与建议
 
 基于对以上数据集的分析，以下是一些关键发现：
 
@@ -751,10 +763,13 @@ class LLMPaperAgent:
         report_content += "\n---\n*本报告由LLM-学术资料搜索智能体自动生成*\n"
         
         # 保存报告
-        with open(report_path, 'w', encoding='utf-8') as f:
-            f.write(report_content)
-        
-        logger.info(f"报告已生成: {report_path}")
+        try:
+            with open(report_path, 'w', encoding='utf-8') as f:
+                f.write(report_content)
+        except Exception as e:
+            logger.error(f"保存报告失败: {e}")
+            raise
+
         return str(report_path)
     
     def run(self, keywords: str = "LLM reasoning optimization inference acceleration") -> str:

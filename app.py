@@ -328,15 +328,22 @@ def add_to_history(keywords, search_type, max_papers, username=None, results=Non
     # 生成新的ID
     if existing:
         new_id = existing['id']
+        conversation_local_id = existing.get('conversation_local_id', 1)
     else:
-        # 获取最大ID（跨所有用户）
+        # 获取最大ID（跨所有用户）- 用于全局唯一标识
         all_history = load_history()
         max_id = max([item.get('id', 0) for item in all_history], default=0)
         new_id = max_id + 1
+        
+        # 获取当前对话内的最大本地编号（对话内独立编号）
+        conversation_history = load_history(username, conversation_id)
+        max_local_id = max([item.get('conversation_local_id', 0) for item in conversation_history], default=0)
+        conversation_local_id = max_local_id + 1
     
     # 创建新记录
     record = {
-        'id': new_id,
+        'id': new_id,  # 全局唯一ID
+        'conversation_local_id': conversation_local_id,  # 对话内编号（从1开始）
         'keywords': keywords,
         'search_type': search_type,
         'max_papers': max_papers,
@@ -382,7 +389,7 @@ def update_status(username, progress, step, message, papers=None, report_path=''
             'error': error
         })
 
-def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, conversation_id=None, conversation_number=None):
+def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, conversation_id=None, conversation_number=None, history_id=None, conversation_local_id=None):
     """在后台线程中运行多Agent协作任务（按用户隔离）"""
     # 获取用户专属的任务状态
     task_status = get_user_task_status(username or 'anonymous')
@@ -408,7 +415,7 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
         # 获取用户专属的输出目录
         user_output_dir = get_user_output_dir(username)
         
-        # 创建协调Agent（传入并发配置、用户输出目录、用户名和对话编号）
+        # 创建协调Agent（传入并发配置、用户输出目录、用户名、对话编号、历史ID和对话内编号）
         coordinator = CoordinatorAgent(
             api_key, 
             serpapi_key,
@@ -416,7 +423,9 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
             max_workers_analysis=max_workers_analysis,
             output_dir=user_output_dir,
             username=username,
-            conversation_number=conversation_number
+            conversation_number=conversation_number,
+            history_id=history_id,
+            conversation_local_id=conversation_local_id
         )
         # 保存用户的coordinator引用
         user_key = username or 'anonymous'
@@ -450,6 +459,12 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
         papers = result.get('papers', [])
         report_path = result.get('report_path', '')
         
+        # 确保报告路径是字符串类型
+        if report_path and not isinstance(report_path, str):
+            report_path = str(report_path)
+        
+        logger.info(f"任务完成，报告路径: {report_path}, 论文数量: {len(papers)}")
+        
         type_names = {
             'papers': '论文',
             'datasets': '数据集'
@@ -459,12 +474,16 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
         papers_data = []
         # 创建临时Agent用于文件名处理（使用用户目录）
         from llm_paper_agent import LLMPaperAgent
-        temp_agent = LLMPaperAgent('temp', None, output_dir=user_output_dir)
+        temp_agent = LLMPaperAgent('temp', None, output_dir=user_output_dir, 
+                                   username=username, conversation_number=conversation_number, 
+                                   conversation_local_id=conversation_local_id)
         
-        # 生成文件前缀
+        # 生成文件前缀（格式：用户名-对话(对话编号)-搜索(搜索编号)-）
         prefix = ""
         if username and conversation_number:
-            prefix = f"{username}-{conversation_number}-"
+            prefix = f"{username}-对话{conversation_number}-"
+        if conversation_local_id:
+            prefix = f"{prefix}搜索{conversation_local_id}-"
         
         for i, paper in enumerate(papers):
             pdf_filename = ''
@@ -484,22 +503,76 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
                 'data_introduction': paper.data_introduction if hasattr(paper, 'data_introduction') else ''
             })
         
-        update_status(username or 'anonymous', 100, '完成', f'成功处理 {len(papers)} 个{type_name}', papers_data, report_path)
+        # 将报告路径转换为相对路径格式（用于保存到历史记录）
+        # 如果报告路径是绝对路径，转换为相对于用户目录的路径
+        report_path_str = str(report_path) if report_path else ''
+        report_path_for_history = ''
+        
+        if report_path_str:
+            try:
+                report_path_obj = Path(report_path_str)
+                if report_path_obj.is_absolute():
+                    # 绝对路径：转换为相对路径格式
+                    try:
+                        user_output_dir = get_user_output_dir(username)
+                        report_path_rel = report_path_obj.relative_to(user_output_dir)
+                        # 保存为相对路径格式：papers_output/username/filename.md
+                        report_path_for_history = f"papers_output/{username or 'anonymous'}/{report_path_rel}"
+                        logger.info(f"绝对路径转换为相对路径: {report_path_str} -> {report_path_for_history}")
+                    except ValueError as e:
+                        # 如果无法转换为相对路径，只保存文件名
+                        report_path_for_history = report_path_obj.name
+                        logger.warning(f"无法转换为相对路径，使用文件名: {report_path_obj.name}, 错误: {e}")
+                else:
+                    # 已经是相对路径或文件名，直接使用
+                    report_path_for_history = report_path_str
+                    logger.info(f"使用相对路径: {report_path_for_history}")
+            except Exception as e:
+                # 如果路径处理失败，只保存文件名
+                logger.error(f"处理报告路径失败: {report_path_str}, 错误: {e}")
+                try:
+                    report_path_for_history = Path(report_path_str).name
+                except:
+                    report_path_for_history = ''
+        
+        if not report_path_for_history:
+            logger.warning(f"报告路径为空，无法保存到历史记录。原始路径: {report_path}")
+        
+        update_status(username or 'anonymous', 100, '完成', f'成功处理 {len(papers)} 个{type_name}', papers_data, report_path_for_history)
         
         # 更新历史记录，添加搜索结果（仅更新已登录用户的历史）
-        if username and conversation_id:
+        # 使用 history_id 精确匹配，确保更新的是本次搜索对应的历史记录
+        if username and conversation_id and history_id:
             all_history = load_history()
-            for item in reversed(all_history):
-                if (item.get('keywords') == keywords and 
-                    item.get('search_type') == search_type and 
-                    item.get('max_papers') == max_papers and
+            updated = False
+            for item in all_history:
+                if (item.get('id') == history_id and 
                     item.get('username') == username and
                     item.get('conversation_id') == conversation_id):
                     item['results'] = papers_data
-                    item['report_path'] = report_path
+                    item['report_path'] = report_path_for_history if report_path_for_history else ''
                     item['result_count'] = len(papers_data)
-                    save_history(all_history)
+                    updated = True
+                    logger.info(f"已更新历史记录 #{history_id} 的报告路径: {report_path_for_history or '(空)'}")
                     break
+            
+            if updated:
+                save_history(all_history)
+            else:
+                # 如果找不到对应的历史记录，尝试用旧方法匹配（向后兼容）
+                logger.warning(f"未找到历史记录 #{history_id}，尝试使用旧方法匹配")
+                for item in reversed(all_history):
+                    if (item.get('keywords') == keywords and 
+                        item.get('search_type') == search_type and 
+                        item.get('max_papers') == max_papers and
+                        item.get('username') == username and
+                        item.get('conversation_id') == conversation_id):
+                        item['results'] = papers_data
+                        item['report_path'] = report_path_for_history if report_path_for_history else ''
+                        item['result_count'] = len(papers_data)
+                        save_history(all_history)
+                        logger.info(f"使用旧方法更新历史记录，报告路径: {report_path_for_history or '(空)'}")
+                        break
         # 如果username为None，不保存历史（已在add_to_history中处理）
         
     except Exception as e:
@@ -652,8 +725,10 @@ def start_task():
                 conversation_number = len(conv_list) - idx  # 倒序编号，最新的为1
                 break
     
-    # 添加到搜索历史（与用户和对话绑定，结果稍后更新）
-    add_to_history(keywords, search_type, max_papers, username, results=None, report_path=None, conversation_id=conversation_id)
+    # 添加到搜索历史（与用户和对话绑定，结果稍后更新），获取历史ID和对话内编号
+    history_record = add_to_history(keywords, search_type, max_papers, username, results=None, report_path=None, conversation_id=conversation_id)
+    history_id = history_record.get('id') if history_record else None
+    conversation_local_id = history_record.get('conversation_local_id') if history_record else None
     
     # 重置状态（已在锁中设置running=True）
     with tasks_lock:
@@ -667,8 +742,8 @@ def start_task():
             'search_type': search_type
         })
     
-    # 在后台线程中运行任务（将username、conversation_id和conversation_number作为参数传递，避免在后台线程中访问session）
-    thread = threading.Thread(target=run_agent_task, args=(keywords, max_papers, search_type, username, conversation_id, conversation_number))
+    # 在后台线程中运行任务（将username、conversation_id、conversation_number、history_id和conversation_local_id作为参数传递）
+    thread = threading.Thread(target=run_agent_task, args=(keywords, max_papers, search_type, username, conversation_id, conversation_number, history_id, conversation_local_id))
     thread.daemon = True
     thread.start()
     
@@ -800,27 +875,101 @@ def get_report():
         report_path = task_status.get('report_path', '')
     
     if not report_path:
-        return jsonify({'error': '报告未生成'}), 404
+        # 如果报告路径为空，尝试在用户目录中查找最新的报告文件
+        logger.warning(f"报告路径为空，尝试在用户目录中查找最新的报告文件")
+        report_files = list(user_dir.glob("*.md"))
+        if report_files:
+            # 按修改时间排序，返回最新的
+            latest_report = max(report_files, key=lambda p: p.stat().st_mtime)
+            logger.info(f"找到最新的报告文件: {latest_report}")
+            # 递归处理，使用找到的文件路径
+            report_path = str(latest_report)
+        else:
+            return jsonify({'error': '报告未生成'}), 404
     
     # 将报告路径转换为Path对象
     report_path_obj = Path(report_path)
     
     # 安全检查：确保报告文件在用户目录中
     try:
-        # 获取文件名（防止路径遍历攻击）
-        filename = report_path_obj.name
+        # 处理不同的路径格式：
+        # 1. 如果是绝对路径，检查是否在用户目录中
+        # 2. 如果是相对路径，检查是否以 papers_output/ 开头
+        # 3. 如果只是文件名，直接使用
         
-        # 构建用户目录中的完整路径
-        full_path = user_dir / filename
+        full_path = None
+        
+        # 如果是绝对路径
+        if report_path_obj.is_absolute():
+            try:
+                # 检查是否在用户目录中
+                report_path_obj.resolve().relative_to(user_dir.resolve())
+                full_path = report_path_obj
+            except ValueError:
+                # 不在用户目录中，尝试作为文件名处理
+                filename = report_path_obj.name
+                full_path = user_dir / filename
+        else:
+            # 相对路径：可能是 papers_output/admin/xxx.md 或只是文件名
+            report_path_str = str(report_path_obj)
+            
+            # 如果路径以 papers_output/ 开头，尝试提取用户目录和文件名
+            if report_path_str.startswith('papers_output/'):
+                # 移除 papers_output/ 前缀
+                relative_path = report_path_str.replace('papers_output/', '')
+                # 检查是否包含用户目录
+                if '/' in relative_path:
+                    # 格式：admin/xxx.md 或 anonymous/xxx.md
+                    parts = relative_path.split('/', 1)
+                    if len(parts) == 2:
+                        path_user_dir, path_filename = parts
+                        # 如果用户名匹配，使用文件名
+                        if path_user_dir == (username or 'anonymous'):
+                            full_path = user_dir / path_filename
+                        else:
+                            # 用户名不匹配，只使用文件名
+                            full_path = user_dir / path_filename
+                    else:
+                        # 格式异常，使用文件名
+                        full_path = user_dir / report_path_obj.name
+                else:
+                    # 只是文件名（这种情况不应该发生，但处理一下）
+                    full_path = user_dir / relative_path
+            elif '/' in report_path_str or '\\' in report_path_str:
+                # 包含路径但不以 papers_output/ 开头，提取文件名
+                filename = report_path_obj.name
+                full_path = user_dir / filename
+            else:
+                # 只是文件名
+                full_path = user_dir / report_path_obj
+        
+        # 确保路径已解析
+        full_path = full_path.resolve()
         
         # 验证文件确实在用户目录中（防止路径遍历）
         try:
-            full_path.resolve().relative_to(user_dir.resolve())
+            full_path.relative_to(user_dir.resolve())
         except ValueError:
-            return jsonify({'error': '无权访问此报告'}), 403
+            # 如果文件不在用户目录中，尝试在用户目录中查找同名文件
+            filename = full_path.name
+            full_path = (user_dir / filename).resolve()
+            # 再次验证
+            try:
+                full_path.relative_to(user_dir.resolve())
+            except ValueError:
+                return jsonify({'error': '无权访问此报告'}), 403
         
         if not full_path.exists() or not full_path.is_file():
-            return jsonify({'error': '报告未找到'}), 404
+            # 文件不存在，尝试在用户目录中查找所有报告文件
+            logger.warning(f"报告文件不存在: {full_path}，尝试在用户目录中查找")
+            report_files = list(user_dir.glob("*.md"))
+            if report_files:
+                # 按修改时间排序，返回最新的
+                latest_report = max(report_files, key=lambda p: p.stat().st_mtime)
+                logger.info(f"找到最新的报告文件: {latest_report}")
+                full_path = latest_report
+            else:
+                return jsonify({'error': '报告未找到'}), 404
         
     except Exception as e:
         return jsonify({'error': f'路径验证失败: {str(e)}'}), 500
@@ -1196,9 +1345,25 @@ def conversations():
                         # 如果文件不在用户目录中或删除失败，记录日志但继续
                         logger.warning(f"删除文件失败 {filename}: {e}")
                 
-                # 删除对话记录（不删除搜索历史，只删除对话记录）
+                # 删除对话记录（不删除搜索历史，只删除对话记录)
                 del conversations[conversation_id]
                 save_conversations(conversations)
+                
+                # 同步删除该对话的搜索历史（确保新建相同编号的对话后历史为空）
+                all_history = load_history()
+                before_count = len(all_history)
+                updated_history = []
+                removed_history_count = 0
+                for item in all_history:
+                    try:
+                        if item.get('username') == username and item.get('conversation_id') == conversation_id:
+                            removed_history_count += 1
+                            continue
+                    except Exception:
+                        pass
+                    updated_history.append(item)
+                if removed_history_count > 0:
+                    save_history(updated_history)
                 
                 # 如果删除的是当前对话，切换到最新对话或创建新对话
                 if session.get('current_conversation_id') == conversation_id:
@@ -1211,18 +1376,20 @@ def conversations():
                             if latest_conv and latest_conv.get('id'):
                                 session['current_conversation_id'] = latest_conv['id']
                             else:
-                                # 如果获取失败，创建新对话
-                                create_new_conversation(username)
+                                # 如果获取失败，清空当前对话ID（不自动创建）
+                                session.pop('current_conversation_id', None)
                         except (ValueError, TypeError) as e:
-                            # 如果max函数失败（例如所有updated_at都是None），创建新对话
+                            # 如果max函数失败（例如所有updated_at都是None），清空当前对话ID（不自动创建）
                             logger.warning(f"切换对话失败: {e}")
-                            create_new_conversation(username)
+                            session.pop('current_conversation_id', None)
                     else:
-                        # 创建新对话
-                        create_new_conversation(username)
+                        # 对话已空：清空当前对话ID（不自动创建）
+                        session.pop('current_conversation_id', None)
                 
                 message = f'对话已删除，已删除 {len(deleted_files)} 个文件'
-                return jsonify({'message': message, 'deleted_files_count': len(deleted_files)})
+                if removed_history_count > 0:
+                    message += f'，已删除 {removed_history_count} 条搜索历史'
+                return jsonify({'message': message, 'deleted_files_count': len(deleted_files), 'deleted_history_count': removed_history_count})
             else:
                 return jsonify({'error': '对话不存在或无权限'}), 403
         else:
@@ -1287,9 +1454,61 @@ def history():
             # 删除当前对话的所有历史
             all_history = load_history()
             updated_history = []
+            user_dir = get_user_output_dir(username)
+            deleted_files_count = 0
+            
+            # 收集需要删除的文件
             for item in all_history:
-                if not (item.get('username') == username and item.get('conversation_id') == conversation_id):
+                if (item.get('username') == username and 
+                    item.get('conversation_id') == conversation_id):
+                    # 删除报告文件
+                    report_path = item.get('report_path', '')
+                    if report_path:
+                        try:
+                            # 处理不同的路径格式
+                            if report_path.startswith('papers_output/'):
+                                # 移除 papers_output/ 前缀
+                                relative_path = report_path.replace('papers_output/', '')
+                                if '/' in relative_path:
+                                    parts = relative_path.split('/', 1)
+                                    if len(parts) == 2 and parts[0] == username:
+                                        file_path = user_dir / parts[1]
+                                        if file_path.exists() and file_path.is_file():
+                                            file_path.unlink()
+                                            deleted_files_count += 1
+                                            logger.info(f"已删除报告文件: {file_path}")
+                                else:
+                                    file_path = user_dir / relative_path
+                                    if file_path.exists() and file_path.is_file():
+                                        file_path.unlink()
+                                        deleted_files_count += 1
+                            else:
+                                # 只是文件名
+                                file_path = user_dir / Path(report_path).name
+                                if file_path.exists() and file_path.is_file():
+                                    file_path.unlink()
+                                    deleted_files_count += 1
+                        except Exception as e:
+                            logger.warning(f"删除报告文件失败 {report_path}: {e}")
+                    
+                    # 删除PDF文件
+                    results = item.get('results', [])
+                    if results and isinstance(results, list):
+                        for result in results:
+                            if isinstance(result, dict):
+                                pdf_filename = result.get('pdf_filename')
+                                if pdf_filename:
+                                    try:
+                                        pdf_path = user_dir / pdf_filename
+                                        if pdf_path.exists() and pdf_path.is_file():
+                                            pdf_path.unlink()
+                                            deleted_files_count += 1
+                                            logger.info(f"已删除PDF文件: {pdf_path}")
+                                    except Exception as e:
+                                        logger.warning(f"删除PDF文件失败 {pdf_filename}: {e}")
+                else:
                     updated_history.append(item)
+            
             save_history(updated_history)
             
             # 从对话中移除这些搜索历史ID
@@ -1299,17 +1518,70 @@ def history():
                 conversations[conversation_id]['updated_at'] = datetime.now().isoformat()
                 save_conversations(conversations)
             
-            return jsonify({'message': '已清空当前对话的所有历史记录'})
+            message = f'已清空当前对话的所有历史记录'
+            if deleted_files_count > 0:
+                message += f'，已删除 {deleted_files_count} 个文件'
+            return jsonify({'message': message, 'deleted_files_count': deleted_files_count})
         else:
             # 删除指定记录（只能删除当前对话的记录）
             all_history = load_history()
             updated_history = []
             deleted = False
+            user_dir = get_user_output_dir(username)
+            deleted_files_count = 0
+            
             for item in all_history:
                 if (item.get('id') == history_id and 
                     item.get('username') == username and 
                     item.get('conversation_id') == conversation_id):
                     deleted = True
+                    
+                    # 删除报告文件
+                    report_path = item.get('report_path', '')
+                    if report_path:
+                        try:
+                            # 处理不同的路径格式
+                            if report_path.startswith('papers_output/'):
+                                # 移除 papers_output/ 前缀
+                                relative_path = report_path.replace('papers_output/', '')
+                                if '/' in relative_path:
+                                    parts = relative_path.split('/', 1)
+                                    if len(parts) == 2 and parts[0] == username:
+                                        file_path = user_dir / parts[1]
+                                        if file_path.exists() and file_path.is_file():
+                                            file_path.unlink()
+                                            deleted_files_count += 1
+                                            logger.info(f"已删除报告文件: {file_path}")
+                                else:
+                                    file_path = user_dir / relative_path
+                                    if file_path.exists() and file_path.is_file():
+                                        file_path.unlink()
+                                        deleted_files_count += 1
+                            else:
+                                # 只是文件名
+                                file_path = user_dir / Path(report_path).name
+                                if file_path.exists() and file_path.is_file():
+                                    file_path.unlink()
+                                    deleted_files_count += 1
+                        except Exception as e:
+                            logger.warning(f"删除报告文件失败 {report_path}: {e}")
+                    
+                    # 删除PDF文件
+                    results = item.get('results', [])
+                    if results and isinstance(results, list):
+                        for result in results:
+                            if isinstance(result, dict):
+                                pdf_filename = result.get('pdf_filename')
+                                if pdf_filename:
+                                    try:
+                                        pdf_path = user_dir / pdf_filename
+                                        if pdf_path.exists() and pdf_path.is_file():
+                                            pdf_path.unlink()
+                                            deleted_files_count += 1
+                                            logger.info(f"已删除PDF文件: {pdf_path}")
+                                    except Exception as e:
+                                        logger.warning(f"删除PDF文件失败 {pdf_filename}: {e}")
+                    
                     # 从对话中移除这个搜索历史ID
                     conversations = load_conversations()
                     if conversation_id in conversations:
@@ -1322,7 +1594,10 @@ def history():
             
             if deleted:
                 save_history(updated_history)
-                return jsonify({'message': '已删除历史记录'})
+                message = '已删除历史记录'
+                if deleted_files_count > 0:
+                    message += f'，已删除 {deleted_files_count} 个文件'
+                return jsonify({'message': message, 'deleted_files_count': deleted_files_count})
             else:
                 return jsonify({'error': '历史记录不存在或无权限'}), 403
 

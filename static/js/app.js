@@ -240,9 +240,10 @@ async function updateStatus() {
             // 不再自动收起，保持用户手动展开的状态
             updatePapersList(status.papers);
             showResults(); // 确保结果显示
-            // 保存报告路径
+            // 保存报告路径（这次搜索结果对应的报告）
             if (status.report_path) {
                 window.currentReportPath = status.report_path;
+                console.log('当前搜索结果报告路径:', status.report_path);
             }
             // 任务完成后刷新搜索历史，使"查看结果"按钮可用
             // 延迟一下确保后端已经保存了结果
@@ -675,16 +676,45 @@ function openPaper(url) {
 async function downloadReport(reportPath = null) {
     try {
         const pathToUse = reportPath || window.currentReportPath;
-        const response = pathToUse ? 
+        let response = pathToUse ? 
             fetch('/api/report', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ report_path: pathToUse })
             }) :
             fetch('/api/report');
-            
+        response = await response;
         if (response.ok) {
             const data = await response.json();
+            // 成功时回写当前报告路径
+            if (data.report_path) {
+                window.currentReportPath = data.report_path;
+            }
+            const blob = new Blob([data.content], { type: 'text/markdown' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `LLM论文报告_${new Date().toISOString().slice(0, 10)}.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            return;
+        }
+        // 首次失败：清空路径并GET重试（触发后端最新报告兜底）
+        try {
+            const errData = await response.json().catch(() => ({}));
+            if (errData && errData.error) {
+                console.warn('下载报告失败(首次):', errData.error);
+            }
+        } catch {}
+        window.currentReportPath = '';
+        const retry = await fetch('/api/report');
+        if (retry.ok) {
+            const data = await retry.json();
+            if (data.report_path) {
+                window.currentReportPath = data.report_path;
+            }
             const blob = new Blob([data.content], { type: 'text/markdown' });
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -695,7 +725,8 @@ async function downloadReport(reportPath = null) {
             document.body.removeChild(a);
             window.URL.revokeObjectURL(url);
         } else {
-            showError('报告未生成或下载失败');
+            const err = await retry.json().catch(() => ({}));
+            showError(err.error || '报告未生成或下载失败');
         }
     } catch (error) {
         showError('下载报告失败: ' + error.message);
@@ -706,20 +737,44 @@ async function downloadReport(reportPath = null) {
 async function previewReport(reportPath = null) {
     try {
         const pathToUse = reportPath || window.currentReportPath;
-        const response = pathToUse ? 
+        let response = pathToUse ? 
             fetch('/api/report', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ report_path: pathToUse })
             }) :
             fetch('/api/report');
+        response = await response;
         if (response.ok) {
             const data = await response.json();
+            if (data.report_path) {
+                window.currentReportPath = data.report_path;
+            }
+            const reportContent = document.getElementById('reportContent');
+            reportContent.innerHTML = formatMarkdown(data.content);
+            showReport();
+            return;
+        }
+        // 首次失败：清空路径并GET重试
+        try {
+            const errData = await response.json().catch(() => ({}));
+            if (errData && errData.error) {
+                console.warn('预览报告失败(首次):', errData.error);
+            }
+        } catch {}
+        window.currentReportPath = '';
+        const retry = await fetch('/api/report');
+        if (retry.ok) {
+            const data = await retry.json();
+            if (data.report_path) {
+                window.currentReportPath = data.report_path;
+            }
             const reportContent = document.getElementById('reportContent');
             reportContent.innerHTML = formatMarkdown(data.content);
             showReport();
         } else {
-            showError('报告未生成');
+            const err = await retry.json().catch(() => ({}));
+            showError(err.error || '报告未生成');
         }
     } catch (error) {
         showError('加载报告失败: ' + error.message);
@@ -729,29 +784,111 @@ async function previewReport(reportPath = null) {
 // 格式化Markdown内容
 function formatMarkdown(content) {
     return content
-        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
-        .replace(/^#### (.*$)/gim, '<h4>$1</h4>')
-        .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/gim, '<em>$1</em>')
-        .replace(/^\- (.*$)/gim, '<li>$1</li>')
-        .replace(/^(\d+)\. (.*$)/gim, '<li>$1. $2</li>')
-        .replace(/\n\n/gim, '</p><p>')
+        .replace(/^# (.*$)/gim, '<h1>$1<\/h1>')
+        .replace(/^## (.*$)/gim, '<h2>$1<\/h2>')
+        .replace(/^### (.*$)/gim, '<h3>$1<\/h3>')
+        .replace(/^#### (.*$)/gim, '<h4>$1<\/h4>')
+        .replace(/^##### (.*$)/gim, '<h5>$1<\/h5>')
+        .replace(/\*\*(.*?)\*\*/gim, '<strong>$1<\/strong>')
+        .replace(/\*(.*?)\*/gim, '<em>$1<\/em>')
+        .replace(/^\- (.*$)/gim, '<li>$1<\/li>')
+        .replace(/^(\d+)\. (.*$)/gim, '<li>$1. $2<\/li>')
+        .replace(/\n\n/gim, '<\/p><p>')
         .replace(/\n/gim, '<br>')
-        .replace(/^(.*)$/gim, '<p>$1</p>')
+        .replace(/^(.*)$/gim, '<p>$1<\/p>')
         .replace(/<p><h/gim, '<h')
-        .replace(/<\/h([1-6])><\/p>/gim, '</h$1>')
-        .replace(/<p><li>/gim, '<ul><li>')
-        .replace(/<\/li><\/p>/gim, '</li></ul>')
+        .replace(/<\/h([1-6])><\/p>/gim, '<\/h$1>')
         .replace(/<p><ul>/gim, '<ul>')
-        .replace(/<\/ul><\/p>/gim, '</ul>');
+        .replace(/<\/ul><\/p>/gim, '<\/ul>');
+}
+
+// ===== 报告预览增强：目录与锚点 =====
+function slugify(text) {
+    return text.toLowerCase().trim().replace(/[^a-z0-9\u4e00-\u9fa5\s-]/g, '').replace(/\s+/g, '-');
+}
+
+function enhanceReportPreview() {
+    const reportContent = document.getElementById('reportContent');
+    if (!reportContent) return;
+
+    // 若已增强过，避免重复包装
+    if (document.getElementById('reportPreviewWrapper')) return;
+
+    // 创建容器：两栏布局
+    const wrapper = document.createElement('div');
+    wrapper.id = 'reportPreviewWrapper';
+    wrapper.style.display = 'flex';
+    wrapper.style.gap = '20px';
+
+    const toc = document.createElement('div');
+    toc.id = 'reportToc';
+    toc.style.width = '240px';
+    toc.style.maxHeight = '60vh';
+    toc.style.overflowY = 'auto';
+    toc.style.position = 'sticky';
+    toc.style.top = '0';
+    toc.style.borderRight = '1px solid #eee';
+    toc.style.paddingRight = '12px';
+
+    const contentWrapper = document.createElement('div');
+    contentWrapper.id = 'reportViewport';
+    contentWrapper.style.flex = '1';
+
+    // 将 reportContent 移入 contentWrapper
+    const parent = reportContent.parentElement;
+    contentWrapper.appendChild(reportContent);
+
+    // 构建目录：收集 h2-h5
+    const headings = Array.from(reportContent.querySelectorAll('h2, h3, h4, h5'));
+    if (headings.length > 0) {
+        const tocTitle = document.createElement('div');
+        tocTitle.style.fontWeight = '600';
+        tocTitle.style.color = '#333';
+        tocTitle.style.marginBottom = '8px';
+        tocTitle.textContent = '目录';
+        toc.appendChild(tocTitle);
+
+        const list = document.createElement('div');
+        list.style.display = 'flex';
+        list.style.flexDirection = 'column';
+        list.style.gap = '6px';
+
+        headings.forEach((h) => {
+            const text = h.textContent || '';
+            const id = h.id || slugify(text);
+            h.id = id;
+            const level = parseInt(h.tagName.substring(1), 10); // 2-5
+            const item = document.createElement('a');
+            item.href = `#${id}`;
+            item.textContent = text;
+            item.style.textDecoration = 'none';
+            item.style.color = '#444';
+            item.style.fontSize = level === 2 ? '14px' : level === 3 ? '13px' : '12px';
+            item.style.paddingLeft = `${(level - 2) * 12}px`;
+            item.onmouseenter = () => (item.style.color = '#667eea');
+            item.onmouseleave = () => (item.style.color = '#444');
+            list.appendChild(item);
+        });
+        toc.appendChild(list);
+    } else {
+        const empty = document.createElement('div');
+        empty.textContent = '无可用目录';
+        empty.style.color = '#999';
+        toc.appendChild(empty);
+    }
+
+    // 组合 DOM：将 wrapper 插回 modal-body
+    wrapper.appendChild(toc);
+    wrapper.appendChild(contentWrapper);
+    parent.appendChild(wrapper);
 }
 
 // 显示报告模态框
 function showReport() {
     const reportModal = document.getElementById('reportModal');
     reportModal.style.display = 'block';
+    // 应用预览增强
+    enhanceReportPreview();
 }
 
 // 隐藏报告模态框
@@ -1312,11 +1449,19 @@ async function loadHistory() {
         const response = await fetch('/api/history');
         if (response.ok) {
             const history = await response.json();
-            allHistoryRecords = history;
+            // 确保 history 是数组，即使后端返回空列表或 null
+            allHistoryRecords = Array.isArray(history) ? history : [];
             filterHistory();
+        } else {
+            // 如果请求失败，清空历史记录并显示"暂无"
+            allHistoryRecords = [];
+            updateHistoryList([]);
         }
     } catch (error) {
         console.error('加载搜索历史失败:', error);
+        // 发生错误时，清空历史记录并显示"暂无"
+        allHistoryRecords = [];
+        updateHistoryList([]);
     }
 }
 
@@ -1338,9 +1483,9 @@ function filterHistory() {
 function updateHistoryList(history) {
     const historyList = document.getElementById('historyList');
     
-    // 如果没有记录，显示空状态
-    if (!history || history.length === 0) {
-        const filterValue = document.getElementById('historyFilter').value;
+    // 如果没有记录，显示空状态（确保 history 是数组）
+    if (!history || !Array.isArray(history) || history.length === 0) {
+        const filterValue = document.getElementById('historyFilter')?.value || 'all';
         const filterText = filterValue === 'all' ? '暂无搜索历史' : 
                           filterValue === 'papers' ? '暂无论文搜索历史' : 
                           '暂无数据集搜索历史';
@@ -1392,8 +1537,11 @@ function updateHistoryList(history) {
         
         const metaDiv = document.createElement('div');
         metaDiv.className = 'history-item-meta';
+        // 显示对话内编号（如果存在），否则显示全局ID
+        const displayId = item.conversation_local_id ? `#${item.conversation_local_id}` : `#${item.id || ''}`;
         metaDiv.innerHTML = `
             <span class="history-item-type ${typeClass}">${typeName}</span>
+            <span class="history-item-id" style="color: #999; font-size: 11px; margin-right: 8px;">${displayId}</span>
             <span class="history-item-time">${item.time_str || ''}</span>
             ${hasResults ? `<span class="history-item-count" style="color: #667eea; font-weight: 500;">${resultCount}个结果</span>` : ''}
         `;
@@ -1506,11 +1654,17 @@ async function deleteHistory(historyId) {
         });
         
         if (response.ok) {
+            const data = await response.json();
+            const deletedCount = data.deleted_files_count || 0;
+            let message = '已删除历史记录';
+            if (deletedCount > 0) {
+                message += `，已删除 ${deletedCount} 个文件`;
+            }
             // 从本地数组中移除
             allHistoryRecords = allHistoryRecords.filter(item => item.id !== historyId);
             // 重新应用筛选
             filterHistory();
-            showNotification('已删除历史记录', 'success');
+            showNotification(message, 'success');
         }
     } catch (error) {
         console.error('删除历史记录失败:', error);
@@ -1534,11 +1688,17 @@ async function clearHistory() {
         });
         
         if (response.ok) {
+            const data = await response.json();
+            const deletedCount = data.deleted_files_count || 0;
+            let message = data.message || '已清空所有历史记录';
+            if (deletedCount > 0 && !message.includes('已删除')) {
+                message += `，已删除 ${deletedCount} 个文件`;
+            }
             // 清空本地数组
             allHistoryRecords = [];
             // 重新应用筛选
             filterHistory();
-            showNotification('已清空所有历史记录', 'success');
+            showNotification(message, 'success');
         }
     } catch (error) {
         console.error('清空历史失败:', error);
@@ -1822,13 +1982,20 @@ async function viewHistoryResults(historyId) {
             updatePapersList(results, history.search_type || 'papers');
             
             // 更新报告路径（存储到全局变量中，用于下载和预览）
+            // 如果历史记录中有报告路径，优先使用；否则尝试从任务状态获取
             window.currentReportPath = reportPath || '';
+            
+            // 如果报告路径为空，尝试从历史记录中获取
+            if (!window.currentReportPath && history.report_path) {
+                window.currentReportPath = history.report_path;
+            }
             
             // 滚动到结果区域
             const resultsPanel = document.getElementById('resultsPanel');
             resultsPanel.scrollIntoView({ behavior: 'smooth' });
             
-            showNotification(`已加载 ${results.length} 个搜索结果`, 'success');
+            const displayId = history.conversation_local_id ? `#${history.conversation_local_id}` : (history.id ? `#${history.id}` : '');
+            showNotification(`已加载 ${results.length} 个搜索结果${displayId ? ` (搜索记录 ${displayId})` : ''}`, 'success');
         } else {
             const error = await response.json();
             showError(error.error || '加载搜索结果失败');

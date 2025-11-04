@@ -72,38 +72,13 @@
     "time_str": "2025-11-02 22:11:45"
   },
   {
-    "id": 4,
-    "keywords": "RESNET",
-    "search_type": "papers",
-    "max_papers": 3,
-    "username": "admin",
-    "conversation_id": "conv_4",
-    "results": null,
-    "report_path": null,
-    "result_count": 0,
-    "timestamp": "2025-11-02T22:35:14.955064",
-    "time_str": "2025-11-02 22:35:14"
-  },
-  {
-    "id": 7,
+    "id": 2,
+    "conversation_local_id": 1,
     "keywords": "LLM reasoning optimization inference acceleration",
     "search_type": "papers",
     "max_papers": 3,
     "username": "admin",
-    "conversation_id": "conv_4",
-    "results": null,
-    "report_path": null,
-    "result_count": 0,
-    "timestamp": "2025-11-03T21:37:08.153534",
-    "time_str": "2025-11-03 21:37:08"
-  },
-  {
-    "id": 5,
-    "keywords": "LLM reasoning optimization inference acceleration",
-    "search_type": "papers",
-    "max_papers": 3,
-    "username": "admin",
-    "conversation_id": "conv_2",
+    "conversation_id": "conv_1",
     "results": [
       {
         "id": 1,
@@ -116,13 +91,9 @@
         "published_date": "2410-01-01",
         "venue": "Google Scholar",
         "url": "https://arxiv.org/abs/2410.06916",
-        "pdf_filename": "admin-2-paper_1_Swift_ On-the-fly self-speculative decoding for ll.pdf",
-        "summary": "以下是为论文《Swift: On-the-fly self-speculative decoding for llm inference acceleration》生成的详细中文摘要，按照要求的结构组织内容：\n\n---\n\n### 1. 研究背景和动机\n大语言模型（LLM）在各种下游任务中展现出卓越能力，但其推理过程通常计算密集且耗时。推测解码（Speculative Decoding）作为一种主流...",
-        "key_contributions": [
-          "1. 提出无需额外参数或训练的自推测解码方法，实现即插即用加速",
-          "2. 创新性采用层跳跃技术，将目标LLM中间层作为草稿模型",
-          "3. 发现LLM通过层稀疏性具备自我加速潜力，并利用任务特定稀疏性"
-        ],
+        "pdf_filename": "admin-对话1-搜索1-paper_1_Swift_ On-the-fly self-speculative decoding for ll.pdf",
+        "summary": "### 中文摘要：Swift——基于自推测解码的LLM推理即时加速方法\n\n#### 1. 研究背景和动机\n随着大型语言模型（LLM）在自然语言处理任务中的广泛应用，其推理速度成为制约实际部署的关键瓶颈。传统推测解码方法通常依赖辅助模型或额外训练，导致计算资源消耗大、适用范围受限。针对这一问题，本文提出Swift方法，旨在通过自推测解码机制实现无需外部依赖的即时推理加速，为LLM的高效部署提供通用解...",
+        "key_contributions": [],
         "data_introduction": ""
       },
       {
@@ -135,14 +106,10 @@
         ],
         "published_date": "2025-10-31",
         "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2510.27629v1",
-        "pdf_filename": "admin-2-paper_2_Best Practices for Biorisk Evaluations on Open-Wei.pdf",
-        "summary": "以下是根据论文《Best Practices for Biorisk Evaluations on Open-Weight Bio-Foundation Models》生成的中文详细摘要，内容涵盖研究背景、方法、结果、创新点及应用价值，并突出其在LLM推理优化方面的贡献：\n\n---\n\n### 1. 研究背景和动机\n开放权重的生物基础模型（Open-weight Bio-Foundation Mod...",
-        "key_contributions": [
-          "1. 提出BIORISKEVAL评估框架，用于评估生物基础模型的双重用途风险缓解措施",
-          "2. 通过序列建模、突变效应预测和毒力预测三个维度评估模型对病毒的理解能力",
-          "3. 证明当前基于数据过滤的风险缓解方法效果有限，被排除知识可被快速恢复"
-        ],
+        "url": "http://arxiv.org/abs/2510.27629v2",
+        "pdf_filename": "admin-对话1-搜索1-paper_2_Best Practices for Biorisk Evaluations on Open-Wei.pdf",
+        "summary": "### 中文摘要：开放权重生物基础模型生物风险评估的最佳实践\n\n#### 1. 研究背景和动机\n开放权重生物基础模型在加速科学研究和药物开发方面具有巨大潜力，但同时也带来了双重用途的困境：这些模型可能被恶意行为者利用来开发更致命的生物武器。当前的风险缓解方法主要依赖于在预训练阶段过滤生物危害数据，然而这种方法的有效性尚不明确，尤其是在面对通过微调模型进行恶意使用的坚定攻击者时。本研究旨在填补这一空...",
+        "key_contributions": [],
         "data_introduction": ""
       },
       {
@@ -155,94 +122,16 @@
         ],
         "published_date": "2025-10-31",
         "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2510.27598v1",
-        "pdf_filename": "admin-2-paper_3_InnovatorBench_ Evaluating Agents' Ability to Cond.pdf",
-        "summary": "以下是根据论文《InnovatorBench: Evaluating Agents' Ability to Conduct Innovative LLM Research》生成的详细中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能提升、创新点与贡献，以及实际应用价值，并突出论文在LLM推理优化方面的贡献：\n\n---\n\n### 1. 研究背景和动机\n人工智能代理（AI agents）有望...",
-        "key_contributions": [
-          "1. 提出首个面向LLM创新研究的端到端评估基准InnovatorBench，涵盖6大任务类型",
-          "2. 开发ResearchGym研究环境，支持分布式长周期任务执行与异步监控",
-          "3. 实现轻量化ReAct智能体框架，融合显式推理与可执行规划"
-        ],
+        "url": "http://arxiv.org/abs/2510.27598v2",
+        "pdf_filename": "admin-对话1-搜索1-paper_3_InnovatorBench_ Evaluating Agents' Ability to Cond.pdf",
+        "summary": "### 中文摘要：InnovatorBench——评估智能体进行创新性LLM研究的能力\n\n#### 1. 研究背景和动机\n当前，人工智能智能体有望通过自动化假设形成、实验设计、编码、执行和分析等环节，加速科学发现进程。然而，现有的基准测试大多局限于简化环境中的狭窄技能评估，缺乏对智能体在真实、端到端研究任务中综合能力的全面衡量。为填补这一空白，本文提出了InnovatorBench，一个结合基准测...",
+        "key_contributions": [],
         "data_introduction": ""
       }
     ],
-    "report_path": "papers_output/admin/admin-2-论文研究报告_20251103_152328.md",
+    "report_path": "papers_output/admin/admin-对话1-搜索1-论文研究报告_20251104_145640.md",
     "result_count": 3,
-    "timestamp": "2025-11-03T15:22:46.405547",
-    "time_str": "2025-11-03 15:22:46"
-  },
-  {
-    "id": 8,
-    "keywords": "LLM reasoning optimization inference acceleration",
-    "search_type": "papers",
-    "max_papers": 3,
-    "username": "admin",
-    "conversation_id": "conv_3",
-    "results": [
-      {
-        "id": 1,
-        "title": "Best Practices for Biorisk Evaluations on Open-Weight Bio-Foundation Models",
-        "authors": [
-          "Boyi Wei",
-          "Zora Che",
-          "Nathaniel Li"
-        ],
-        "published_date": "2025-10-31",
-        "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2510.27629v1",
-        "pdf_filename": "admin-2-paper_1_Best Practices for Biorisk Evaluations on Open-Wei.pdf",
-        "summary": "以下是根据论文《Best Practices for Biorisk Evaluations on Open-Weight Bio-Foundation Models》生成的中文详细摘要，内容涵盖研究背景、方法、结果、创新点及应用价值，并突出其在LLM推理优化方面的贡献：\n\n---\n\n### 1. 研究背景和动机  \n开放权重的生物基础模型（Open-weight Bio-Foundation M...",
-        "key_contributions": [
-          "1. 提出BIORISKEVAL评估框架，用于评估生物基础模型的双重用途风险缓解措施",
-          "2. 通过序列建模、突变效应预测和毒力预测三个维度评估模型对病毒的理解能力",
-          "3. 证明当前生物危害数据过滤方法在防止恶意微调方面效果有限"
-        ],
-        "data_introduction": ""
-      },
-      {
-        "id": 2,
-        "title": "InnovatorBench: Evaluating Agents' Ability to Conduct Innovative LLM Research",
-        "authors": [
-          "Yunze Wu",
-          "Dayuan Fu",
-          "Weiye Si"
-        ],
-        "published_date": "2025-10-31",
-        "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2510.27598v1",
-        "pdf_filename": "admin-2-paper_2_InnovatorBench_ Evaluating Agents' Ability to Cond.pdf",
-        "summary": "以下是根据论文《InnovatorBench: Evaluating Agents' Ability to Conduct Innovative LLM Research》生成的详细中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能提升、创新点与贡献以及实际应用价值：\n\n---\n\n### 1. 研究背景和动机\n当前，人工智能代理（AI agents）有望通过自动化科学发现流程（如假设形成...",
-        "key_contributions": [
-          "1. 提出首个面向LLM创新研究的端到端评估基准InnovatorBench，涵盖6大任务类型",
-          "2. 开发ResearchGym研究环境，支持分布式长周期任务执行与异步监控",
-          "3. 实现轻量化ReAct智能体框架，融合显式推理与可执行规划"
-        ],
-        "data_introduction": ""
-      },
-      {
-        "id": 3,
-        "title": "FedMuon: Accelerating Federated Learning with Matrix Orthogonalization",
-        "authors": [
-          "Junkang Liu",
-          "Fanhua Shang",
-          "Junchao Zhou"
-        ],
-        "published_date": "2025-10-31",
-        "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2510.27403v1",
-        "pdf_filename": "admin-2-paper_3_FedMuon_ Accelerating Federated Learning with Matr.pdf",
-        "summary": "基于论文《FedMuon: Accelerating Federated Learning with Matrix Orthogonalization》的内容，以下是一份结构清晰、内容详尽的中文摘要，突出其在LLM推理优化方面的贡献：\n\n---\n\n### 1. 研究背景和动机\n联邦学习（Federated Learning, FL）的核心瓶颈在于通信轮次过多，如何通过更有效的本地更新来减少通信开销...",
-        "key_contributions": [
-          "1. 提出Local Muon优化器，通过矩阵正交化优化权重矩阵的几何结构",
-          "2. 在IID设置下显著加速联邦学习收敛，减少通信轮次",
-          "3. 针对非IID场景提出FedMuon，解决客户端漂移问题"
-        ],
-        "data_introduction": ""
-      }
-    ],
-    "report_path": "papers_output/admin/admin-2-论文研究报告_20251103_214753.md",
-    "result_count": 3,
-    "timestamp": "2025-11-03T21:47:16.450887",
-    "time_str": "2025-11-03 21:47:16"
+    "timestamp": "2025-11-04T14:56:10.809121",
+    "time_str": "2025-11-04 14:56:10"
   }
 ]
