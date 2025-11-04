@@ -65,11 +65,11 @@ class LLMPaperAgent:
             base_url="https://api.deepseek.com"
         )
         self.papers = []
-        # 如果指定了输出目录，使用指定的；否则使用默认
+        # 如果指定了输出目录，使用指定的；否则使用 anonymous 目录（避免文件散落在根目录）
         if output_dir:
             self.output_dir = Path(output_dir)
         else:
-            self.output_dir = Path("papers_output")
+            self.output_dir = Path("papers_output/anonymous")
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.max_workers_download = max_workers_download  # PDF下载并发数
         self.max_workers_analysis = max_workers_analysis  # LLM分析并发数

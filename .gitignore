@@ -22,6 +22,9 @@ gunicorn.access
 *.pid
 gunicorn.pid
 
+# Session secret key (敏感信息，不应提交)
+.secret_key
+
 # Build / dist
 build/
 dist/

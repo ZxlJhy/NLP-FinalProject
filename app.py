@@ -12,6 +12,7 @@ import time
 import hashlib
 import secrets
 import logging
+import fcntl  # 用于文件锁（Unix/Linux）
 from datetime import datetime
 from pathlib import Path
 from flask import Flask, render_template, request, jsonify, send_file, send_from_directory, session
@@ -22,23 +23,83 @@ from multi_agent_system import CoordinatorAgent, RecommendationAgent, TrendAnaly
 # 配置日志
 logger = logging.getLogger(__name__)
 
+# Session Secret Key 配置（固定密钥，避免重启后 session 失效）
+# 优先从环境变量读取，其次从配置文件读取，最后生成并保存
+SECRET_KEY_FILE = Path('.secret_key')
+def get_or_create_secret_key():
+    """获取或创建固定的 secret key"""
+    # 1. 从环境变量读取（生产环境推荐）
+    secret_key = os.environ.get('FLASK_SECRET_KEY')
+    if secret_key:
+        return secret_key
+    
+    # 2. 从配置文件读取
+    config_path = Path('config.json')
+    if config_path.exists():
+        try:
+            with open(config_path, 'r', encoding='utf-8') as f:
+                config = json.load(f)
+                secret_key = config.get('flask_secret_key')
+                if secret_key:
+                    return secret_key
+        except:
+            pass
+    
+    # 3. 从文件读取（如果存在）
+    if SECRET_KEY_FILE.exists():
+        try:
+            with open(SECRET_KEY_FILE, 'r', encoding='utf-8') as f:
+                secret_key = f.read().strip()
+                if secret_key:
+                    return secret_key
+        except:
+            pass
+    
+    # 4. 生成新的 secret key 并保存
+    secret_key = secrets.token_hex(32)  # 使用更长的密钥（32字节）
+    try:
+        with open(SECRET_KEY_FILE, 'w', encoding='utf-8') as f:
+            f.write(secret_key)
+        logger.info("已生成并保存新的 secret key")
+    except Exception as e:
+        logger.warning(f"保存 secret key 失败: {e}")
+    
+    return secret_key
+
 app = Flask(__name__)
-app.secret_key = secrets.token_hex(16)  # 用于session加密
+app.secret_key = get_or_create_secret_key()  # 使用固定的密钥
+# Session 配置：确保在多进程环境下正常工作
+app.config['SESSION_COOKIE_SECURE'] = False  # 生产环境使用 HTTPS 时设为 True
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 CORS(app)
 
-# 全局变量存储任务状态
-task_status = {
-    'running': False,
-    'progress': 0,
-    'current_step': '',
-    'message': '',
-    'papers': [],
-    'report_path': '',
-    'error': None
-}
+# 按用户存储任务状态（支持多用户并发）
+user_tasks = {}  # {username: task_status}
+user_coordinators = {}  # {username: coordinator}
 
-# 全局变量存储当前运行的Coordinator（用于查询Agent状态）
-current_coordinator = None
+# 保护共享数据结构的锁
+tasks_lock = threading.Lock()
+
+def get_user_task_status(username):
+    """获取用户的任务状态，如果不存在则创建"""
+    with tasks_lock:
+        if username not in user_tasks:
+            user_tasks[username] = {
+                'running': False,
+                'progress': 0,
+                'current_step': '',
+                'message': '',
+                'papers': [],
+                'report_path': '',
+                'error': None
+            }
+        return user_tasks[username]
+
+def get_user_coordinator(username):
+    """获取用户的coordinator"""
+    with tasks_lock:
+        return user_coordinators.get(username)
 
 # 历史搜索记录文件路径
 HISTORY_FILE = Path('search_history.json')
@@ -52,15 +113,38 @@ USERS_FILE = Path('users.json')
 # 会话token存储（内存中，实际应用应使用Redis等）
 user_sessions = {}
 
+# ========== Session 辅助函数 ==========
+
+def get_session_username():
+    """安全地获取 session 中的用户名，处理可能的 session 失效情况"""
+    try:
+        return session.get('username')
+    except Exception as e:
+        # Session 可能已损坏或无法解密（例如密钥变化）
+        logger.warning(f"获取 session 用户名失败: {e}")
+        return None
+
+def require_login():
+    """检查用户是否登录，返回 (is_logged_in, username, error_response, status_code)"""
+    username = get_session_username()
+    if not username:
+        return False, None, jsonify({'error': '请先登录', 'session_expired': True}), 401
+    return True, username, None, None
+
 # ========== 对话管理功能 ==========
 
 def load_conversations(username=None):
-    """加载对话历史"""
+    """加载对话历史（带文件锁，防止并发读取时文件被写入）"""
     if CONVERSATIONS_FILE.exists():
         try:
             with open(CONVERSATIONS_FILE, 'r', encoding='utf-8') as f:
-                all_conversations = json.load(f)
-        except:
+                fcntl.flock(f.fileno(), fcntl.LOCK_SH)  # 共享锁（允许多个读取）
+                try:
+                    all_conversations = json.load(f)
+                finally:
+                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+        except (json.JSONDecodeError, IOError, OSError) as e:
+            logger.warning(f"加载对话历史失败: {e}，使用空字典")
             all_conversations = {}
     else:
         all_conversations = {}
@@ -72,9 +156,20 @@ def load_conversations(username=None):
     return all_conversations
 
 def save_conversations(conversations):
-    """保存对话历史"""
-    with open(CONVERSATIONS_FILE, 'w', encoding='utf-8') as f:
-        json.dump(conversations, f, ensure_ascii=False, indent=2)
+    """保存对话历史（带文件锁，防止并发写入）"""
+    CONVERSATIONS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(CONVERSATIONS_FILE, 'w', encoding='utf-8') as f:
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX)  # 排他锁
+            try:
+                json.dump(conversations, f, ensure_ascii=False, indent=2)
+                f.flush()
+                os.fsync(f.fileno())  # 确保写入磁盘
+            finally:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)  # 释放锁
+    except (IOError, OSError) as e:
+        logger.error(f"保存对话历史失败: {e}")
+        raise
 
 def get_current_conversation_id(username):
     """获取当前对话ID（从session或创建新的）"""
@@ -102,7 +197,8 @@ def create_new_conversation(username, title=None):
         except:
             pass
     
-    new_conv_id = f"conv_{max_id + 1}"
+    new_conv_id_num = max_id + 1
+    new_conv_id = f"conv_{new_conv_id_num}"
     
     # 如果没有标题，使用默认标题
     if not title:
@@ -112,6 +208,7 @@ def create_new_conversation(username, title=None):
         'id': new_conv_id,
         'username': username,
         'title': title,
+        'number': new_conv_id_num,
         'created_at': datetime.now().isoformat(),
         'updated_at': datetime.now().isoformat(),
         'search_history_ids': []
@@ -139,12 +236,17 @@ def add_search_to_conversation(conversation_id, search_history_id):
 # ========== 搜索历史管理功能 ==========
 
 def load_history(username=None, conversation_id=None):
-    """加载搜索历史（支持按用户和对话筛选）"""
+    """加载搜索历史（带文件锁，支持按用户和对话筛选）"""
     if HISTORY_FILE.exists():
         try:
             with open(HISTORY_FILE, 'r', encoding='utf-8') as f:
-                all_history = json.load(f)
-        except:
+                fcntl.flock(f.fileno(), fcntl.LOCK_SH)  # 共享锁
+                try:
+                    all_history = json.load(f)
+                finally:
+                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+        except (json.JSONDecodeError, IOError, OSError) as e:
+            logger.warning(f"加载搜索历史失败: {e}，使用空列表")
             all_history = []
     else:
         all_history = []
@@ -179,8 +281,19 @@ def save_history(all_history):
         sorted_items = sorted(items, key=lambda x: x.get('timestamp', ''))
         final_history.extend(sorted_items[-50:])
     
-    with open(HISTORY_FILE, 'w', encoding='utf-8') as f:
-        json.dump(final_history, f, ensure_ascii=False, indent=2)
+    HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(HISTORY_FILE, 'w', encoding='utf-8') as f:
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX)  # 排他锁
+            try:
+                json.dump(final_history, f, ensure_ascii=False, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
+            finally:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+    except (IOError, OSError) as e:
+        logger.error(f"保存搜索历史失败: {e}")
+        raise
 
 def add_to_history(keywords, search_type, max_papers, username=None, results=None, report_path=None, conversation_id=None):
     """添加搜索记录到历史（仅保存登录用户的历史）"""
@@ -256,24 +369,26 @@ def add_to_history(keywords, search_type, max_papers, username=None, results=Non
     
     return record
 
-def update_status(progress, step, message, papers=None, report_path='', error=None):
-    """更新任务状态"""
-    global task_status
-    task_status.update({
-        'progress': progress,
-        'current_step': step,
-        'message': message,
-        'papers': papers or task_status.get('papers', []),
-        'report_path': report_path,
-        'error': error
-    })
+def update_status(username, progress, step, message, papers=None, report_path='', error=None):
+    """更新任务状态（按用户）"""
+    task_status = get_user_task_status(username)
+    with tasks_lock:
+        task_status.update({
+            'progress': progress,
+            'current_step': step,
+            'message': message,
+            'papers': papers or task_status.get('papers', []),
+            'report_path': report_path,
+            'error': error
+        })
 
 def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, conversation_id=None, conversation_number=None):
-    """在后台线程中运行多Agent协作任务"""
-    global task_status, current_coordinator
+    """在后台线程中运行多Agent协作任务（按用户隔离）"""
+    # 获取用户专属的任务状态
+    task_status = get_user_task_status(username or 'anonymous')
     
     try:
-        update_status(0, '初始化', '正在初始化多Agent系统...')
+        update_status(username or 'anonymous', 0, '初始化', '正在初始化多Agent系统...')
         
         # 加载配置
         config_path = Path('config.json')
@@ -303,7 +418,10 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
             username=username,
             conversation_number=conversation_number
         )
-        current_coordinator = coordinator  # 保存引用以便查询状态
+        # 保存用户的coordinator引用
+        user_key = username or 'anonymous'
+        with tasks_lock:
+            user_coordinators[user_key] = coordinator
         
         # 设置状态更新回调
         def status_callback(progress, agent_name, message):
@@ -317,7 +435,7 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
                 'Coordinator': '协调'
             }
             step_name = agent_names.get(agent_name, agent_name)
-            update_status(progress, step_name, message)
+            update_status(username or 'anonymous', progress, step_name, message)
         
         coordinator.set_status_callback(status_callback)
         
@@ -325,7 +443,7 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
         result = coordinator.execute_workflow(keywords, max_papers, search_type)
         
         if result.get('error'):
-            update_status(100, '完成', result['error'], error=result['error'])
+            update_status(username or 'anonymous', 100, '完成', result['error'], error=result['error'])
             return
         
         # 准备数据用于前端显示
@@ -366,7 +484,7 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
                 'data_introduction': paper.data_introduction if hasattr(paper, 'data_introduction') else ''
             })
         
-        update_status(100, '完成', f'成功处理 {len(papers)} 个{type_name}', papers_data, report_path)
+        update_status(username or 'anonymous', 100, '完成', f'成功处理 {len(papers)} 个{type_name}', papers_data, report_path)
         
         # 更新历史记录，添加搜索结果（仅更新已登录用户的历史）
         if username and conversation_id:
@@ -385,10 +503,14 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
         # 如果username为None，不保存历史（已在add_to_history中处理）
         
     except Exception as e:
-        update_status(100, '错误', f'执行失败: {str(e)}', error=str(e))
+        update_status(username or 'anonymous', 100, '错误', f'执行失败: {str(e)}', error=str(e))
     finally:
-        task_status['running'] = False
-        current_coordinator = None  # 任务完成后清除引用
+        user_key = username or 'anonymous'
+        with tasks_lock:
+            task_status['running'] = False
+            # 任务完成后清除coordinator引用
+            if user_key in user_coordinators:
+                del user_coordinators[user_key]
 
 @app.route('/')
 def index():
@@ -397,36 +519,56 @@ def index():
 
 @app.route('/api/status')
 def get_status():
-    """获取任务状态"""
+    """获取任务状态（按当前用户）"""
+    username = get_session_username()
+    if not username:
+        # 未登录用户返回空状态
+        return jsonify({
+            'running': False,
+            'progress': 0,
+            'current_step': '',
+            'message': '',
+            'papers': [],
+            'report_path': '',
+            'error': None
+        })
+    
+    task_status = get_user_task_status(username)
     status = task_status.copy()
     
     # 如果有多Agent系统运行，添加Agent状态信息
-    global current_coordinator
-    if current_coordinator:
-        agent_statuses = current_coordinator.get_agent_status()
+    coordinator = get_user_coordinator(username)
+    if coordinator:
+        agent_statuses = coordinator.get_agent_status()
         status['agents'] = agent_statuses
-        status['workflow_status'] = current_coordinator.task_status
+        status['workflow_status'] = coordinator.task_status
     
     return jsonify(status)
 
 @app.route('/api/agents/status')
 def get_agents_status():
-    """获取各个Agent的详细状态"""
-    global current_coordinator
+    """获取各个Agent的详细状态（按当前用户）"""
+    username = get_session_username()
+    if not username:
+        return jsonify({
+            'error': '请先登录',
+            'agents': {}
+        }), 401
     
-    if not current_coordinator:
+    coordinator = get_user_coordinator(username)
+    if not coordinator:
         return jsonify({
             'error': '没有运行中的Agent系统',
             'agents': {}
         })
     
-    agent_statuses = current_coordinator.get_agent_status()
-    workflow_status = current_coordinator.task_status
+    agent_statuses = coordinator.get_agent_status()
+    workflow_status = coordinator.task_status
     
     # 获取更详细的信息
     detailed_status = {}
     for agent_name, basic_status in agent_statuses.items():
-        agent = current_coordinator.agents.get(agent_name)
+        agent = coordinator.agents.get(agent_name)
         if agent:
             # 简化结果摘要
             result_summary = None
@@ -453,16 +595,24 @@ def get_agents_status():
     return jsonify({
         'workflow_status': workflow_status,
         'agents': detailed_status,
-        'message_queue_size': len(current_coordinator.message_queue)
+        'message_queue_size': len(coordinator.message_queue)
     })
 
 @app.route('/api/start', methods=['POST'])
 def start_task():
-    """启动智能体任务"""
-    global task_status
+    """启动智能体任务（按用户）"""
+    username = get_session_username()
     
-    if task_status['running']:
-        return jsonify({'error': '任务正在运行中'}), 400
+    # 获取用户专属的任务状态
+    task_status = get_user_task_status(username or 'anonymous')
+    
+    # 使用锁保护，防止并发启动
+    with tasks_lock:
+        if task_status['running']:
+            return jsonify({'error': '任务正在运行中，请等待当前任务完成'}), 400
+        
+        # 原子性地设置运行状态
+        task_status['running'] = True
     
     data = request.get_json()
     keywords = data.get('keywords', 'LLM reasoning optimization inference acceleration')
@@ -505,17 +655,17 @@ def start_task():
     # 添加到搜索历史（与用户和对话绑定，结果稍后更新）
     add_to_history(keywords, search_type, max_papers, username, results=None, report_path=None, conversation_id=conversation_id)
     
-    # 重置状态
-    task_status.update({
-        'running': True,
-        'progress': 0,
-        'current_step': '',
-        'message': '',
-        'papers': [],
-        'report_path': '',
-        'error': None,
-        'search_type': search_type
-    })
+    # 重置状态（已在锁中设置running=True）
+    with tasks_lock:
+        task_status.update({
+            'progress': 0,
+            'current_step': '',
+            'message': '',
+            'papers': [],
+            'report_path': '',
+            'error': None,
+            'search_type': search_type
+        })
     
     # 在后台线程中运行任务（将username、conversation_id和conversation_number作为参数传递，避免在后台线程中访问session）
     thread = threading.Thread(target=run_agent_task, args=(keywords, max_papers, search_type, username, conversation_id, conversation_number))
@@ -536,14 +686,20 @@ def get_trends():
 
 @app.route('/api/stop', methods=['POST'])
 def stop_task():
-    """停止任务"""
-    global task_status
-    task_status['running'] = False
+    """停止任务（按用户）"""
+    username = get_session_username()
+    task_status = get_user_task_status(username or 'anonymous')
+    
+    with tasks_lock:
+        task_status['running'] = False
+    
     return jsonify({'message': '任务已停止'})
 
 @app.route('/api/papers')
 def get_papers():
-    """获取论文列表"""
+    """获取论文列表（按用户）"""
+    username = get_session_username()
+    task_status = get_user_task_status(username or 'anonymous')
     return jsonify(task_status.get('papers', []))
 
 @app.route('/api/download/<filename>')
@@ -639,7 +795,8 @@ def get_report():
         data = request.get_json() or {}
         report_path = data.get('report_path', '')
     else:
-        # 从任务状态中获取报告路径
+        # 从任务状态中获取报告路径（按用户）
+        task_status = get_user_task_status(username or 'anonymous')
         report_path = task_status.get('report_path', '')
     
     if not report_path:
@@ -791,19 +948,35 @@ def list_files():
 # ========== 用户管理功能 ==========
 
 def load_users():
-    """加载用户数据"""
+    """加载用户数据（带文件锁）"""
     if USERS_FILE.exists():
         try:
             with open(USERS_FILE, 'r', encoding='utf-8') as f:
-                return json.load(f)
-        except:
+                fcntl.flock(f.fileno(), fcntl.LOCK_SH)  # 共享锁
+                try:
+                    return json.load(f)
+                finally:
+                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+        except (json.JSONDecodeError, IOError, OSError) as e:
+            logger.warning(f"加载用户数据失败: {e}，使用空字典")
             return {}
     return {}
 
 def save_users(users):
-    """保存用户数据"""
-    with open(USERS_FILE, 'w', encoding='utf-8') as f:
-        json.dump(users, f, ensure_ascii=False, indent=2)
+    """保存用户数据（带文件锁，防止并发写入）"""
+    USERS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(USERS_FILE, 'w', encoding='utf-8') as f:
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX)  # 排他锁
+            try:
+                json.dump(users, f, ensure_ascii=False, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
+            finally:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+    except (IOError, OSError) as e:
+        logger.error(f"保存用户数据失败: {e}")
+        raise
 
 def hash_password(password):
     """哈希密码"""
@@ -918,10 +1091,10 @@ def user_status():
 @app.route('/api/conversations', methods=['GET', 'POST', 'DELETE'])
 def conversations():
     """对话管理"""
-    username = session.get('username')
-    
-    if not username:
-        return jsonify({'error': '请先登录'}), 401
+    # 使用改进的登录检查
+    is_logged_in, username, error_response, status_code = require_login()
+    if not is_logged_in:
+        return error_response, status_code
     
     if request.method == 'GET':
         # 获取当前用户的所有对话
@@ -929,13 +1102,19 @@ def conversations():
         # 转换为列表并按更新时间排序
         conv_list = []
         for conv_id, conv in user_conversations.items():
+            # 提供稳定编号：优先使用存储的number，否则从ID推导
+            try:
+                id_num = int(conv_id.replace('conv_', ''))
+            except:
+                id_num = conv.get('number', 0) or 0
             conv_list.append({
                 'id': conv_id,
                 'title': conv.get('title', '未命名对话'),
                 'created_at': conv.get('created_at', ''),
                 'updated_at': conv.get('updated_at', ''),
                 'search_count': len(conv.get('search_history_ids', [])),
-                'is_current': conv_id == session.get('current_conversation_id')
+                'is_current': conv_id == session.get('current_conversation_id'),
+                'number': conv.get('number', id_num)
             })
         
         return jsonify(sorted(conv_list, key=lambda x: x.get('updated_at', ''), reverse=True))
@@ -1052,11 +1231,10 @@ def conversations():
 @app.route('/api/history', methods=['GET', 'POST', 'DELETE'])
 def history():
     """搜索历史管理（按对话筛选）"""
-    # 获取当前登录用户
-    username = session.get('username')
-    
-    if not username:
-        return jsonify({'error': '请先登录'}), 401
+    # 使用改进的登录检查
+    is_logged_in, username, error_response, status_code = require_login()
+    if not is_logged_in:
+        return error_response, status_code
     
     # 获取当前对话ID（不自动创建）
     conversation_id = session.get('current_conversation_id')

@@ -884,9 +884,9 @@ async function updateFilesConversationFilter() {
             // 清空并重新填充选项
             filterSelect.innerHTML = '<option value="">全部文件</option>';
             
-            // 添加对话选项（倒序，最新的在前）
+            // 添加对话选项（显示固定编号）
             conversations.forEach((conv, index) => {
-                const conversationNumber = conversations.length - index;
+                const conversationNumber = (conv && conv.number) ? conv.number : (conversations.length - index);
                 const option = document.createElement('option');
                 option.value = conv.id;
                 option.textContent = `#${conversationNumber} ${conv.title || '未命名对话'}`;
@@ -1106,7 +1106,7 @@ function updateConversationsList(conversations) {
     
     conversationsList.innerHTML = conversations.map((conv, index) => {
         const isCurrent = conv.is_current || conv.id === currentConversationId;
-        const conversationNumber = conversations.length - index; // 倒序编号，最新的为1
+        const conversationNumber = (conv && conv.number) ? conv.number : (conversations.length - index);
         return `
             <div class="conversation-item ${isCurrent ? 'active' : ''}" onclick="switchConversation('${conv.id}')">
                 <div class="conversation-item-header">
@@ -1165,6 +1165,17 @@ async function switchConversation(conversationId) {
             try {
                 const errorData = await response.json();
                 errorMessage = errorData.error || errorMessage;
+                
+                // 如果是 session 失效，提示重新登录
+                if (errorData.session_expired || response.status === 401) {
+                    errorMessage = '登录已过期，请重新登录';
+                    showNotification(errorMessage, 'error');
+                    // 延迟显示登录框，让用户看到错误提示
+                    setTimeout(() => {
+                        showLogin();
+                    }, 1000);
+                    return;
+                }
             } catch (e) {
                 errorMessage = `网络错误: HTTP ${response.status}`;
             }

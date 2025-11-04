@@ -49,7 +49,10 @@ def main():
         # 创建智能体
         deepseek_key = config.get('deepseek_api_key', 'sk-b408ee37d1a344bb8d3398c25a9664d0')
         serpapi_key = config.get('serpapi_key', None)
-        agent = LLMPaperAgent(deepseek_key, serpapi_key)
+        # 命令行工具使用 anonymous 目录，与 Web 应用保持一致
+        output_dir = Path("papers_output/anonymous")
+        output_dir.mkdir(parents=True, exist_ok=True)
+        agent = LLMPaperAgent(deepseek_key, serpapi_key, output_dir=output_dir)
         
         # 运行智能体
         result = agent.run(keywords)
