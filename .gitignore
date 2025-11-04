@@ -48,6 +48,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Project outputs
-papers_output/
+# Project outputs (已取消忽略，允许跟踪)
+# papers_output/
 

@@ -11817,3 +11817,28 @@ TypeError: 'NoneType' object is not iterable
 2025-11-03 21:47:53,630 - INFO - 工作流程执行完成
 2025-11-03 21:47:54,521 - INFO - 127.0.0.1 - - [03/Nov/2025 21:47:54] "GET /api/status HTTP/1.1" 200 -
 2025-11-03 21:47:55,101 - INFO - 127.0.0.1 - - [03/Nov/2025 21:47:55] "GET /api/history HTTP/1.1" 200 -
+2025-11-04 13:50:45,196 - INFO - 已生成并保存新的 secret key
+2025-11-04 13:50:45,204 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.26.70.28:5000
+2025-11-04 13:50:45,205 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-04 13:50:46,742 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:46] "GET / HTTP/1.1" 200 -
+2025-11-04 13:50:46,769 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:46] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-04 13:50:46,819 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:46] "GET /static/js/app.js HTTP/1.1" 200 -
+2025-11-04 13:50:46,898 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:46] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-04 13:50:46,900 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:46] "GET /api/config HTTP/1.1" 200 -
+2025-11-04 13:50:46,902 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:46] "GET /api/files HTTP/1.1" 200 -
+2025-11-04 13:50:57,810 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:57] "POST /api/user/login HTTP/1.1" 200 -
+2025-11-04 13:50:57,879 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:57] "GET /api/history HTTP/1.1" 200 -
+2025-11-04 13:50:57,879 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:57] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-04 13:50:57,948 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:57] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-04 13:50:57,949 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:57] "GET /api/history HTTP/1.1" 200 -
+2025-11-04 13:50:59,109 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:59] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-04 13:50:59,168 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:59] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-04 13:50:59,170 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:59] "GET /api/history HTTP/1.1" 200 -
+2025-11-04 13:50:59,238 - INFO - 127.0.0.1 - - [04/Nov/2025 13:50:59] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-04 13:51:00,849 - INFO - 127.0.0.1 - - [04/Nov/2025 13:51:00] "POST /api/history HTTP/1.1" 200 -
+2025-11-04 13:51:02,439 - INFO - 127.0.0.1 - - [04/Nov/2025 13:51:02] "POST /api/report HTTP/1.1" 200 -
+2025-11-04 13:51:03,728 - INFO - 127.0.0.1 - - [04/Nov/2025 13:51:03] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-04 13:51:03,799 - INFO - 127.0.0.1 - - [04/Nov/2025 13:51:03] "GET /api/files HTTP/1.1" 200 -
