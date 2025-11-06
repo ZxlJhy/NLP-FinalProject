@@ -373,7 +373,6 @@ class LLMPaperAgent:
         unique_datasets = self._deduplicate_datasets(datasets)
         self.datasets = unique_datasets[:max_datasets]
         logger.info(f"找到 {len(self.datasets)} 个数据集")
-        print(self.datasets)
         return self.datasets
 
     def _search_huggingface_datasets(self, keywords: str, max_datasets: int) -> List[Dataset]:

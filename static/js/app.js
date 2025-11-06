@@ -542,105 +542,133 @@ function updatePapersList(papers, searchType = null) {
     }
 
     // 更新结果面板标题
+    // 更新结果面板标题
     const resultsHeader = document.querySelector('.results-header h3');
     if (resultsHeader) {
         resultsHeader.textContent = `搜索结果 (${papers.length} 个${typeName})`;
     }
 
-    papersList.innerHTML = papers.map((item, index) => {
-        // 根据类型决定标题属性
-        const title = item.title;
-
-        const authors = currentSearchType === 'papers' ? item.authors : [];
-
+    papersList.innerHTML = papers.map((paper, index) => {
         // 论文的显示保持不变
         if (currentSearchType === 'papers') {
-            const authorsHtml = authors && authors.length > 0
+            // 根据类型决定是否显示作者
+            const authorsHtml = paper.authors && paper.authors.length > 0
                 ? `<div class="paper-authors">
-                    <i class="fas fa-user"></i> ${authors.join(', ')}${authors.length > 3 ? '等' : ''}
-                   </div>`
+                <i class="fas fa-user"></i> ${paper.authors.join(', ')}${paper.authors.length > 3 ? '等' : ''}
+               </div>`
                 : '';
 
-            const pdfButton = item.pdf_filename
-                ? `<button class="btn btn-outline" onclick="downloadPDF('${item.pdf_filename}')">
-                    <i class="fas fa-download"></i> PDF
-                   </button>`
+            // 根据类型决定是否显示PDF下载按钮
+            const pdfButton = paper.pdf_filename
+                ? `<button class="btn btn-outline" onclick="downloadPDF('${paper.pdf_filename}')">
+                <i class="fas fa-download"></i> PDF
+               </button>`
                 : '';
 
             return `
-            <div class="paper-card">
-                <div class="paper-header">
-                    <div class="paper-title">${title}</div>
-                    <div class="paper-actions">
-                        ${pdfButton}
-                        <button class="btn btn-outline" onclick="openItem('${item.url || ''}')">
-                            <i class="fas fa-external-link-alt"></i> 查看详情
-                        </button>
-                    </div>
+        <div class="paper-card">
+            <div class="paper-header">
+                <div class="paper-title">${paper.title}</div>
+                <div class="paper-actions">
+                    ${pdfButton}
+                    <button class="btn btn-outline" onclick="openPaper('${paper.url}')">
+                        <i class="fas fa-external-link-alt"></i> 查看详情
+                    </button>
                 </div>
-                <div class="paper-meta">
-                    ${authorsHtml}
-                    <div class="paper-date">
-                        <i class="fas fa-calendar"></i> ${item.published_date || '未知'}
-                    </div>
-                    <div class="paper-venue">
-                        <i class="fas fa-book"></i> ${item.venue || '未知来源'}
-                    </div>
-                </div>
-                <div class="paper-summary">
-                    ${item.summary || item.abstract || '暂无摘要'}
-                </div>
-                ${item.key_contributions && item.key_contributions.length > 0 ? `
-                    <div class="paper-contributions">
-                        <h4>关键贡献</h4>
-                        <ul>
-                            ${item.key_contributions.map(contribution => `<li>${contribution}</li>`).join('')}
-                        </ul>
-                    </div>
-                ` : ''}
             </div>
-            `;
+            <div class="paper-meta">
+                ${authorsHtml}
+                <div class="paper-date">
+                    <i class="fas fa-calendar"></i> ${paper.published_date || '未知'}
+                </div>
+                <div class="paper-venue">
+                    <i class="fas fa-book"></i> ${paper.venue || '未知来源'}
+                </div>
+            </div>
+            <div class="paper-summary">
+                ${paper.summary || '暂无摘要'}
+            </div>
+            ${paper.key_contributions && paper.key_contributions.length > 0 ? `
+                <div class="paper-contributions">
+                    <h4>关键贡献</h4>
+                    <ul>
+                        ${paper.key_contributions.map(contribution => `<li>${contribution}</li>`).join('')}
+                    </ul>
+                </div>
+            ` : ''}
+        </div>
+        `;
         }
-        // 数据集的显示进行简化
+        // 数据集的显示
         else {
-            const datasetButtons = item.pdf_filename
-                ? `<button class="btn btn-outline" onclick="downloadDataset('${item.pdf_filename}')">
-                    <i class="fas fa-download"></i> DataSet
-                   </button>`
+            // 数据集下载按钮
+            const datasetButtons = paper.pdf_filename
+                ? `<button class="btn btn-outline" onclick="downloadDataset('${paper.pdf_filename}')">
+                <i class="fas fa-download"></i> 下载
+               </button>`
                 : '';
 
+            // 数据源信息
+            const sourceInfo = paper.source
+                ? `<div class="dataset-source">
+                 <i class="fas fa-database"></i> 数据源: ${paper.source}
+                 ${paper.size ? `<span style="margin-left: 10px;"><i class="fas fa-hdd"></i> 大小: ${paper.size}</span>` : ''}
+               </div>`
+                : '';
+
+            // 清理摘要文本，移除多余的markdown标记
+            const cleanSummary = paper.summary
+                ? paper.summary
+                    .replace(/^###\s*/gm, '')
+                    .replace(/^##\s*/gm, '')
+                    .replace(/^#\s*/gm, '')
+                    .replace(/\*\*(.*?)\*\*/g, '$1')
+                    .replace(/\*(.*?)\*/g, '$1')
+                    .trim()
+                : '';
+
+            // 生成简洁的摘要
+            const shortSummary = cleanSummary
+                ? (cleanSummary.length > 150 ? cleanSummary.substring(0, 150) + '...' : cleanSummary)
+                : '暂无描述';
+
             return `
-            <div class="paper-card dataset-card">
-                <div class="paper-header">
-                    <div class="paper-title">${title || '未命名数据集'}</div>
-                    <div class="paper-actions">
-                        ${datasetButtons}
-                        <button class="btn btn-outline" onclick="openItem('${item.url || (item.download_urls && item.download_urls[0]) || ''}')">
-                            <i class="fas fa-external-link-alt"></i> 查看详情
-                        </button>
-                    </div>
+        <div class="paper-card dataset-card">
+            <div class="paper-header">
+                <div class="paper-title">${paper.title}</div>
+                <div class="paper-actions">
+                    ${datasetButtons}
+                    <button class="btn btn-outline" onclick="openItem('${paper.url || (paper.download_urls && paper.download_urls[0]) || ''}')">
+                        <i class="fas fa-external-link-alt"></i> 查看详情
+                    </button>
                 </div>
-                <div class="paper-meta">
-                    <div class="dataset-source">
-                        <i class="fas fa-database"></i> 数据源: ${item.source || '未知'}
-                        ${item.size ? `<span style="margin-left: 10px;"><i class="fas fa-hdd"></i> 大小: ${item.size}</span>` : ''}
-                    </div>
-                </div>
-                <div class="paper-summary">
-                    ${item.summary || item.description || '暂无描述'}
-                </div>
-                ${item.description ? `
-                    <div class="paper-data-intro">
-                        <h4>
-                            <i class="fas fa-info-circle"></i> 数据集介绍
-                        </h4>
-                        <div>
-                            ${convertMarkdownToSimpleHTML(item.description, 400)}
-                        </div>
-                    </div>
-                ` : ''}
             </div>
-            `;
+            <div class="paper-meta">
+                ${sourceInfo}
+            </div>
+            <div class="paper-summary">
+                ${shortSummary}
+            </div>
+            ${paper.data_introduction ? `
+                <div class="paper-data-intro">
+                    <h4>
+                        <i class="fas fa-database"></i> 数据介绍
+                    </h4>
+                    <div>
+                        ${convertMarkdownToSimpleHTML(paper.data_introduction, 400)}
+                    </div>
+                </div>
+            ` : ''}
+            ${paper.key_contributions && paper.key_contributions.length > 0 ? `
+                <div class="paper-contributions">
+                    <h4>关键特点</h4>
+                    <ul>
+                        ${paper.key_contributions.map(contribution => `<li>${contribution}</li>`).join('')}
+                    </ul>
+                </div>
+            ` : ''}
+        </div>
+        `;
         }
     }).join('');
 }
