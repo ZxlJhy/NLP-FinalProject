@@ -15,6 +15,8 @@ import logging
 import fcntl  # 用于文件锁（Unix/Linux）
 from datetime import datetime
 from pathlib import Path
+
+import requests
 from flask import Flask, render_template, request, jsonify, send_file, send_from_directory, session
 from flask_cors import CORS
 from llm_paper_agent import LLMPaperAgent
@@ -32,7 +34,7 @@ def get_or_create_secret_key():
     secret_key = os.environ.get('FLASK_SECRET_KEY')
     if secret_key:
         return secret_key
-    
+
     # 2. 从配置文件读取
     config_path = Path('config.json')
     if config_path.exists():
@@ -44,7 +46,7 @@ def get_or_create_secret_key():
                     return secret_key
         except:
             pass
-    
+
     # 3. 从文件读取（如果存在）
     if SECRET_KEY_FILE.exists():
         try:
@@ -54,7 +56,7 @@ def get_or_create_secret_key():
                     return secret_key
         except:
             pass
-    
+
     # 4. 生成新的 secret key 并保存
     secret_key = secrets.token_hex(32)  # 使用更长的密钥（32字节）
     try:
@@ -63,7 +65,7 @@ def get_or_create_secret_key():
         logger.info("已生成并保存新的 secret key")
     except Exception as e:
         logger.warning(f"保存 secret key 失败: {e}")
-    
+
     return secret_key
 
 app = Flask(__name__)
@@ -148,11 +150,11 @@ def load_conversations(username=None):
             all_conversations = {}
     else:
         all_conversations = {}
-    
+
     # 如果指定了用户名，只返回该用户的对话
     if username:
         return {k: v for k, v in all_conversations.items() if v.get('username') == username}
-    
+
     return all_conversations
 
 def save_conversations(conversations):
@@ -180,14 +182,14 @@ def get_current_conversation_id(username):
         conversations = load_conversations(username)
         if conv_id in conversations and conversations[conv_id].get('username') == username:
             return conv_id
-    
+
     # 如果没有或无效，创建新对话
     return create_new_conversation(username)
 
 def create_new_conversation(username, title=None):
     """创建新对话"""
     conversations = load_conversations()
-    
+
     # 生成新对话ID
     max_id = 0
     for conv_id in conversations.keys():
@@ -196,14 +198,14 @@ def create_new_conversation(username, title=None):
             max_id = max(max_id, id_num)
         except:
             pass
-    
+
     new_conv_id_num = max_id + 1
     new_conv_id = f"conv_{new_conv_id_num}"
-    
+
     # 如果没有标题，使用默认标题
     if not title:
         title = f"对话 {datetime.now().strftime('%Y-%m-%d %H:%M')}"
-    
+
     conversation = {
         'id': new_conv_id,
         'username': username,
@@ -213,19 +215,19 @@ def create_new_conversation(username, title=None):
         'updated_at': datetime.now().isoformat(),
         'search_history_ids': []
     }
-    
+
     conversations[new_conv_id] = conversation
     save_conversations(conversations)
-    
+
     # 保存到session
     session['current_conversation_id'] = new_conv_id
-    
+
     return new_conv_id
 
 def add_search_to_conversation(conversation_id, search_history_id):
     """将搜索历史添加到对话中"""
     conversations = load_conversations()
-    
+
     if conversation_id in conversations:
         conversation = conversations[conversation_id]
         if search_history_id not in conversation['search_history_ids']:
@@ -250,7 +252,7 @@ def load_history(username=None, conversation_id=None):
             all_history = []
     else:
         all_history = []
-    
+
     # 筛选条件
     filtered = []
     for item in all_history:
@@ -259,7 +261,7 @@ def load_history(username=None, conversation_id=None):
         if conversation_id and item.get('conversation_id') != conversation_id:
             continue
         filtered.append(item)
-    
+
     return filtered
 
 def save_history(all_history):
@@ -273,14 +275,14 @@ def save_history(all_history):
         if key not in users_conversations:
             users_conversations[key] = []
         users_conversations[key].append(item)
-    
+
     # 限制每个对话最多50条记录
     final_history = []
     for key, items in users_conversations.items():
         # 按时间排序，保留最新的50条
         sorted_items = sorted(items, key=lambda x: x.get('timestamp', ''))
         final_history.extend(sorted_items[-50:])
-    
+
     HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
     try:
         with open(HISTORY_FILE, 'w', encoding='utf-8') as f:
@@ -301,18 +303,18 @@ def add_to_history(keywords, search_type, max_papers, username=None, results=Non
     if username is None:
         # 未登录用户不保存搜索历史
         return None
-    
+
     # 如果没有指定conversation_id，使用当前对话
     if not conversation_id:
         conversation_id = get_current_conversation_id(username)
-    
+
     history = load_history(username, conversation_id)
-    
+
     # 检查是否已存在相同搜索（相同用户、相同对话下）
     existing = None
     for item in history:
-        if (item.get('keywords') == keywords and 
-            item.get('search_type') == search_type and 
+        if (item.get('keywords') == keywords and
+            item.get('search_type') == search_type and
             item.get('max_papers') == max_papers and
             item.get('conversation_id') == conversation_id):
             existing = item
@@ -324,7 +326,7 @@ def add_to_history(keywords, search_type, max_papers, username=None, results=Non
             with open(HISTORY_FILE, 'w', encoding='utf-8') as f:
                 json.dump(all_history, f, ensure_ascii=False, indent=2)
             break
-    
+
     # 生成新的ID
     if existing:
         new_id = existing['id']
@@ -334,12 +336,12 @@ def add_to_history(keywords, search_type, max_papers, username=None, results=Non
         all_history = load_history()
         max_id = max([item.get('id', 0) for item in all_history], default=0)
         new_id = max_id + 1
-        
+
         # 获取当前对话内的最大本地编号（对话内独立编号）
         conversation_history = load_history(username, conversation_id)
         max_local_id = max([item.get('conversation_local_id', 0) for item in conversation_history], default=0)
         conversation_local_id = max_local_id + 1
-    
+
     # 创建新记录
     record = {
         'id': new_id,  # 全局唯一ID
@@ -355,15 +357,15 @@ def add_to_history(keywords, search_type, max_papers, username=None, results=Non
         'timestamp': datetime.now().isoformat(),
         'time_str': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     }
-    
+
     # 添加到历史
     all_history = load_history()
     all_history.append(record)
     save_history(all_history)
-    
+
     # 将搜索添加到对话中
     add_search_to_conversation(conversation_id, new_id)
-    
+
     # 更新对话标题（如果是第一个搜索，使用关键词作为标题）
     conversations = load_conversations()
     if conversation_id in conversations:
@@ -373,7 +375,7 @@ def add_to_history(keywords, search_type, max_papers, username=None, results=Non
             conversation['title'] = keywords[:30] + ('...' if len(keywords) > 30 else '')
             conversation['updated_at'] = datetime.now().isoformat()
             save_conversations(conversations)
-    
+
     return record
 
 def update_status(username, progress, step, message, papers=None, report_path='', error=None):
@@ -393,10 +395,10 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
     """在后台线程中运行多Agent协作任务（按用户隔离）"""
     # 获取用户专属的任务状态
     task_status = get_user_task_status(username or 'anonymous')
-    
+
     try:
         update_status(username or 'anonymous', 0, '初始化', '正在初始化多Agent系统...')
-        
+
         # 加载配置
         config_path = Path('config.json')
         if config_path.exists():
@@ -407,17 +409,17 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
         else:
             api_key = 'sk-b408ee37d1a344bb8d3398c25a9664d0'
             serpapi_key = None
-        
+
         # 从配置读取并发设置
         max_workers_download = config.get('max_workers_download', 3)
         max_workers_analysis = config.get('max_workers_analysis', 2)
-        
+
         # 获取用户专属的输出目录
         user_output_dir = get_user_output_dir(username)
-        
+
         # 创建协调Agent（传入并发配置、用户输出目录、用户名、对话编号、历史ID和对话内编号）
         coordinator = CoordinatorAgent(
-            api_key, 
+            api_key,
             serpapi_key,
             max_workers_download=max_workers_download,
             max_workers_analysis=max_workers_analysis,
@@ -431,7 +433,7 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
         user_key = username or 'anonymous'
         with tasks_lock:
             user_coordinators[user_key] = coordinator
-        
+
         # 设置状态更新回调
         def status_callback(progress, agent_name, message):
             """状态更新回调函数"""
@@ -445,69 +447,100 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
             }
             step_name = agent_names.get(agent_name, agent_name)
             update_status(username or 'anonymous', progress, step_name, message)
-        
+
         coordinator.set_status_callback(status_callback)
-        
+
         # 执行多Agent工作流程
         result = coordinator.execute_workflow(keywords, max_papers, search_type)
-        
+
         if result.get('error'):
             update_status(username or 'anonymous', 100, '完成', result['error'], error=result['error'])
             return
-        
+
         # 准备数据用于前端显示
         papers = result.get('papers', [])
         report_path = result.get('report_path', '')
-        
+
         # 确保报告路径是字符串类型
         if report_path and not isinstance(report_path, str):
             report_path = str(report_path)
-        
+
         logger.info(f"任务完成，报告路径: {report_path}, 论文数量: {len(papers)}")
-        
+
         type_names = {
             'papers': '论文',
             'datasets': '数据集'
         }
         type_name = type_names.get(search_type, '论文')
-        
+
         papers_data = []
         # 创建临时Agent用于文件名处理（使用用户目录）
         from llm_paper_agent import LLMPaperAgent
-        temp_agent = LLMPaperAgent('temp', None, output_dir=user_output_dir, 
-                                   username=username, conversation_number=conversation_number, 
+        temp_agent = LLMPaperAgent('temp', None, output_dir=user_output_dir,
+                                   username=username, conversation_number=conversation_number,
                                    conversation_local_id=conversation_local_id)
-        
+
+        # 生成文件前缀（格式：用户名-对话(对话编号)-搜索(搜索编号)-）
         # 生成文件前缀（格式：用户名-对话(对话编号)-搜索(搜索编号)-）
         prefix = ""
         if username and conversation_number:
             prefix = f"{username}-对话{conversation_number}-"
         if conversation_local_id:
             prefix = f"{prefix}搜索{conversation_local_id}-"
-        
-        for i, paper in enumerate(papers):
-            pdf_filename = ''
+
+        for i, item in enumerate(papers):
+            # 根据搜索类型决定使用哪个属性
             if search_type == 'papers':
-                pdf_filename = f"{prefix}paper_{i+1}_{temp_agent._sanitize_filename(paper.title)}.pdf"
-            
+                # 处理论文对象
+                title = item.title
+                authors = item.authors[:3] if item.authors else []
+                summary = (item.summary[:200] + '...' if len(
+                    item.summary) > 200 else item.summary) if item.summary else item.abstract[:200] + '...' if len(
+                    item.abstract) > 200 else item.abstract
+                pdf_filename = f"{prefix}paper_{i + 1}_{temp_agent._sanitize_filename(title)}.pdf"
+                data_introduction = item.data_introduction if hasattr(item, 'data_introduction') else ''
+            else:
+                # 处理数据集对象 - 关键修复！
+                title = item.name  # 数据集使用name属性
+                authors = []  # 数据集没有作者
+                summary = item.description[:200] + '...' if len(
+                    item.description) > 200 else item.description if item.description else '暂无描述'
+
+                # 修复：为数据集设置正确的ZIP文件名
+                # 首先尝试从原始对象获取文件名
+                if hasattr(item, 'pdf_filename') and item.pdf_filename:
+                    pdf_filename = item.pdf_filename
+                elif isinstance(item, dict) and item.get('pdf_filename'):
+                    pdf_filename = item['pdf_filename']
+                else:
+                    # 如果原始对象没有，根据命名规则生成
+                    pdf_filename = f"{prefix}dataset_{i + 1}_{temp_agent._sanitize_filename(title)}.zip"
+
+                data_introduction = item.description if hasattr(item, 'description') else ''
+
             papers_data.append({
                 'id': i + 1,
-                'title': paper.title,
-                'authors': paper.authors[:3] if paper.authors else [],
-                'published_date': paper.published_date,
-                'venue': paper.venue,
-                'url': paper.url,
-                'pdf_filename': pdf_filename,
-                'summary': (paper.summary[:200] + '...' if len(paper.summary) > 200 else paper.summary) if paper.summary else paper.abstract[:200] + '...' if len(paper.abstract) > 200 else paper.abstract,
-                'key_contributions': paper.key_contributions[:3] if paper.key_contributions else [],
-                'data_introduction': paper.data_introduction if hasattr(paper, 'data_introduction') else ''
+                'title': title,
+                'authors': authors,
+                'published_date': item.published_date if hasattr(item, 'published_date') else '',
+                'venue': item.venue if hasattr(item, 'venue') else (item.source if hasattr(item, 'source') else ''),
+                'url': item.url if hasattr(item, 'url') else (
+                    item.download_urls[0] if hasattr(item, 'download_urls') and item.download_urls else ''),
+                'pdf_filename': pdf_filename,  # 现在这里会有正确的文件名
+                'summary': summary,
+                'key_contributions': item.key_contributions[:3] if hasattr(item,
+                                                                           'key_contributions') and item.key_contributions else [],
+                'data_introduction': data_introduction,
+                # 为数据集添加额外信息
+                'download_urls': item.download_urls if hasattr(item, 'download_urls') else [],
+                'source': item.source if hasattr(item, 'source') else '',
+                'size': item.size if hasattr(item, 'size') else '',
+                'tags': item.tags if hasattr(item, 'tags') else []
             })
-        
-        # 将报告路径转换为相对路径格式（用于保存到历史记录）
-        # 如果报告路径是绝对路径，转换为相对于用户目录的路径
+
         report_path_str = str(report_path) if report_path else ''
         report_path_for_history = ''
-        
+
         if report_path_str:
             try:
                 report_path_obj = Path(report_path_str)
@@ -534,19 +567,19 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
                     report_path_for_history = Path(report_path_str).name
                 except:
                     report_path_for_history = ''
-        
+
         if not report_path_for_history:
             logger.warning(f"报告路径为空，无法保存到历史记录。原始路径: {report_path}")
-        
+
         update_status(username or 'anonymous', 100, '完成', f'成功处理 {len(papers)} 个{type_name}', papers_data, report_path_for_history)
-        
+
         # 更新历史记录，添加搜索结果（仅更新已登录用户的历史）
         # 使用 history_id 精确匹配，确保更新的是本次搜索对应的历史记录
         if username and conversation_id and history_id:
             all_history = load_history()
             updated = False
             for item in all_history:
-                if (item.get('id') == history_id and 
+                if (item.get('id') == history_id and
                     item.get('username') == username and
                     item.get('conversation_id') == conversation_id):
                     item['results'] = papers_data
@@ -555,15 +588,15 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
                     updated = True
                     logger.info(f"已更新历史记录 #{history_id} 的报告路径: {report_path_for_history or '(空)'}")
                     break
-            
+
             if updated:
                 save_history(all_history)
             else:
                 # 如果找不到对应的历史记录，尝试用旧方法匹配（向后兼容）
                 logger.warning(f"未找到历史记录 #{history_id}，尝试使用旧方法匹配")
                 for item in reversed(all_history):
-                    if (item.get('keywords') == keywords and 
-                        item.get('search_type') == search_type and 
+                    if (item.get('keywords') == keywords and
+                        item.get('search_type') == search_type and
                         item.get('max_papers') == max_papers and
                         item.get('username') == username and
                         item.get('conversation_id') == conversation_id):
@@ -574,7 +607,7 @@ def run_agent_task(keywords, max_papers=3, search_type='papers', username=None, 
                         logger.info(f"使用旧方法更新历史记录，报告路径: {report_path_for_history or '(空)'}")
                         break
         # 如果username为None，不保存历史（已在add_to_history中处理）
-        
+
     except Exception as e:
         update_status(username or 'anonymous', 100, '错误', f'执行失败: {str(e)}', error=str(e))
     finally:
@@ -605,17 +638,17 @@ def get_status():
             'report_path': '',
             'error': None
         })
-    
+
     task_status = get_user_task_status(username)
     status = task_status.copy()
-    
+
     # 如果有多Agent系统运行，添加Agent状态信息
     coordinator = get_user_coordinator(username)
     if coordinator:
         agent_statuses = coordinator.get_agent_status()
         status['agents'] = agent_statuses
         status['workflow_status'] = coordinator.task_status
-    
+
     return jsonify(status)
 
 @app.route('/api/agents/status')
@@ -627,17 +660,17 @@ def get_agents_status():
             'error': '请先登录',
             'agents': {}
         }), 401
-    
+
     coordinator = get_user_coordinator(username)
     if not coordinator:
         return jsonify({
             'error': '没有运行中的Agent系统',
             'agents': {}
         })
-    
+
     agent_statuses = coordinator.get_agent_status()
     workflow_status = coordinator.task_status
-    
+
     # 获取更详细的信息
     detailed_status = {}
     for agent_name, basic_status in agent_statuses.items():
@@ -655,7 +688,7 @@ def get_agents_status():
                     elif key in ['report_path', 'search_type', 'keywords']:
                         summary[key] = value
                 result_summary = summary if summary else None
-            
+
             detailed_status[agent_name] = {
                 'name': agent.name,
                 'status': agent.status,
@@ -664,7 +697,7 @@ def get_agents_status():
                 'error': agent.error,
                 'result_summary': result_summary
             }
-    
+
     return jsonify({
         'workflow_status': workflow_status,
         'agents': detailed_status,
@@ -675,26 +708,26 @@ def get_agents_status():
 def start_task():
     """启动智能体任务（按用户）"""
     username = get_session_username()
-    
+
     # 获取用户专属的任务状态
     task_status = get_user_task_status(username or 'anonymous')
-    
+
     # 使用锁保护，防止并发启动
     with tasks_lock:
         if task_status['running']:
             return jsonify({'error': '任务正在运行中，请等待当前任务完成'}), 400
-        
+
         # 原子性地设置运行状态
         task_status['running'] = True
-    
+
     data = request.get_json()
     keywords = data.get('keywords', 'LLM reasoning optimization inference acceleration')
     max_papers = data.get('max_papers', 3)
     search_type = data.get('search_type', 'papers')  # papers, datasets
-    
+
     # 获取当前登录用户（在请求上下文中获取）
     username = session.get('username')
-    
+
     # 获取当前对话ID（在请求上下文中获取，避免后台线程访问session）
     # 如果没有对话ID，在开始搜索时创建新对话
     conversation_id = None
@@ -709,11 +742,11 @@ def start_task():
             else:
                 # 对话无效，清除session中的对话ID
                 session.pop('current_conversation_id', None)
-        
+
         # 如果没有有效的对话ID，创建新对话（仅在开始搜索时）
         if not conversation_id:
             conversation_id = create_new_conversation(username)
-    
+
     # 获取对话编号（用于文件名前缀）
     conversation_number = None
     if conversation_id and username:
@@ -724,12 +757,12 @@ def start_task():
             if conv_id == conversation_id:
                 conversation_number = len(conv_list) - idx  # 倒序编号，最新的为1
                 break
-    
+
     # 添加到搜索历史（与用户和对话绑定，结果稍后更新），获取历史ID和对话内编号
     history_record = add_to_history(keywords, search_type, max_papers, username, results=None, report_path=None, conversation_id=conversation_id)
     history_id = history_record.get('id') if history_record else None
     conversation_local_id = history_record.get('conversation_local_id') if history_record else None
-    
+
     # 重置状态（已在锁中设置running=True）
     with tasks_lock:
         task_status.update({
@@ -741,12 +774,12 @@ def start_task():
             'error': None,
             'search_type': search_type
         })
-    
+
     # 在后台线程中运行任务（将username、conversation_id、conversation_number、history_id和conversation_local_id作为参数传递）
     thread = threading.Thread(target=run_agent_task, args=(keywords, max_papers, search_type, username, conversation_id, conversation_number, history_id, conversation_local_id))
     thread.daemon = True
     thread.start()
-    
+
     return jsonify({'message': '任务已启动'})
 
 @app.route('/api/recommendations', methods=['GET'])
@@ -764,10 +797,10 @@ def stop_task():
     """停止任务（按用户）"""
     username = get_session_username()
     task_status = get_user_task_status(username or 'anonymous')
-    
+
     with tasks_lock:
         task_status['running'] = False
-    
+
     return jsonify({'message': '任务已停止'})
 
 @app.route('/api/papers')
@@ -777,28 +810,44 @@ def get_papers():
     task_status = get_user_task_status(username or 'anonymous')
     return jsonify(task_status.get('papers', []))
 
+
 @app.route('/api/download/<filename>')
 def download_file(filename):
-    """下载文件（只允许下载当前用户的文件）"""
+    """下载文件（支持PDF和数据集ZIP）"""
     username = session.get('username')  # 获取当前登录用户
     user_dir = get_user_output_dir(username)
-    
+
     # 安全检查：防止路径遍历攻击
     filename = Path(filename).name  # 只取文件名，移除路径
-    
+
     file_path = user_dir / filename
-    
+
     # 确保文件在用户目录中
     try:
         file_path.resolve().relative_to(user_dir.resolve())
     except ValueError:
         return jsonify({'error': '无权访问此文件'}), 403
-    
+
     if not file_path.exists() or not file_path.is_file():
         return jsonify({'error': '文件未找到'}), 404
-    
+
     try:
-        return send_from_directory(str(user_dir), filename, as_attachment=True)
+        # 根据文件类型设置MIME类型
+        if filename.lower().endswith('.pdf'):
+            mimetype = 'application/pdf'
+        elif filename.lower().endswith('.zip'):
+            mimetype = 'application/zip'
+        elif filename.lower().endswith('.md'):
+            mimetype = 'text/markdown'
+        else:
+            mimetype = 'application/octet-stream'
+
+        return send_from_directory(
+            str(user_dir),
+            filename,
+            as_attachment=True,
+            mimetype=mimetype
+        )
     except Exception as e:
         return jsonify({'error': f'下载失败: {str(e)}'}), 500
 
@@ -864,7 +913,7 @@ def get_report():
     """获取报告内容（只允许获取当前用户的报告）"""
     username = session.get('username')  # 获取当前登录用户
     user_dir = get_user_output_dir(username)
-    
+
     if request.method == 'POST':
         # 从请求中获取报告路径
         data = request.get_json() or {}
@@ -873,7 +922,7 @@ def get_report():
         # 从任务状态中获取报告路径（按用户）
         task_status = get_user_task_status(username or 'anonymous')
         report_path = task_status.get('report_path', '')
-    
+
     if not report_path:
         # 如果报告路径为空，尝试在用户目录中查找最新的报告文件
         logger.warning(f"报告路径为空，尝试在用户目录中查找最新的报告文件")
@@ -886,19 +935,19 @@ def get_report():
             report_path = str(latest_report)
         else:
             return jsonify({'error': '报告未生成'}), 404
-    
+
     # 将报告路径转换为Path对象
     report_path_obj = Path(report_path)
-    
+
     # 安全检查：确保报告文件在用户目录中
     try:
         # 处理不同的路径格式：
         # 1. 如果是绝对路径，检查是否在用户目录中
         # 2. 如果是相对路径，检查是否以 papers_output/ 开头
         # 3. 如果只是文件名，直接使用
-        
+
         full_path = None
-        
+
         # 如果是绝对路径
         if report_path_obj.is_absolute():
             try:
@@ -912,7 +961,7 @@ def get_report():
         else:
             # 相对路径：可能是 papers_output/admin/xxx.md 或只是文件名
             report_path_str = str(report_path_obj)
-            
+
             # 如果路径以 papers_output/ 开头，尝试提取用户目录和文件名
             if report_path_str.startswith('papers_output/'):
                 # 移除 papers_output/ 前缀
@@ -942,10 +991,10 @@ def get_report():
             else:
                 # 只是文件名
                 full_path = user_dir / report_path_obj
-        
+
         # 确保路径已解析
         full_path = full_path.resolve()
-        
+
         # 验证文件确实在用户目录中（防止路径遍历）
         try:
             full_path.relative_to(user_dir.resolve())
@@ -958,7 +1007,7 @@ def get_report():
                 full_path.relative_to(user_dir.resolve())
             except ValueError:
                 return jsonify({'error': '无权访问此报告'}), 403
-        
+
         if not full_path.exists() or not full_path.is_file():
             # 文件不存在，尝试在用户目录中查找所有报告文件
             logger.warning(f"报告文件不存在: {full_path}，尝试在用户目录中查找")
@@ -970,10 +1019,10 @@ def get_report():
                 full_path = latest_report
             else:
                 return jsonify({'error': '报告未找到'}), 404
-        
+
     except Exception as e:
         return jsonify({'error': f'路径验证失败: {str(e)}'}), 500
-    
+
     try:
         with open(full_path, 'r', encoding='utf-8') as f:
             content = f.read()
@@ -985,14 +1034,14 @@ def get_report():
 def config():
     """配置管理"""
     config_path = Path('config.json')
-    
+
     if request.method == 'GET':
         if config_path.exists():
             with open(config_path, 'r', encoding='utf-8') as f:
                 return jsonify(json.load(f))
         else:
             return jsonify({})
-    
+
     elif request.method == 'POST':
         data = request.get_json()
         with open(config_path, 'w', encoding='utf-8') as f:
@@ -1016,15 +1065,15 @@ def list_files():
     """文件管理：列出或删除当前用户的输出文件"""
     username = session.get('username')  # 获取当前登录用户
     user_dir = get_user_output_dir(username)
-    
+
     if request.method == 'GET':
         """列出当前用户的输出文件，支持按对话筛选"""
         if not user_dir.exists():
             return jsonify([])
-        
+
         # 获取筛选参数
         conversation_id = request.args.get('conversation_id', None)
-        
+
         # 获取所有文件
         all_files = []
         for file_path in user_dir.iterdir():
@@ -1035,13 +1084,13 @@ def list_files():
                     'modified': datetime.fromtimestamp(file_path.stat().st_mtime).isoformat(),
                     'type': 'pdf' if file_path.suffix == '.pdf' else 'markdown' if file_path.suffix == '.md' else 'other'
                 })
-        
+
         # 如果指定了对话ID，筛选文件
         if conversation_id and username:
             # 从搜索历史中查找该对话的所有文件
             history_list = load_history(username, conversation_id)
             conversation_files = set()
-            
+
             # 收集该对话的所有文件名
             for item in history_list:
                 # 收集PDF文件
@@ -1050,44 +1099,44 @@ def list_files():
                     pdf_filename = result.get('pdf_filename')
                     if pdf_filename:
                         conversation_files.add(pdf_filename)
-                
+
                 # 收集报告文件
                 report_path = item.get('report_path', '')
                 if report_path:
                     # 提取文件名（可能包含路径）
                     report_filename = Path(report_path).name
                     conversation_files.add(report_filename)
-            
+
             # 只返回属于该对话的文件
             files = [f for f in all_files if f['name'] in conversation_files]
         else:
             # 返回所有文件
             files = all_files
-        
+
         return jsonify(sorted(files, key=lambda x: x['modified'], reverse=True))
-    
+
     elif request.method == 'DELETE':
         """删除文件"""
         data = request.get_json() or {}
         filename = data.get('filename')
-        
+
         if not filename:
             return jsonify({'error': '缺少文件名'}), 400
-        
+
         # 安全检查：防止路径遍历攻击
         filename = Path(filename).name  # 只取文件名，移除路径
-        
+
         file_path = user_dir / filename
-        
+
         # 确保文件在用户目录中
         try:
             file_path.resolve().relative_to(user_dir.resolve())
         except ValueError:
             return jsonify({'error': '无权访问此文件'}), 403
-        
+
         if not file_path.exists() or not file_path.is_file():
             return jsonify({'error': '文件未找到'}), 404
-        
+
         try:
             file_path.unlink()  # 删除文件
             return jsonify({'message': '文件已删除'})
@@ -1142,20 +1191,20 @@ def register():
     username = data.get('username', '').strip()
     password = data.get('password', '')
     email = data.get('email', '').strip()
-    
+
     # 验证输入
     if not username or len(username) < 3 or len(username) > 20:
         return jsonify({'error': '用户名长度必须在3-20个字符之间'}), 400
-    
+
     if not password or len(password) < 6:
         return jsonify({'error': '密码长度至少为6个字符'}), 400
-    
+
     users = load_users()
-    
+
     # 检查用户名是否已存在
     if username in users:
         return jsonify({'error': '用户名已存在'}), 400
-    
+
     # 创建新用户
     users[username] = {
         'username': username,
@@ -1163,7 +1212,7 @@ def register():
         'email': email,
         'created_at': datetime.now().isoformat()
     }
-    
+
     save_users(users)
     return jsonify({'message': '注册成功', 'username': username})
 
@@ -1173,23 +1222,23 @@ def login():
     data = request.get_json()
     username = data.get('username', '').strip()
     password = data.get('password', '')
-    
+
     if not username or not password:
         return jsonify({'error': '请输入用户名和密码'}), 400
-    
+
     users = load_users()
-    
+
     # 验证用户
     if username not in users:
         return jsonify({'error': '用户名或密码错误'}), 401
-    
+
     if not verify_password(password, users[username]['password']):
         return jsonify({'error': '用户名或密码错误'}), 401
-    
+
     # 创建session
     session['username'] = username
     session['logged_in'] = True
-    
+
     # 登录时不再自动创建对话，只在需要时创建（例如开始搜索时）
     # 如果有保存的对话ID，验证并恢复；如果没有或无效，session中不设置对话ID
     conv_id = session.get('current_conversation_id')
@@ -1199,7 +1248,7 @@ def login():
         if conv_id not in conversations or conversations[conv_id].get('username') != username:
             # 对话不存在或不属于当前用户，清除session中的对话ID
             session.pop('current_conversation_id', None)
-    
+
     return jsonify({
         'message': '登录成功',
         'username': username,
@@ -1218,7 +1267,7 @@ def user_status():
     """获取登录状态"""
     username = session.get('username')
     logged_in = session.get('logged_in', False)
-    
+
     # 获取当前对话ID（不自动创建）
     current_conv_id = session.get('current_conversation_id')
     if current_conv_id and logged_in and username:
@@ -1228,7 +1277,7 @@ def user_status():
             # 对话不存在或不属于当前用户，清除session中的对话ID
             session.pop('current_conversation_id', None)
             current_conv_id = None
-    
+
     return jsonify({
         'logged_in': logged_in,
         'username': username if logged_in else None,
@@ -1244,7 +1293,7 @@ def conversations():
     is_logged_in, username, error_response, status_code = require_login()
     if not is_logged_in:
         return error_response, status_code
-    
+
     if request.method == 'GET':
         # 获取当前用户的所有对话
         user_conversations = load_conversations(username)
@@ -1265,14 +1314,14 @@ def conversations():
                 'is_current': conv_id == session.get('current_conversation_id'),
                 'number': conv.get('number', id_num)
             })
-        
+
         return jsonify(sorted(conv_list, key=lambda x: x.get('updated_at', ''), reverse=True))
-    
+
     elif request.method == 'POST':
         # 创建新对话或切换对话
         data = request.get_json()
         action = data.get('action', 'switch')  # 'create' 或 'switch'
-        
+
         if action == 'create':
             title = data.get('title', None)
             new_conv_id = create_new_conversation(username, title)
@@ -1294,12 +1343,12 @@ def conversations():
                     return jsonify({'error': '对话不存在'}), 404
             else:
                 return jsonify({'error': '缺少对话ID'}), 400
-    
+
     elif request.method == 'DELETE':
         # 删除对话
         data = request.get_json()
         conversation_id = data.get('conversation_id')
-        
+
         if conversation_id:
             conversations = load_conversations()
             if conversation_id in conversations and conversations[conversation_id].get('username') == username:
@@ -1307,11 +1356,11 @@ def conversations():
                 user_dir = get_user_output_dir(username)
                 history_list = load_history(username, conversation_id)
                 deleted_files = []
-                
+
                 # 确保 history_list 是列表
                 if not isinstance(history_list, list):
                     history_list = []
-                
+
                 # 收集需要删除的文件
                 files_to_delete = set()
                 for item in history_list:
@@ -1325,13 +1374,13 @@ def conversations():
                                 pdf_filename = result.get('pdf_filename')
                                 if pdf_filename:
                                     files_to_delete.add(pdf_filename)
-                    
+
                     # 收集报告文件
                     report_path = item.get('report_path', '')
                     if report_path:
                         report_filename = Path(report_path).name
                         files_to_delete.add(report_filename)
-                
+
                 # 删除文件
                 for filename in files_to_delete:
                     file_path = user_dir / filename
@@ -1344,11 +1393,11 @@ def conversations():
                     except (ValueError, Exception) as e:
                         # 如果文件不在用户目录中或删除失败，记录日志但继续
                         logger.warning(f"删除文件失败 {filename}: {e}")
-                
+
                 # 删除对话记录（不删除搜索历史，只删除对话记录)
                 del conversations[conversation_id]
                 save_conversations(conversations)
-                
+
                 # 同步删除该对话的搜索历史（确保新建相同编号的对话后历史为空）
                 all_history = load_history()
                 before_count = len(all_history)
@@ -1364,7 +1413,7 @@ def conversations():
                     updated_history.append(item)
                 if removed_history_count > 0:
                     save_history(updated_history)
-                
+
                 # 如果删除的是当前对话，切换到最新对话或创建新对话
                 if session.get('current_conversation_id') == conversation_id:
                     user_conversations = load_conversations(username)
@@ -1385,7 +1434,7 @@ def conversations():
                     else:
                         # 对话已空：清空当前对话ID（不自动创建）
                         session.pop('current_conversation_id', None)
-                
+
                 message = f'对话已删除，已删除 {len(deleted_files)} 个文件'
                 if removed_history_count > 0:
                     message += f'，已删除 {removed_history_count} 条搜索历史'
@@ -1402,7 +1451,7 @@ def history():
     is_logged_in, username, error_response, status_code = require_login()
     if not is_logged_in:
         return error_response, status_code
-    
+
     # 获取当前对话ID（不自动创建）
     conversation_id = session.get('current_conversation_id')
     if conversation_id:
@@ -1412,19 +1461,19 @@ def history():
             # 对话不存在或不属于当前用户，清除session中的对话ID
             session.pop('current_conversation_id', None)
             conversation_id = None
-    
+
     if request.method == 'GET':
         # 获取当前对话的历史记录（只返回当前对话的，最新的在前）
         # 如果没有对话ID，返回空列表（不自动创建对话）
         history_list = load_history(username, conversation_id) if conversation_id else []
         return jsonify(sorted(history_list, key=lambda x: x.get('timestamp', ''), reverse=True))
-    
+
     elif request.method == 'POST':
         # 使用历史记录进行搜索或查看历史结果
         data = request.get_json()
         history_id = data.get('id')
         action = data.get('action', 'search')  # 'search' 或 'view_results'
-        
+
         # 只从当前对话的历史中查找
         history_list = load_history(username, conversation_id)
         for item in history_list:
@@ -1442,24 +1491,24 @@ def history():
                     else:
                         # 返回历史记录用于重新搜索
                         return jsonify(item)
-        
+
         return jsonify({'error': '历史记录不存在或无权限访问'}), 404
-    
+
     elif request.method == 'DELETE':
         # 删除历史记录
         data = request.get_json()
         history_id = data.get('id')
-        
+
         if history_id is None:
             # 删除当前对话的所有历史
             all_history = load_history()
             updated_history = []
             user_dir = get_user_output_dir(username)
             deleted_files_count = 0
-            
+
             # 收集需要删除的文件
             for item in all_history:
-                if (item.get('username') == username and 
+                if (item.get('username') == username and
                     item.get('conversation_id') == conversation_id):
                     # 删除报告文件
                     report_path = item.get('report_path', '')
@@ -1490,7 +1539,7 @@ def history():
                                     deleted_files_count += 1
                         except Exception as e:
                             logger.warning(f"删除报告文件失败 {report_path}: {e}")
-                    
+
                     # 删除PDF文件
                     results = item.get('results', [])
                     if results and isinstance(results, list):
@@ -1508,16 +1557,16 @@ def history():
                                         logger.warning(f"删除PDF文件失败 {pdf_filename}: {e}")
                 else:
                     updated_history.append(item)
-            
+
             save_history(updated_history)
-            
+
             # 从对话中移除这些搜索历史ID
             conversations = load_conversations()
             if conversation_id in conversations:
                 conversations[conversation_id]['search_history_ids'] = []
                 conversations[conversation_id]['updated_at'] = datetime.now().isoformat()
                 save_conversations(conversations)
-            
+
             message = f'已清空当前对话的所有历史记录'
             if deleted_files_count > 0:
                 message += f'，已删除 {deleted_files_count} 个文件'
@@ -1529,13 +1578,13 @@ def history():
             deleted = False
             user_dir = get_user_output_dir(username)
             deleted_files_count = 0
-            
+
             for item in all_history:
-                if (item.get('id') == history_id and 
-                    item.get('username') == username and 
+                if (item.get('id') == history_id and
+                    item.get('username') == username and
                     item.get('conversation_id') == conversation_id):
                     deleted = True
-                    
+
                     # 删除报告文件
                     report_path = item.get('report_path', '')
                     if report_path:
@@ -1565,7 +1614,7 @@ def history():
                                     deleted_files_count += 1
                         except Exception as e:
                             logger.warning(f"删除报告文件失败 {report_path}: {e}")
-                    
+
                     # 删除PDF文件
                     results = item.get('results', [])
                     if results and isinstance(results, list):
@@ -1581,7 +1630,7 @@ def history():
                                             logger.info(f"已删除PDF文件: {pdf_path}")
                                     except Exception as e:
                                         logger.warning(f"删除PDF文件失败 {pdf_filename}: {e}")
-                    
+
                     # 从对话中移除这个搜索历史ID
                     conversations = load_conversations()
                     if conversation_id in conversations:
@@ -1591,7 +1640,7 @@ def history():
                             save_conversations(conversations)
                 else:
                     updated_history.append(item)
-            
+
             if deleted:
                 save_history(updated_history)
                 message = '已删除历史记录'
@@ -1610,7 +1659,7 @@ if __name__ == '__main__':
     Path('static').mkdir(exist_ok=True)
     Path('static/css').mkdir(exist_ok=True)
     Path('static/js').mkdir(exist_ok=True)
-    
+
     print("🚀 启动LLM-学术资料搜索智能体Web应用")
     print("📱 访问地址: http://localhost:5000")
     app.run(debug=True, host='0.0.0.0', port=5000)

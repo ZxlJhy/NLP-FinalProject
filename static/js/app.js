@@ -516,91 +516,144 @@ function stopAgentsStatusPolling() {
 }
 
 // 更新论文列表
+// 更新论文列表
 function updatePapersList(papers, searchType = null) {
     const papersList = document.getElementById('papersList');
     const currentSearchType = searchType || document.getElementById('searchType').value;
-    
+    console.log('=== DEBUG: updatePapersList called ===');
+    console.log('Search type:', currentSearchType);
+    console.log('Papers data:', papers);
+
+    if (papers && papers.length > 0) {
+        console.log('First item structure:', papers[0]);
+        console.log('First item keys:', Object.keys(papers[0]));
+        console.log('First item pdf_filename:', papers[0].pdf_filename);
+    }
     // 根据搜索类型确定显示文本
     const typeNames = {
         'papers': '论文',
         'datasets': '数据集'
     };
     const typeName = typeNames[currentSearchType] || '论文';
-    
+
     if (!papers || papers.length === 0) {
         papersList.innerHTML = `<p style="text-align: center; color: #666; padding: 20px;">暂无${typeName}数据</p>`;
         return;
     }
-    
+
     // 更新结果面板标题
     const resultsHeader = document.querySelector('.results-header h3');
     if (resultsHeader) {
         resultsHeader.textContent = `搜索结果 (${papers.length} 个${typeName})`;
     }
-    
-    papersList.innerHTML = papers.map((paper, index) => {
-        // 根据类型决定是否显示作者
-        const authorsHtml = currentSearchType === 'papers' && paper.authors && paper.authors.length > 0 
-            ? `<div class="paper-authors">
-                <i class="fas fa-user"></i> ${paper.authors.join(', ')}${paper.authors.length > 3 ? '等' : ''}
-               </div>`
-            : '';
-        
-        // 根据类型决定是否显示PDF下载按钮
-        const pdfButton = currentSearchType === 'papers' && paper.pdf_filename
-            ? `<button class="btn btn-outline" onclick="downloadPDF('${paper.pdf_filename}')">
-                <i class="fas fa-download"></i> PDF
-               </button>`
-            : '';
-        
-        // 关键贡献/特点的标题
-        const contributionsTitle = currentSearchType === 'papers' ? '关键贡献' : '关键特点';
-        
-        return `
-        <div class="paper-card">
-            <div class="paper-header">
-                <div class="paper-title">${paper.title}</div>
-                <div class="paper-actions">
-                    ${pdfButton}
-                    <button class="btn btn-outline" onclick="openPaper('${paper.url}')">
-                        <i class="fas fa-external-link-alt"></i> 查看详情
-                    </button>
-                </div>
-            </div>
-            <div class="paper-meta">
-                ${authorsHtml}
-                <div class="paper-date">
-                    <i class="fas fa-calendar"></i> ${paper.published_date || '未知'}
-                </div>
-                <div class="paper-venue">
-                    <i class="fas fa-book"></i> ${paper.venue || '未知来源'}
-                </div>
-            </div>
-            <div class="paper-summary">
-                ${paper.summary || '暂无摘要'}
-            </div>
-            ${currentSearchType === 'datasets' && paper.data_introduction ? `
-                <div class="paper-data-intro">
-                    <h4>
-                        <i class="fas fa-database"></i> 数据介绍
-                    </h4>
-                    <div>
-                        ${convertMarkdownToSimpleHTML(paper.data_introduction, 400)}
+
+    papersList.innerHTML = papers.map((item, index) => {
+        // 根据类型决定标题属性
+        const title = item.title;
+
+        const authors = currentSearchType === 'papers' ? item.authors : [];
+
+        // 论文的显示保持不变
+        if (currentSearchType === 'papers') {
+            const authorsHtml = authors && authors.length > 0
+                ? `<div class="paper-authors">
+                    <i class="fas fa-user"></i> ${authors.join(', ')}${authors.length > 3 ? '等' : ''}
+                   </div>`
+                : '';
+
+            const pdfButton = item.pdf_filename
+                ? `<button class="btn btn-outline" onclick="downloadPDF('${item.pdf_filename}')">
+                    <i class="fas fa-download"></i> PDF
+                   </button>`
+                : '';
+
+            return `
+            <div class="paper-card">
+                <div class="paper-header">
+                    <div class="paper-title">${title}</div>
+                    <div class="paper-actions">
+                        ${pdfButton}
+                        <button class="btn btn-outline" onclick="openItem('${item.url || ''}')">
+                            <i class="fas fa-external-link-alt"></i> 查看详情
+                        </button>
                     </div>
                 </div>
-            ` : ''}
-            ${paper.key_contributions && paper.key_contributions.length > 0 ? `
-                <div class="paper-contributions">
-                    <h4>${contributionsTitle}</h4>
-                    <ul>
-                        ${paper.key_contributions.map(contribution => `<li>${contribution}</li>`).join('')}
-                    </ul>
+                <div class="paper-meta">
+                    ${authorsHtml}
+                    <div class="paper-date">
+                        <i class="fas fa-calendar"></i> ${item.published_date || '未知'}
+                    </div>
+                    <div class="paper-venue">
+                        <i class="fas fa-book"></i> ${item.venue || '未知来源'}
+                    </div>
                 </div>
-            ` : ''}
-        </div>
-    `;
+                <div class="paper-summary">
+                    ${item.summary || item.abstract || '暂无摘要'}
+                </div>
+                ${item.key_contributions && item.key_contributions.length > 0 ? `
+                    <div class="paper-contributions">
+                        <h4>关键贡献</h4>
+                        <ul>
+                            ${item.key_contributions.map(contribution => `<li>${contribution}</li>`).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+            </div>
+            `;
+        }
+        // 数据集的显示进行简化
+        else {
+            const datasetButtons = item.pdf_filename
+                ? `<button class="btn btn-outline" onclick="downloadDataset('${item.pdf_filename}')">
+                    <i class="fas fa-download"></i> DataSet
+                   </button>`
+                : '';
+
+            return `
+            <div class="paper-card dataset-card">
+                <div class="paper-header">
+                    <div class="paper-title">${title || '未命名数据集'}</div>
+                    <div class="paper-actions">
+                        ${datasetButtons}
+                        <button class="btn btn-outline" onclick="openItem('${item.url || (item.download_urls && item.download_urls[0]) || ''}')">
+                            <i class="fas fa-external-link-alt"></i> 查看详情
+                        </button>
+                    </div>
+                </div>
+                <div class="paper-meta">
+                    <div class="dataset-source">
+                        <i class="fas fa-database"></i> 数据源: ${item.source || '未知'}
+                        ${item.size ? `<span style="margin-left: 10px;"><i class="fas fa-hdd"></i> 大小: ${item.size}</span>` : ''}
+                    </div>
+                </div>
+                <div class="paper-summary">
+                    ${item.summary || item.description || '暂无描述'}
+                </div>
+                ${item.description ? `
+                    <div class="paper-data-intro">
+                        <h4>
+                            <i class="fas fa-info-circle"></i> 数据集介绍
+                        </h4>
+                        <div>
+                            ${convertMarkdownToSimpleHTML(item.description, 400)}
+                        </div>
+                    </div>
+                ` : ''}
+            </div>
+            `;
+        }
     }).join('');
 }
+// 新增：打开项目（统一处理论文和数据集）
+function openItem(url) {
+    if (url) {
+        window.open(url, '_blank');
+    } else {
+        showNotification('暂无可用链接', 'info');
+    }
+}
+
+
 
 // 显示结果面板
 // 清空搜索结果
@@ -667,9 +720,29 @@ function downloadPDF(filename) {
     window.open(`/api/download/${filename}`, '_blank');
 }
 
-// 打开论文原文
-function openPaper(url) {
-    window.open(url, '_blank');
+//下载数据集
+function downloadDataset(filename) {
+
+    window.open(`/api/download/${filename}`, '_blank');
+}
+
+// 获取文件名前缀的辅助函数
+function getFilenamePrefix() {
+    // 这里需要从全局变量或页面中获取用户信息和对话信息
+    // 假设这些信息存储在全局变量或可以通过其他方式获取
+    let prefix = "";
+
+    // 如果有用户名和对话编号
+    if (window.currentUsername && window.currentConversationNumber) {
+        prefix = `${window.currentUsername}-对话${window.currentConversationNumber}-`;
+    }
+
+    // 如果有搜索编号
+    if (window.currentSearchId) {
+        prefix = `${prefix}搜索${window.currentSearchId}-`;
+    }
+
+    return prefix;
 }
 
 // 下载报告

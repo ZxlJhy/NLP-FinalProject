@@ -26,6 +26,7 @@ python run_web.py
 + 已经支持的数据集搜索引擎
   + https://arxiv.org
   + https://scholar.google.com 不能直接爬虫 使用SerpAPI（每月250次免费搜索）
+  + Hugging Face有一个公开的API用于搜索数据集：https://huggingface.co/api/datasets
   + 当前机制：
     + 优先google scholar 其次Arxiv
 
