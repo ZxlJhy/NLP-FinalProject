@@ -752,29 +752,150 @@ class LLMPaperAgent:
         return all_downloaded_files
 
     def _download_huggingface_dataset(self, dataset: Dataset, dataset_folder: Path) -> List[str]:
-        """下载HuggingFace数据集"""
+        """下载HuggingFace数据集（优化版：只下载必要文件，限制大小）"""
         dataset_files = []
+        # 文件大小限制：单个文件最大500MB，总大小最大2GB
+        MAX_SINGLE_FILE_SIZE = 500 * 1024 * 1024  # 500MB
+        MAX_TOTAL_SIZE = 2 * 1024 * 1024 * 1024  # 2GB
+        total_downloaded = 0
+        
         try:
             # 使用huggingface_hub库下载
             try:
-                from huggingface_hub import snapshot_download
+                from huggingface_hub import hf_hub_download, list_repo_files
+                from huggingface_hub.utils import HfHubHTTPError
 
                 logger.info(f"使用huggingface_hub下载数据集: {dataset.dataset_id}")
 
-                # 使用snapshot_download下载整个数据集
                 local_dir = dataset_folder / "huggingface_dataset"
-                snapshot_download(
-                    repo_id=dataset.dataset_id,
-                    repo_type="dataset",
-                    local_dir=local_dir,
-                    token=self.huggingface_token
-                )
+                local_dir.mkdir(exist_ok=True)
 
-                # 记录所有下载的文件
-                for file_path in local_dir.rglob("*"):
-                    if file_path.is_file():
-                        dataset_files.append(str(file_path))
-                        logger.info(f"已下载HuggingFace文件: {file_path.name}")
+                # 获取仓库文件列表
+                try:
+                    repo_files = list_repo_files(
+                        repo_id=dataset.dataset_id,
+                        repo_type="dataset",
+                        token=self.huggingface_token
+                    )
+                    logger.info(f"数据集包含 {len(repo_files)} 个文件")
+                except Exception as e:
+                    logger.warning(f"无法获取文件列表: {e}，使用备用下载方法")
+                    return self._download_huggingface_fallback(dataset, dataset_folder)
+
+                # 优先下载的文件类型（按优先级）
+                priority_patterns = [
+                    r'README\.md$',
+                    r'README\.txt$',
+                    r'\.json$',
+                    r'\.jsonl$',
+                    r'\.csv$',
+                    r'\.tsv$',
+                    r'\.txt$',
+                    r'\.md$',
+                    r'\.py$',
+                    r'\.yaml$',
+                    r'\.yml$',
+                ]
+
+                # 需要跳过的文件类型（通常很大）
+                skip_patterns = [
+                    r'\.parquet$',
+                    r'\.arrow$',
+                    r'\.feather$',
+                    r'\.h5$',
+                    r'\.hdf5$',
+                    r'\.pkl$',
+                    r'\.pickle$',
+                    r'\.bin$',
+                    r'\.safetensors$',
+                ]
+
+                import re
+                import os
+
+                # 按优先级排序文件
+                priority_files = []
+                other_files = []
+                skip_files = []
+
+                for file_path in repo_files:
+                    file_name = os.path.basename(file_path)
+                    # 检查是否需要跳过
+                    if any(re.search(pattern, file_name, re.IGNORECASE) for pattern in skip_patterns):
+                        skip_files.append(file_path)
+                        continue
+                    
+                    # 检查优先级
+                    matched = False
+                    for pattern in priority_patterns:
+                        if re.search(pattern, file_name, re.IGNORECASE):
+                            priority_files.append(file_path)
+                            matched = True
+                            break
+                    
+                    if not matched:
+                        other_files.append(file_path)
+
+                # 先下载优先级文件，然后下载其他文件（限制数量）
+                files_to_download = priority_files[:10] + other_files[:5]  # 最多下载15个文件
+                
+                logger.info(f"将下载 {len(files_to_download)} 个文件（跳过 {len(skip_files)} 个大文件）")
+
+                for file_path in files_to_download:
+                    if total_downloaded >= MAX_TOTAL_SIZE:
+                        logger.warning(f"已达到总大小限制 ({MAX_TOTAL_SIZE / 1024 / 1024:.1f}MB)，停止下载")
+                        break
+
+                    try:
+                        # 检查文件大小（如果可能）
+                        try:
+                            from huggingface_hub import get_paths_info
+                            file_info = get_paths_info(
+                                repo_id=dataset.dataset_id,
+                                paths=[file_path],
+                                repo_type="dataset",
+                                token=self.huggingface_token
+                            )
+                            if file_info and len(file_info) > 0:
+                                file_size = file_info[0].size if hasattr(file_info[0], 'size') else None
+                                if file_size and file_size > MAX_SINGLE_FILE_SIZE:
+                                    logger.warning(f"跳过大文件: {file_path} ({file_size / 1024 / 1024:.1f}MB)")
+                                    continue
+                        except:
+                            pass  # 如果无法获取大小信息，继续下载
+
+                        # 下载文件
+                        logger.info(f"下载文件: {file_path}")
+                        downloaded_path = hf_hub_download(
+                            repo_id=dataset.dataset_id,
+                            filename=file_path,
+                            repo_type="dataset",
+                            local_dir=local_dir,
+                            token=self.huggingface_token,
+                            timeout=300  # 5分钟超时
+                        )
+
+                        # 检查实际下载的文件大小
+                        if os.path.exists(downloaded_path):
+                            file_size = os.path.getsize(downloaded_path)
+                            if file_size > MAX_SINGLE_FILE_SIZE:
+                                logger.warning(f"文件过大 ({file_size / 1024 / 1024:.1f}MB)，删除: {file_path}")
+                                os.remove(downloaded_path)
+                                continue
+                            
+                            total_downloaded += file_size
+                            dataset_files.append(downloaded_path)
+                            logger.info(f"已下载: {file_path} ({file_size / 1024 / 1024:.1f}MB)")
+
+                    except HfHubHTTPError as e:
+                        if e.status_code == 404:
+                            logger.warning(f"文件不存在: {file_path}")
+                        else:
+                            logger.error(f"下载文件失败 {file_path}: {e}")
+                        continue
+                    except Exception as e:
+                        logger.error(f"下载文件失败 {file_path}: {e}")
+                        continue
 
             except ImportError:
                 logger.warning("huggingface_hub库未安装，使用备用下载方法")
@@ -785,39 +906,95 @@ class LLMPaperAgent:
             # 备用方案：直接下载文件
             return self._download_huggingface_fallback(dataset, dataset_folder)
 
+        logger.info(f"数据集下载完成，共下载 {len(dataset_files)} 个文件，总大小 {total_downloaded / 1024 / 1024:.1f}MB")
         return dataset_files
 
     def _download_huggingface_fallback(self, dataset: Dataset, dataset_folder: Path) -> List[str]:
-        """HuggingFace数据集下载备用方案"""
+        """HuggingFace数据集下载备用方案（带大小限制）"""
         dataset_files = []
+        MAX_SINGLE_FILE_SIZE = 500 * 1024 * 1024  # 500MB
+        MAX_TOTAL_SIZE = 2 * 1024 * 1024 * 1024  # 2GB
+        total_downloaded = 0
+        
         for i, url in enumerate(dataset.download_urls[:3]):  # 最多下载3个文件
+            if total_downloaded >= MAX_TOTAL_SIZE:
+                logger.warning(f"已达到总大小限制 ({MAX_TOTAL_SIZE / 1024 / 1024:.1f}MB)，停止下载")
+                break
+                
             try:
                 filename = f"huggingface_file_{i + 1}_{Path(url).name if Path(url).name else 'data'}"
                 filepath = dataset_folder / filename
 
+                # 先检查文件大小（通过HEAD请求）
+                try:
+                    if "/raw/" in url:
+                        head_response = requests.head(url, headers=self.hf_headers, timeout=30, allow_redirects=True)
+                    else:
+                        head_response = requests.head(url, timeout=30, allow_redirects=True)
+                    
+                    content_length = head_response.headers.get('Content-Length')
+                    if content_length:
+                        file_size = int(content_length)
+                        if file_size > MAX_SINGLE_FILE_SIZE:
+                            logger.warning(f"跳过大文件: {filename} ({file_size / 1024 / 1024:.1f}MB)")
+                            continue
+                except:
+                    pass  # 如果无法获取大小，继续下载
+
                 if "/raw/" in url:
-                    response = requests.get(url, headers=self.hf_headers, timeout=60, stream=True)
+                    response = requests.get(url, headers=self.hf_headers, timeout=300, stream=True)
                 else:
-                    response = requests.get(url, timeout=60, stream=True)
+                    response = requests.get(url, timeout=300, stream=True)
 
                 response.raise_for_status()
 
+                downloaded_size = 0
                 with open(filepath, 'wb') as f:
                     for chunk in response.iter_content(chunk_size=8192):
-                        f.write(chunk)
+                        if chunk:
+                            f.write(chunk)
+                            downloaded_size += len(chunk)
+                            # 检查下载大小
+                            if downloaded_size > MAX_SINGLE_FILE_SIZE:
+                                logger.warning(f"文件过大 ({downloaded_size / 1024 / 1024:.1f}MB)，停止下载: {filename}")
+                                f.close()
+                                if filepath.exists():
+                                    filepath.unlink()
+                                break
+                            
+                            if total_downloaded + downloaded_size > MAX_TOTAL_SIZE:
+                                logger.warning(f"将达到总大小限制，停止下载: {filename}")
+                                f.close()
+                                if filepath.exists():
+                                    filepath.unlink()
+                                break
 
-                dataset_files.append(str(filepath))
-                logger.info(f"已下载HuggingFace文件: {filename}")
+                # 检查最终文件大小
+                if filepath.exists():
+                    final_size = filepath.stat().st_size
+                    if final_size > MAX_SINGLE_FILE_SIZE:
+                        logger.warning(f"文件过大 ({final_size / 1024 / 1024:.1f}MB)，删除: {filename}")
+                        filepath.unlink()
+                        continue
+                    
+                    total_downloaded += final_size
+                    dataset_files.append(str(filepath))
+                    logger.info(f"已下载HuggingFace文件: {filename} ({final_size / 1024 / 1024:.1f}MB)")
 
             except Exception as e:
                 logger.error(f"下载HuggingFace文件失败 {url}: {e}")
                 continue
 
+        logger.info(f"备用下载完成，共下载 {len(dataset_files)} 个文件，总大小 {total_downloaded / 1024 / 1024:.1f}MB")
         return dataset_files
 
     def _download_kaggle_dataset(self, dataset: Dataset, dataset_folder: Path) -> List[str]:
-        """下载Kaggle数据集"""
+        """下载Kaggle数据集（带大小限制）"""
         dataset_files = []
+        MAX_SINGLE_FILE_SIZE = 500 * 1024 * 1024  # 500MB
+        MAX_TOTAL_SIZE = 2 * 1024 * 1024 * 1024  # 2GB
+        total_downloaded = 0
+        
         try:
             # 使用Kaggle官方API下载
             try:
@@ -836,11 +1013,23 @@ class LLMPaperAgent:
                     quiet=False
                 )
 
-                # 记录所有下载的文件
+                # 记录所有下载的文件，并检查大小
                 for file_path in dataset_folder.rglob("*"):
                     if file_path.is_file():
+                        file_size = file_path.stat().st_size
+                        if file_size > MAX_SINGLE_FILE_SIZE:
+                            logger.warning(f"文件过大 ({file_size / 1024 / 1024:.1f}MB)，删除: {file_path.name}")
+                            file_path.unlink()
+                            continue
+                        
+                        if total_downloaded + file_size > MAX_TOTAL_SIZE:
+                            logger.warning(f"将达到总大小限制，删除: {file_path.name}")
+                            file_path.unlink()
+                            continue
+                        
+                        total_downloaded += file_size
                         dataset_files.append(str(file_path))
-                        logger.info(f"已下载Kaggle文件: {file_path.name}")
+                        logger.info(f"已下载Kaggle文件: {file_path.name} ({file_size / 1024 / 1024:.1f}MB)")
 
             except ImportError:
                 logger.warning("kaggle库未安装，使用备用下载方法")
@@ -851,41 +1040,109 @@ class LLMPaperAgent:
             # 备用方案
             return self._download_kaggle_fallback(dataset, dataset_folder)
 
+        logger.info(f"Kaggle下载完成，共下载 {len(dataset_files)} 个文件，总大小 {total_downloaded / 1024 / 1024:.1f}MB")
         return dataset_files
 
     def _download_kaggle_fallback(self, dataset: Dataset, dataset_folder: Path) -> List[str]:
-        """Kaggle数据集下载备用方案"""
+        """Kaggle数据集下载备用方案（带大小限制）"""
         dataset_files = []
+        MAX_SINGLE_FILE_SIZE = 500 * 1024 * 1024  # 500MB
+        MAX_TOTAL_SIZE = 2 * 1024 * 1024 * 1024  # 2GB
+        total_downloaded = 0
+        
         for i, url in enumerate(dataset.download_urls[:3]):
+            if total_downloaded >= MAX_TOTAL_SIZE:
+                logger.warning(f"已达到总大小限制 ({MAX_TOTAL_SIZE / 1024 / 1024:.1f}MB)，停止下载")
+                break
+                
             try:
                 filename = f"kaggle_file_{i + 1}.zip"  # Kaggle下载通常是zip文件
                 filepath = dataset_folder / filename
 
+                # 先检查文件大小（通过HEAD请求）
+                try:
+                    auth = (self.kaggle_username, self.kaggle_key) if self.kaggle_username and self.kaggle_key else None
+                    head_response = requests.head(url, auth=auth, timeout=30, allow_redirects=True)
+                    content_length = head_response.headers.get('Content-Length')
+                    if content_length:
+                        file_size = int(content_length)
+                        if file_size > MAX_SINGLE_FILE_SIZE:
+                            logger.warning(f"跳过大文件: {filename} ({file_size / 1024 / 1024:.1f}MB)")
+                            continue
+                except:
+                    pass  # 如果无法获取大小，继续下载
+
                 auth = (self.kaggle_username, self.kaggle_key) if self.kaggle_username and self.kaggle_key else None
-                response = requests.get(url, auth=auth, timeout=120, stream=True)
+                response = requests.get(url, auth=auth, timeout=300, stream=True)
                 response.raise_for_status()
 
+                downloaded_size = 0
                 with open(filepath, 'wb') as f:
                     for chunk in response.iter_content(chunk_size=8192):
-                        f.write(chunk)
+                        if chunk:
+                            f.write(chunk)
+                            downloaded_size += len(chunk)
+                            # 检查下载大小
+                            if downloaded_size > MAX_SINGLE_FILE_SIZE:
+                                logger.warning(f"文件过大 ({downloaded_size / 1024 / 1024:.1f}MB)，停止下载: {filename}")
+                                f.close()
+                                if filepath.exists():
+                                    filepath.unlink()
+                                break
+                            
+                            if total_downloaded + downloaded_size > MAX_TOTAL_SIZE:
+                                logger.warning(f"将达到总大小限制，停止下载: {filename}")
+                                f.close()
+                                if filepath.exists():
+                                    filepath.unlink()
+                                break
 
+                # 检查最终文件大小
+                if not filepath.exists():
+                    continue
+                    
+                final_size = filepath.stat().st_size
+                if final_size > MAX_SINGLE_FILE_SIZE:
+                    logger.warning(f"文件过大 ({final_size / 1024 / 1024:.1f}MB)，删除: {filename}")
+                    filepath.unlink()
+                    continue
+
+                total_downloaded += final_size
                 dataset_files.append(str(filepath))
-                logger.info(f"已下载Kaggle文件: {filename}")
+                logger.info(f"已下载Kaggle文件: {filename} ({final_size / 1024 / 1024:.1f}MB)")
 
-                # 解压文件
+                # 解压文件（只解压小文件）
                 try:
                     extract_path = dataset_folder / "extracted"
                     extract_path.mkdir(exist_ok=True)
 
                     with zipfile.ZipFile(filepath, 'r') as zip_ref:
-                        zip_ref.extractall(extract_path)
+                        # 检查zip文件中的文件大小
+                        zip_info_list = zip_ref.infolist()
+                        total_extract_size = sum(info.file_size for info in zip_info_list)
+                        
+                        if total_extract_size > MAX_TOTAL_SIZE - total_downloaded:
+                            logger.warning(f"解压后文件总大小过大 ({total_extract_size / 1024 / 1024:.1f}MB)，跳过解压")
+                        else:
+                            zip_ref.extractall(extract_path)
+                            logger.info(f"已解压到: {extract_path}")
 
-                    logger.info(f"已解压到: {extract_path}")
-
-                    # 添加解压后的文件
-                    for extracted_file in extract_path.rglob("*"):
-                        if extracted_file.is_file():
-                            dataset_files.append(str(extracted_file))
+                            # 添加解压后的文件（检查大小）
+                            for extracted_file in extract_path.rglob("*"):
+                                if extracted_file.is_file():
+                                    ext_size = extracted_file.stat().st_size
+                                    if ext_size > MAX_SINGLE_FILE_SIZE:
+                                        logger.warning(f"解压文件过大 ({ext_size / 1024 / 1024:.1f}MB)，删除: {extracted_file.name}")
+                                        extracted_file.unlink()
+                                        continue
+                                    
+                                    if total_downloaded + ext_size > MAX_TOTAL_SIZE:
+                                        logger.warning(f"将达到总大小限制，删除: {extracted_file.name}")
+                                        extracted_file.unlink()
+                                        continue
+                                    
+                                    total_downloaded += ext_size
+                                    dataset_files.append(str(extracted_file))
 
                 except Exception as e:
                     logger.warning(f"解压Kaggle文件失败: {e}")
@@ -894,30 +1151,78 @@ class LLMPaperAgent:
                 logger.error(f"下载Kaggle文件失败 {url}: {e}")
                 continue
 
+        logger.info(f"Kaggle备用下载完成，共下载 {len(dataset_files)} 个文件，总大小 {total_downloaded / 1024 / 1024:.1f}MB")
         return dataset_files
 
     def _download_generic_dataset(self, dataset: Dataset, dataset_folder: Path) -> List[str]:
-        """下载通用数据集"""
+        """下载通用数据集（带大小限制）"""
         dataset_files = []
+        MAX_SINGLE_FILE_SIZE = 500 * 1024 * 1024  # 500MB
+        MAX_TOTAL_SIZE = 2 * 1024 * 1024 * 1024  # 2GB
+        total_downloaded = 0
+        
         for i, url in enumerate(dataset.download_urls[:3]):
+            if total_downloaded >= MAX_TOTAL_SIZE:
+                logger.warning(f"已达到总大小限制 ({MAX_TOTAL_SIZE / 1024 / 1024:.1f}MB)，停止下载")
+                break
+                
             try:
                 filename = f"data_file_{i + 1}_{Path(url).name if Path(url).name else 'dataset'}"
                 filepath = dataset_folder / filename
 
-                response = requests.get(url, timeout=60, stream=True)
+                # 先检查文件大小（通过HEAD请求）
+                try:
+                    head_response = requests.head(url, timeout=30, allow_redirects=True)
+                    content_length = head_response.headers.get('Content-Length')
+                    if content_length:
+                        file_size = int(content_length)
+                        if file_size > MAX_SINGLE_FILE_SIZE:
+                            logger.warning(f"跳过大文件: {filename} ({file_size / 1024 / 1024:.1f}MB)")
+                            continue
+                except:
+                    pass  # 如果无法获取大小，继续下载
+
+                response = requests.get(url, timeout=300, stream=True)
                 response.raise_for_status()
 
+                downloaded_size = 0
                 with open(filepath, 'wb') as f:
                     for chunk in response.iter_content(chunk_size=8192):
-                        f.write(chunk)
+                        if chunk:
+                            f.write(chunk)
+                            downloaded_size += len(chunk)
+                            # 检查下载大小
+                            if downloaded_size > MAX_SINGLE_FILE_SIZE:
+                                logger.warning(f"文件过大 ({downloaded_size / 1024 / 1024:.1f}MB)，停止下载: {filename}")
+                                f.close()
+                                if filepath.exists():
+                                    filepath.unlink()
+                                break
+                            
+                            if total_downloaded + downloaded_size > MAX_TOTAL_SIZE:
+                                logger.warning(f"将达到总大小限制，停止下载: {filename}")
+                                f.close()
+                                if filepath.exists():
+                                    filepath.unlink()
+                                break
 
-                dataset_files.append(str(filepath))
-                logger.info(f"已下载通用文件: {filename}")
+                # 检查最终文件大小
+                if filepath.exists():
+                    final_size = filepath.stat().st_size
+                    if final_size > MAX_SINGLE_FILE_SIZE:
+                        logger.warning(f"文件过大 ({final_size / 1024 / 1024:.1f}MB)，删除: {filename}")
+                        filepath.unlink()
+                        continue
+                    
+                    total_downloaded += final_size
+                    dataset_files.append(str(filepath))
+                    logger.info(f"已下载通用文件: {filename} ({final_size / 1024 / 1024:.1f}MB)")
 
             except Exception as e:
                 logger.error(f"下载通用文件失败 {url}: {e}")
                 continue
 
+        logger.info(f"通用下载完成，共下载 {len(dataset_files)} 个文件，总大小 {total_downloaded / 1024 / 1024:.1f}MB")
         return dataset_files
 
     # ==================== 工具方法 ====================

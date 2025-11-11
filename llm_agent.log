@@ -27485,3 +27485,984 @@ TypeError: 'NoneType' object is not iterable
 2025-11-06 22:45:09,551 - INFO - 172.27.224.1 - - [06/Nov/2025 22:45:09] "GET /api/history HTTP/1.1" 200 -
 2025-11-06 22:45:55,386 - INFO - 172.27.224.1 - - [06/Nov/2025 22:45:55] "GET /api/download/admin-对话7-搜索2-dataset_1_LLM_%207%20prompt%20training%20dataset.zip HTTP/1.1" 200 -
 2025-11-06 22:45:58,481 - INFO - 172.27.224.1 - - [06/Nov/2025 22:45:58] "GET /api/download/admin-对话7-搜索2-dataset_2_Human%20vs.%20LLM%20Text%20Corpus.zip HTTP/1.1" 200 -
+2025-11-11 14:14:07,162 - INFO - 已生成并保存新的 secret key
+2025-11-11 14:14:07,172 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.26.70.28:5000
+2025-11-11 14:14:07,172 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-11 14:14:09,506 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:09] "GET / HTTP/1.1" 200 -
+2025-11-11 14:14:09,524 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:09] "GET /static/css/style.css HTTP/1.1" 200 -
+2025-11-11 14:14:09,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:09] "GET /static/js/app.js HTTP/1.1" 200 -
+2025-11-11 14:14:10,082 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:10] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:14:10,084 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:10] "GET /api/config HTTP/1.1" 200 -
+2025-11-11 14:14:10,086 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:10] "GET /api/files HTTP/1.1" 200 -
+2025-11-11 14:14:10,461 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:10] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2025-11-11 14:14:19,152 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:19] "POST /api/user/login HTTP/1.1" 200 -
+2025-11-11 14:14:19,211 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:19] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:14:19,213 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:19] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:14:19,271 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:19] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:14:19,272 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:19] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:14:21,012 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:21] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:14:21,072 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:21] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:14:21,073 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:21] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:14:21,151 - INFO - 127.0.0.1 - - [11/Nov/2025 14:14:21] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:18:15,684 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:15] "GET / HTTP/1.1" 200 -
+2025-11-11 14:18:15,703 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:15] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-11 14:18:15,772 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:15] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2025-11-11 14:18:15,842 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:15] "GET /api/files HTTP/1.1" 200 -
+2025-11-11 14:18:15,853 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:15] "GET /api/config HTTP/1.1" 200 -
+2025-11-11 14:18:15,853 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:15] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:18:15,932 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:15] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:15,933 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:15] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:18:16,011 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:16] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:18:26,384 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.26.70.28:5000
+2025-11-11 14:18:26,385 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-11 14:18:27,625 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:27] "GET / HTTP/1.1" 200 -
+2025-11-11 14:18:27,646 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:27] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-11 14:18:27,701 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:27] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2025-11-11 14:18:27,864 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:27] "GET /api/config HTTP/1.1" 200 -
+2025-11-11 14:18:27,865 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:27] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:18:27,867 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:27] "GET /api/files HTTP/1.1" 200 -
+2025-11-11 14:18:27,922 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:27] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:27,932 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:27] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:18:27,982 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:27] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:18:29,651 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:29] "GET / HTTP/1.1" 200 -
+2025-11-11 14:18:29,669 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:29] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-11 14:18:29,731 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:29] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2025-11-11 14:18:29,792 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:29] "GET /api/config HTTP/1.1" 200 -
+2025-11-11 14:18:29,794 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:29] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:18:29,795 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:29] "GET /api/files HTTP/1.1" 200 -
+2025-11-11 14:18:29,851 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:29] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:29,862 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:29] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:18:29,922 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:29] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:18:32,412 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:32] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:32,481 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:32] "GET /api/files HTTP/1.1" 200 -
+2025-11-11 14:18:49,620 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:49] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:49,682 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:49] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:49,683 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:49] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:18:49,762 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:49] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:18:55,281 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:55] "DELETE /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:55,342 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:55] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:55,352 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:55] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:18:55,411 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:55] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:18:57,538 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:57] "DELETE /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:57,602 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:57] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:18:57,602 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:57] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:57,681 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:57] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:18:59,377 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:59] "DELETE /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:59,442 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:59] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:18:59,443 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:59] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:18:59,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:18:59] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:19:01,438 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:01] "DELETE /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:19:01,502 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:01] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:19:01,503 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:01] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:19:01,561 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:01] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:19:03,178 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:03] "DELETE /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:19:03,242 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:03] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:19:03,252 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:03] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:19:03,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:03] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:19:05,346 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:05] "DELETE /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:19:05,412 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:05] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:19:05,412 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:05] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:19:05,481 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:05] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:19:06,933 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:06] "DELETE /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:19:07,002 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:07] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:19:07,003 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:07] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:19:07,061 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:07] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:19:13,401 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:13] "POST /api/start HTTP/1.1" 200 -
+2025-11-11 14:19:13,409 - INFO - 多Agent系统初始化完成 (下载并发数: 3, 分析并发数: 3, 输出目录: papers_output/admin)
+2025-11-11 14:19:13,409 - INFO - [SearchAgent] 开始搜索: LLM reasoning optimization inference acceleration
+2025-11-11 14:19:13,416 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:19:13,416 - INFO - 开始搜索数据集: LLM reasoning optimization inference acceleration
+2025-11-11 14:19:14,052 - INFO - Kaggle API返回了 0 个数据集
+2025-11-11 14:19:14,126 - INFO - 找到 0 个数据集
+2025-11-11 14:19:14,127 - INFO - [SearchAgent] 搜索完成，找到 0 个结果
+2025-11-11 14:19:14,471 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:14] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:14,473 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:14] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:19:14,831 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:14] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:19:18,982 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:18] "POST /api/start HTTP/1.1" 200 -
+2025-11-11 14:19:18,987 - INFO - 多Agent系统初始化完成 (下载并发数: 3, 分析并发数: 3, 输出目录: papers_output/admin)
+2025-11-11 14:19:18,988 - INFO - [SearchAgent] 开始搜索: LLM
+2025-11-11 14:19:18,995 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:19:18,995 - INFO - 开始搜索数据集: LLM
+2025-11-11 14:19:19,583 - INFO - Kaggle API返回了 20 个数据集
+2025-11-11 14:19:19,583 - INFO - 成功处理Kaggle数据集: LLM: 7 prompt training dataset
+2025-11-11 14:19:19,584 - INFO - 成功处理Kaggle数据集: Human vs. LLM Text Corpus
+2025-11-11 14:19:19,584 - INFO - 成功处理Kaggle数据集: llm-prompt-recovery-data
+2025-11-11 14:19:19,584 - INFO - 找到 3 个数据集
+2025-11-11 14:19:19,585 - INFO - [SearchAgent] 搜索完成，找到 3 个结果
+2025-11-11 14:19:19,585 - INFO - [DownloadAgent] 开始下载 3 个datasets文件
+2025-11-11 14:19:19,592 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:19:19,592 - INFO - 下载数据集 1/3: tokyotech-llm/swallow-code-v2
+2025-11-11 14:19:19,592 - INFO - 下载数据集 2/3: tokyotech-llm/swallow-math-v2
+2025-11-11 14:19:19,594 - INFO - 下载数据集 3/3: epfl-llm/guidelines
+2025-11-11 14:19:19,595 - INFO - 使用huggingface_hub下载数据集: tokyotech-llm/swallow-code-v2
+2025-11-11 14:19:19,596 - INFO - 使用huggingface_hub下载数据集: tokyotech-llm/swallow-math-v2
+2025-11-11 14:19:19,598 - INFO - 使用huggingface_hub下载数据集: epfl-llm/guidelines
+2025-11-11 14:19:20,052 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:20] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:20,053 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:20] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:19:20,122 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:20] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:21,041 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:21] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:21,101 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:21] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:22,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:22] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:22,112 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:22] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:23,062 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:23] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:23,121 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:23] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:24,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:24] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:24,111 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:24] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:25,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:25] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:25,131 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:25] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:26,789 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:26] "DELETE /api/history HTTP/1.1" 200 -
+2025-11-11 14:19:26,791 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:26] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:26,851 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:26] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:27,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:27] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:27,121 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:27] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:28,062 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:28] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:28,131 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:28] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:29,041 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:29] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:29,111 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:29] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:30,072 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:30] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:30,141 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:30] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:31,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:31] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:31,111 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:31] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:32,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:32] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:32,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:32] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:33,221 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:33] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:33,281 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:33] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:34,061 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:34] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:34,131 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:34] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:35,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:19:35,083 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "GET / HTTP/1.1" 200 -
+2025-11-11 14:19:35,089 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:19:35,151 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-11 14:19:35,161 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2025-11-11 14:19:35,221 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "GET /api/config HTTP/1.1" 200 -
+2025-11-11 14:19:35,232 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:19:35,233 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "GET /api/files HTTP/1.1" 200 -
+2025-11-11 14:19:35,293 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:19:35,293 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:19:35,361 - INFO - 127.0.0.1 - - [11/Nov/2025 14:19:35] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:20:16,727 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.26.70.28:5000
+2025-11-11 14:20:16,727 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-11 14:20:18,195 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:18] "GET / HTTP/1.1" 200 -
+2025-11-11 14:20:18,217 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:18] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-11 14:20:18,271 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:18] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2025-11-11 14:20:18,363 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:18] "GET /api/config HTTP/1.1" 200 -
+2025-11-11 14:20:18,364 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:18] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:20:18,365 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:18] "GET /api/files HTTP/1.1" 200 -
+2025-11-11 14:20:18,432 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:18] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:20:18,432 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:18] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:20:18,501 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:18] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:20:23,951 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:23] "DELETE /api/history HTTP/1.1" 200 -
+2025-11-11 14:20:26,911 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:26] "POST /api/start HTTP/1.1" 200 -
+2025-11-11 14:20:26,944 - INFO - 多Agent系统初始化完成 (下载并发数: 3, 分析并发数: 3, 输出目录: papers_output/admin)
+2025-11-11 14:20:26,944 - INFO - [SearchAgent] 开始搜索: LLM
+2025-11-11 14:20:26,964 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:20:26,964 - INFO - 开始搜索关键词: LLM
+2025-11-11 14:20:26,964 - INFO - Requesting page (first: True, try: 0): https://export.arxiv.org/api/query?search_query=all%3ALLM+AND+%28cat%3Acs.AI+OR+cat%3Acs.LG+OR+cat%3Acs.CL%29&id_list=&sortBy=submittedDate&sortOrder=descending&start=0&max_results=100
+2025-11-11 14:20:26,969 - INFO - 开始搜索Google Scholar: LLM
+2025-11-11 14:20:27,909 - INFO - Got first page: 100 of 41632 total results
+2025-11-11 14:20:27,982 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:27] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:27,983 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:27] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:20:28,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:28] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:28,971 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:28] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:29,041 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:29] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:29,238 - INFO - Google Scholar找到 6 篇论文
+2025-11-11 14:20:29,238 - INFO - 成功解析 6 篇Google Scholar论文
+2025-11-11 14:20:29,239 - INFO - 找到 3 篇论文
+2025-11-11 14:20:29,239 - INFO - [SearchAgent] 搜索完成，找到 3 个结果
+2025-11-11 14:20:29,239 - INFO - [DownloadAgent] 开始下载 3 个papers文件
+2025-11-11 14:20:29,256 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:20:29,256 - INFO - 下载论文 1/3: Routing Manifold Alignment Improves Generalization...
+2025-11-11 14:20:29,257 - INFO - 下载论文 2/3: Using Vision Language Models as Closed-Loop Symbol...
+2025-11-11 14:20:29,258 - INFO - 下载论文 3/3: SPOT: An Annotated French Corpus and Benchmark for...
+2025-11-11 14:20:29,991 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:29] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:30,061 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:30] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:30,169 - INFO - 已下载: admin-对话1-搜索11-11-1-paper_3_SPOT_ An Annotated French Corpus and Benchmark for.pdf
+2025-11-11 14:20:30,293 - INFO - 已下载: admin-对话1-搜索11-11-1-paper_2_Using Vision Language Models as Closed-Loop Symbol.pdf
+2025-11-11 14:20:30,690 - INFO - 已下载: admin-对话1-搜索11-11-1-paper_1_Routing Manifold Alignment Improves Generalization.pdf
+2025-11-11 14:20:30,691 - INFO - [DownloadAgent] 论文下载完成，成功下载 3 个PDF文件
+2025-11-11 14:20:30,691 - INFO - [DownloadAgent] 最终结果中的数据集数量: 3
+2025-11-11 14:20:30,691 - INFO - [DownloadAgent] 最终结果数据集 1 没有 pdf_filename
+2025-11-11 14:20:30,691 - INFO - [DownloadAgent] 最终结果数据集 2 没有 pdf_filename
+2025-11-11 14:20:30,692 - INFO - [DownloadAgent] 最终结果数据集 3 没有 pdf_filename
+2025-11-11 14:20:30,692 - INFO - [DownloadAgent] 下载完成，成功下载 3 个文件
+2025-11-11 14:20:30,692 - INFO - 下载的文件列表: ['papers_output/admin/admin-对话1-搜索11-11-1-paper_3_SPOT_ An Annotated French Corpus and Benchmark for.pdf', 'papers_output/admin/admin-对话1-搜索11-11-1-paper_2_Using Vision Language Models as Closed-Loop Symbol.pdf', 'papers_output/admin/admin-对话1-搜索11-11-1-paper_1_Routing Manifold Alignment Improves Generalization.pdf']
+2025-11-11 14:20:30,692 - INFO - [AnalysisAgent] 开始分析 3 个项目
+2025-11-11 14:20:30,710 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:20:30,710 - INFO - extract_summaries开始: search_type=papers, papers数量=3, datasets数量=0
+2025-11-11 14:20:30,711 - INFO - 处理论文 1: Routing Manifold Alignment Improves Generalization...
+2025-11-11 14:20:30,711 - INFO - 处理论文 2: Using Vision Language Models as Closed-Loop Symbol...
+2025-11-11 14:20:30,712 - WARNING - PDF文件不存在: papers_output/admin/admin-对话1-paper_1_Routing Manifold Alignment Improves Generalization.pdf
+2025-11-11 14:20:30,712 - INFO - 处理论文 3: SPOT: An Annotated French Corpus and Benchmark for...
+2025-11-11 14:20:30,712 - WARNING - PDF文件不存在: papers_output/admin/admin-对话1-paper_2_Using Vision Language Models as Closed-Loop Symbol.pdf
+2025-11-11 14:20:30,713 - WARNING - PDF文件不存在: papers_output/admin/admin-对话1-paper_3_SPOT_ An Annotated French Corpus and Benchmark for.pdf
+2025-11-11 14:20:30,981 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:30] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:31,041 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:31] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:31,042 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-11 14:20:31,043 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-11 14:20:31,049 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-11 14:20:31,981 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:31] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:32,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:32] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:32,991 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:32] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:33,061 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:33] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:34,091 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:34] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:34,161 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:34] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:34,981 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:34] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:35,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:35] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:35,981 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:35] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:36,041 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:36] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:37,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:37] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:37,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:37] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:37,981 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:37] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:38,041 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:38] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:38,981 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:38] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:39,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:39] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:39,981 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:39] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:40,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:40] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:41,322 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:41] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:41,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:41] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:42,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:42] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:42,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:42] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:43,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:43] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:43,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:43] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:44,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:44] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:44,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:44] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:45,322 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:45] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:45,382 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:45] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:46,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:46] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:46,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:46] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:47,322 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:47] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:47,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:47] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:48,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:48] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:48,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:48] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:49,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:49] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:49,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:49] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:50,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:50] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:50,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:50] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:50,916 - INFO - 完成处理论文: SPOT: An Annotated French Corpus and Benchmark for...
+2025-11-11 14:20:51,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:51] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:51,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:51] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:52,331 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:52] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:52,401 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:52] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:53,331 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:53] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:53,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:53] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:54,312 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:54] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:54,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:54] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:55,135 - INFO - 完成处理论文: Routing Manifold Alignment Improves Generalization...
+2025-11-11 14:20:55,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:55] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:55,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:55] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:20:55,803 - INFO - 完成处理论文: Using Vision Language Models as Closed-Loop Symbol...
+2025-11-11 14:20:55,804 - INFO - 论文处理完成: 最终papers数量=3
+2025-11-11 14:20:55,804 - INFO - [AnalysisAgent] 分析完成
+2025-11-11 14:20:55,804 - INFO - [ReportAgent] 开始生成报告
+2025-11-11 14:20:55,824 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:20:55,824 - INFO - [ReportAgent] 报告生成完成: papers_output/admin/admin-对话1-搜索11-11-1-论文研究报告_20251111_142055.md
+2025-11-11 14:20:55,824 - INFO - 工作流程执行完成
+2025-11-11 14:20:55,824 - INFO - 任务完成，报告路径: papers_output/admin/admin-对话1-搜索11-11-1-论文研究报告_20251111_142055.md, 论文数量: 3
+2025-11-11 14:20:55,841 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:20:55,841 - INFO - 使用相对路径: papers_output/admin/admin-对话1-搜索11-11-1-论文研究报告_20251111_142055.md
+2025-11-11 14:20:55,841 - INFO - 已更新历史记录 #2 的报告路径: papers_output/admin/admin-对话1-搜索11-11-1-论文研究报告_20251111_142055.md
+2025-11-11 14:20:56,322 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:56] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:20:57,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:20:57] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:33:48,565 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:48] "POST /api/history HTTP/1.1" 200 -
+2025-11-11 14:33:53,450 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:53] "POST /api/start HTTP/1.1" 200 -
+2025-11-11 14:33:53,469 - INFO - 多Agent系统初始化完成 (下载并发数: 3, 分析并发数: 3, 输出目录: papers_output/admin)
+2025-11-11 14:33:53,469 - INFO - [SearchAgent] 开始搜索: LLM
+2025-11-11 14:33:53,487 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:33:53,488 - INFO - 开始搜索数据集: LLM
+2025-11-11 14:33:53,937 - INFO - HTTP Request: GET https://huggingface.co/api/datasets?search=LLM&limit=3 "HTTP/1.1 200 OK"
+2025-11-11 14:33:54,162 - INFO - Kaggle API返回了 20 个数据集
+2025-11-11 14:33:54,163 - INFO - 成功处理Kaggle数据集: LLM: 7 prompt training dataset
+2025-11-11 14:33:54,163 - INFO - 成功处理Kaggle数据集: Human vs. LLM Text Corpus
+2025-11-11 14:33:54,163 - INFO - 成功处理Kaggle数据集: llm-prompt-recovery-data
+2025-11-11 14:33:54,163 - INFO - 找到 3 个数据集
+2025-11-11 14:33:54,164 - INFO - [SearchAgent] 搜索完成，找到 3 个结果
+2025-11-11 14:33:54,164 - INFO - [DownloadAgent] 开始下载 3 个datasets文件
+2025-11-11 14:33:54,182 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:33:54,182 - INFO - 下载数据集 1/3: tokyotech-llm/swallow-code-v2
+2025-11-11 14:33:54,183 - INFO - 下载数据集 2/3: tokyotech-llm/swallow-math-v2
+2025-11-11 14:33:54,183 - INFO - 下载数据集 3/3: epfl-llm/guidelines
+2025-11-11 14:33:54,185 - INFO - 使用huggingface_hub下载数据集: tokyotech-llm/swallow-code-v2
+2025-11-11 14:33:54,185 - INFO - 使用huggingface_hub下载数据集: epfl-llm/guidelines
+2025-11-11 14:33:54,185 - INFO - 使用huggingface_hub下载数据集: tokyotech-llm/swallow-math-v2
+2025-11-11 14:33:54,422 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/revision/main "HTTP/1.1 200 OK"
+2025-11-11 14:33:54,441 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/revision/main "HTTP/1.1 200 OK"
+2025-11-11 14:33:54,463 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/epfl-llm/guidelines/revision/main "HTTP/1.1 200 OK"
+2025-11-11 14:33:54,567 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:54] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:33:54,593 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:54] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:33:54,652 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:54] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:33:54,688 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0001.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,699 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0002.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,719 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0037.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,720 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/pipeline.png "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,739 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0036.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,741 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0035.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,806 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0003.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,837 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00001-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,838 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00002-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,846 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00003-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,847 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00005-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,850 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00004-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,851 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00007-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,853 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0052.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,853 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00006-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,853 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/epfl-llm/guidelines/resolve/a8f0269471088e4c8aafe2319f30c14b2fad82bc/sources.png "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,854 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00000-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:54,928 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:33:54,945 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,017 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,031 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,032 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,039 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,065 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,065 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,078 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,078 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,103 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,144 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,152 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/epfl-llm/guidelines/xet-read-token/a8f0269471088e4c8aafe2319f30c14b2fad82bc "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,152 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,243 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/epfl-llm/guidelines/resolve/a8f0269471088e4c8aafe2319f30c14b2fad82bc/open_guidelines.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:55,447 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,473 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/epfl-llm/guidelines/xet-read-token/a8f0269471088e4c8aafe2319f30c14b2fad82bc "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,505 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,512 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:33:55,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:55] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:33:55,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:55] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:33:56,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:56] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:33:56,571 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:56] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:33:56,939 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0053.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:33:57,275 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:33:57,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:57] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:33:57,601 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:57] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:33:58,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:58] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:33:58,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:33:58] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:00,081 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:00] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:00,151 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:00] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:00,531 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:00] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:00,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:00] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:01,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:01] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:01,571 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:01] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:02,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:02] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:02,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:02] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:03,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:03] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:03,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:03] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:04,811 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:04] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:04,891 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:04] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:05,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:05] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:05,601 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:05] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:07,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:07] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:07,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:07] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:08,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:08] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:08,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:08] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:09,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:09] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:09,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:09] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:10,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:10] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:10,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:10] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:11,331 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:11] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:11,411 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:11] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:12,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:12] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:12,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:12] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:13,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:13] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:13,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:13] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:14,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:14] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:14,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:14] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:15,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:15] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:15,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:15] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:16,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:16] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:16,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:16] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:17,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:17] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:17,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:17] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:18,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:18] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:18,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:18] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:19,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:19] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:19,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:19] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:20,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:20] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:20,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:20] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:21,331 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:21] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:21,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:21] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:22,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:22] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:22,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:22] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:23,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:23] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:23,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:23] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:24,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:24] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:24,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:24] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:25,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:25] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:25,401 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:25] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:26,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:26] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:26,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:26] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:27,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:27] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:27,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:27] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:28,331 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:28] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:28,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:28] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:29,331 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:29] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:29,401 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:29] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:30,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:30] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:30,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:30] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:31,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:31] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:31,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:31] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:32,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:32] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:32,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:32] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:33,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:33] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:33,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:33] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:34,322 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:34] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:34,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:34] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:35,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:35] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:35,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:35] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:36,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:36] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:36,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:36] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:37,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:37] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:37,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:37] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:38,331 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:38] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:38,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:38] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:39,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:39] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:39,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:39] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:40,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:40] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:40,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:40] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:41,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:41] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:41,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:41] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:42,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:42] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:42,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:42] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:43,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:43] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:43,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:43] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:44,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:44] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:44,401 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:44] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:45,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:45] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:45,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:45] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:46,331 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:46] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:46,401 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:46] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:47,331 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:47] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:47,402 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:47] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:48,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:48] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:48,382 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:48] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:49,331 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:49] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:49,401 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:49] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:50,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:50] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:50,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:50] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:51,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:51] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:51,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:51] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:52,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:52] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:52,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:52] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:53,312 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:53] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:53,372 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:53] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:54,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:54] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:54,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:54] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:55,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:55] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:55,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:55] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:56,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:56] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:56,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:56] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:57,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:57] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:57,401 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:57] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:58,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:58] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:58,391 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:58] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:58,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:58] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:58,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:58] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:34:59,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:59] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:34:59,601 - INFO - 127.0.0.1 - - [11/Nov/2025 14:34:59] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:35:00,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:00] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:00,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:00] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:35:01,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:01] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:01,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:01] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:35:02,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:02] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:02,601 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:02] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:35:03,522 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:03] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:03,611 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:03] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:35:05,321 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:05] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:05,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:05] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:35:06,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:06] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:06,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:06] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:35:07,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:07] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:07,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:07] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:35:08,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:08] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:08,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:08] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:35:08,929 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/python/train_0004.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,931 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00013-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,931 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00012-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,932 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00008-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,934 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00014-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,936 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/python/train_0002.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,937 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/python/train_0003.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,952 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0054.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,953 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00010-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,954 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00011-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,954 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00009-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:08,992 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0055.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:09,000 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/python/train_0001.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:09,172 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,177 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,183 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,185 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,186 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,202 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,202 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,203 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,203 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,207 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,212 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,224 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,224 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:35:09,347 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/python/train_0005.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:35:09,626 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:35:38,827 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.26.70.28:5000
+2025-11-11 14:35:38,827 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-11 14:35:49,090 - INFO - 172.26.64.1 - - [11/Nov/2025 14:35:49] "GET / HTTP/1.1" 200 -
+2025-11-11 14:35:49,117 - INFO - 172.26.64.1 - - [11/Nov/2025 14:35:49] "GET /static/css/style.css HTTP/1.1" 200 -
+2025-11-11 14:35:49,136 - INFO - 172.26.64.1 - - [11/Nov/2025 14:35:49] "GET /static/js/app.js HTTP/1.1" 200 -
+2025-11-11 14:35:49,425 - INFO - 172.26.64.1 - - [11/Nov/2025 14:35:49] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:35:49,426 - INFO - 172.26.64.1 - - [11/Nov/2025 14:35:49] "GET /api/config HTTP/1.1" 200 -
+2025-11-11 14:35:49,427 - INFO - 172.26.64.1 - - [11/Nov/2025 14:35:49] "GET /api/files HTTP/1.1" 200 -
+2025-11-11 14:35:49,642 - INFO - 172.26.64.1 - - [11/Nov/2025 14:35:49] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2025-11-11 14:35:52,198 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:52] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:52,199 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:52] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:52,201 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:52] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:52,203 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:52] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:52,206 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:52] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:52,207 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:52] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:35:59,838 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:59] "GET / HTTP/1.1" 200 -
+2025-11-11 14:35:59,902 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:59] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-11 14:35:59,941 - INFO - 127.0.0.1 - - [11/Nov/2025 14:35:59] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2025-11-11 14:36:00,352 - INFO - 127.0.0.1 - - [11/Nov/2025 14:36:00] "GET /api/config HTTP/1.1" 200 -
+2025-11-11 14:36:00,354 - INFO - 127.0.0.1 - - [11/Nov/2025 14:36:00] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:36:00,355 - INFO - 127.0.0.1 - - [11/Nov/2025 14:36:00] "GET /api/files HTTP/1.1" 200 -
+2025-11-11 14:36:00,411 - INFO - 127.0.0.1 - - [11/Nov/2025 14:36:00] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:36:00,421 - INFO - 127.0.0.1 - - [11/Nov/2025 14:36:00] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:36:00,471 - INFO - 127.0.0.1 - - [11/Nov/2025 14:36:00] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:36:06,278 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:06] "POST /api/user/login HTTP/1.1" 200 -
+2025-11-11 14:36:06,293 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:06] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:36:06,294 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:06] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:36:06,297 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:06] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:36:06,309 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:06] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:36:07,268 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:07] "POST /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:36:07,282 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:07] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:36:07,284 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:07] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:36:07,305 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:07] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:36:10,169 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:10] "DELETE /api/history HTTP/1.1" 200 -
+2025-11-11 14:36:11,808 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:11] "POST /api/start HTTP/1.1" 200 -
+2025-11-11 14:36:11,844 - INFO - 多Agent系统初始化完成 (下载并发数: 3, 分析并发数: 3, 输出目录: papers_output/admin)
+2025-11-11 14:36:11,844 - INFO - [SearchAgent] 开始搜索: LLM reasoning optimization inference acceleration
+2025-11-11 14:36:11,863 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:36:11,864 - INFO - 开始搜索数据集: LLM reasoning optimization inference acceleration
+2025-11-11 14:36:12,352 - INFO - HTTP Request: GET https://huggingface.co/api/datasets?search=LLM+reasoning+optimization+inference+acceleration&limit=3 "HTTP/1.1 200 OK"
+2025-11-11 14:36:12,461 - INFO - Kaggle API返回了 0 个数据集
+2025-11-11 14:36:12,462 - INFO - 找到 0 个数据集
+2025-11-11 14:36:12,462 - INFO - [SearchAgent] 搜索完成，找到 0 个结果
+2025-11-11 14:36:12,825 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:12] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:12,826 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:12] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:36:13,146 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:13] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:36:16,519 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:16] "POST /api/start HTTP/1.1" 200 -
+2025-11-11 14:36:16,537 - INFO - 多Agent系统初始化完成 (下载并发数: 3, 分析并发数: 3, 输出目录: papers_output/admin)
+2025-11-11 14:36:16,537 - INFO - [SearchAgent] 开始搜索: LLM
+2025-11-11 14:36:16,555 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:36:16,555 - INFO - 开始搜索数据集: LLM
+2025-11-11 14:36:16,838 - INFO - HTTP Request: GET https://huggingface.co/api/datasets?search=LLM&limit=3 "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,060 - INFO - Kaggle API返回了 20 个数据集
+2025-11-11 14:36:17,061 - INFO - 成功处理Kaggle数据集: LLM: 7 prompt training dataset
+2025-11-11 14:36:17,061 - INFO - 成功处理Kaggle数据集: Human vs. LLM Text Corpus
+2025-11-11 14:36:17,061 - INFO - 成功处理Kaggle数据集: llm-prompt-recovery-data
+2025-11-11 14:36:17,061 - INFO - 找到 3 个数据集
+2025-11-11 14:36:17,062 - INFO - [SearchAgent] 搜索完成，找到 3 个结果
+2025-11-11 14:36:17,062 - INFO - [DownloadAgent] 开始下载 3 个datasets文件
+2025-11-11 14:36:17,080 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:36:17,080 - INFO - 下载数据集 1/3: tokyotech-llm/swallow-code-v2
+2025-11-11 14:36:17,081 - INFO - 下载数据集 2/3: tokyotech-llm/swallow-math-v2
+2025-11-11 14:36:17,082 - INFO - 下载数据集 3/3: epfl-llm/guidelines
+2025-11-11 14:36:17,083 - INFO - 使用huggingface_hub下载数据集: tokyotech-llm/swallow-code-v2
+2025-11-11 14:36:17,083 - INFO - 使用huggingface_hub下载数据集: epfl-llm/guidelines
+2025-11-11 14:36:17,083 - INFO - 使用huggingface_hub下载数据集: tokyotech-llm/swallow-math-v2
+2025-11-11 14:36:17,319 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/revision/main "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,328 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/revision/main "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,356 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/epfl-llm/guidelines/revision/main "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,533 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:17] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:17,536 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:17] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:36:17,549 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:17] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:17,621 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0003.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,623 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0001.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,631 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/.gitattributes "HTTP/1.1 307 Temporary Redirect"
+2025-11-11 14:36:17,653 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/datasets/tokyotech-llm/swallow-code-v2/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/.gitattributes "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,653 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00000-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,655 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/epfl-llm/guidelines/resolve/a8f0269471088e4c8aafe2319f30c14b2fad82bc/sources.png "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,656 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0036.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,660 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00003-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,672 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0035.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,672 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/epfl-llm/guidelines/resolve/a8f0269471088e4c8aafe2319f30c14b2fad82bc/LICENSE "HTTP/1.1 307 Temporary Redirect"
+2025-11-11 14:36:17,681 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/datasets/epfl-llm/guidelines/a8f0269471088e4c8aafe2319f30c14b2fad82bc/LICENSE "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,682 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/pipeline.png "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,684 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0002.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,708 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/rewriting-method.png "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,716 - INFO - HTTP Request: GET https://huggingface.co/api/resolve-cache/datasets/tokyotech-llm/swallow-code-v2/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/.gitattributes "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,733 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00001-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,734 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/README.md "HTTP/1.1 307 Temporary Redirect"
+2025-11-11 14:36:17,755 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/datasets/tokyotech-llm/swallow-code-v2/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/README.md "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,761 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00004-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,763 - INFO - HTTP Request: GET https://huggingface.co/api/resolve-cache/datasets/tokyotech-llm/swallow-code-v2/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/README.md "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,764 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/.gitattributes "HTTP/1.1 307 Temporary Redirect"
+2025-11-11 14:36:17,764 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00002-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,766 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/epfl-llm/guidelines/resolve/a8f0269471088e4c8aafe2319f30c14b2fad82bc/.gitattributes "HTTP/1.1 307 Temporary Redirect"
+2025-11-11 14:36:17,773 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/README.md "HTTP/1.1 307 Temporary Redirect"
+2025-11-11 14:36:17,773 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/datasets/tokyotech-llm/swallow-math-v2/b59a686bca9bb92e290f558ea7dcd73ec707b602/.gitattributes "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,776 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/epfl-llm/guidelines/resolve/a8f0269471088e4c8aafe2319f30c14b2fad82bc/README.md "HTTP/1.1 307 Temporary Redirect"
+2025-11-11 14:36:17,776 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/datasets/epfl-llm/guidelines/a8f0269471088e4c8aafe2319f30c14b2fad82bc/.gitattributes "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,782 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/datasets/tokyotech-llm/swallow-math-v2/b59a686bca9bb92e290f558ea7dcd73ec707b602/README.md "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,783 - INFO - HTTP Request: GET https://huggingface.co/api/resolve-cache/datasets/tokyotech-llm/swallow-math-v2/b59a686bca9bb92e290f558ea7dcd73ec707b602/.gitattributes "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,784 - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/datasets/epfl-llm/guidelines/a8f0269471088e4c8aafe2319f30c14b2fad82bc/README.md "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,786 - INFO - HTTP Request: GET https://huggingface.co/api/resolve-cache/datasets/epfl-llm/guidelines/a8f0269471088e4c8aafe2319f30c14b2fad82bc/.gitattributes "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,790 - INFO - HTTP Request: GET https://huggingface.co/api/resolve-cache/datasets/tokyotech-llm/swallow-math-v2/b59a686bca9bb92e290f558ea7dcd73ec707b602/README.md "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,806 - INFO - HTTP Request: GET https://huggingface.co/api/resolve-cache/datasets/epfl-llm/guidelines/a8f0269471088e4c8aafe2319f30c14b2fad82bc/README.md "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,935 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,945 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/epfl-llm/guidelines/xet-read-token/a8f0269471088e4c8aafe2319f30c14b2fad82bc "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,948 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,949 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,955 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,955 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,957 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,958 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,965 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:17,973 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0037.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:17,995 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:18,001 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:18,010 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0052.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:18,019 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00005-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:18,040 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00006-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:18,056 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:18,066 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:18,119 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/epfl-llm/guidelines/resolve/a8f0269471088e4c8aafe2319f30c14b2fad82bc/open_guidelines.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:18,205 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:18,242 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:18,242 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:18,284 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:18,355 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/epfl-llm/guidelines/xet-read-token/a8f0269471088e4c8aafe2319f30c14b2fad82bc "HTTP/1.1 200 OK"
+2025-11-11 14:36:18,526 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:18] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:18,541 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:18] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:19,416 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0053.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:19,504 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00007-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:19,526 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:19] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:19,541 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:19] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:19,676 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:19,774 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:20,527 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:20] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:20,542 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:20] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:21,526 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:21] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:21,540 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:21] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:22,480 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:22] "DELETE /api/history HTTP/1.1" 200 -
+2025-11-11 14:36:22,528 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:22] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:22,543 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:22] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:23,527 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:23] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:23,541 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:23] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:25,256 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:25] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:25,271 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:25] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:26,264 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:26] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:26,279 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:26] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:27,255 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:27] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:27,270 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:27] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:28,257 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:28] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:28,272 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:28] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:29,261 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:29] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:29,277 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:29] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:30,255 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:30] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:30,269 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:30] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:31,265 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:31] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:31,282 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:31] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:32,267 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:32] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:32,283 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:32] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:33,255 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:33] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:33,270 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:33] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:34,254 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:34] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:34,270 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:34] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:34,795 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:34] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:34,810 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:34] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:35,528 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:35] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:35,542 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:35] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:36,530 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:36] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:36,545 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:36] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:38,260 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:38] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:36:38,274 - INFO - 172.26.64.1 - - [11/Nov/2025 14:36:38] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:36:39,310 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00011-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:39,311 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0055.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:39,311 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00008-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:39,311 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00012-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:39,312 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2/resolve/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa/stage1-auto-format/c/train_0054.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:36:39,548 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:39,553 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/xet-read-token/b59a686bca9bb92e290f558ea7dcd73ec707b602 "HTTP/1.1 200 OK"
+2025-11-11 14:36:39,554 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:39,572 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/xet-read-token/a98c80e3cc4150450f30b9eb8dd9d1e0097d1cfa "HTTP/1.1 200 OK"
+2025-11-11 14:36:39,724 - INFO - HTTP Request: HEAD https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2/resolve/b59a686bca9bb92e290f558ea7dcd73ec707b602/stage1-length-filter/train-00010-of-00128.jsonl "HTTP/1.1 302 Found"
+2025-11-11 14:39:43,849 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.26.70.28:5000
+2025-11-11 14:39:43,850 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-11 14:39:47,215 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:47] "GET / HTTP/1.1" 200 -
+2025-11-11 14:39:47,233 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:47] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2025-11-11 14:39:47,302 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:47] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2025-11-11 14:39:47,372 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:47] "GET /api/config HTTP/1.1" 200 -
+2025-11-11 14:39:47,375 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:47] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:39:47,375 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:47] "GET /api/files HTTP/1.1" 200 -
+2025-11-11 14:39:47,442 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:47] "GET /api/conversations HTTP/1.1" 200 -
+2025-11-11 14:39:47,443 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:47] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:39:47,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:47] "GET /api/user/status HTTP/1.1" 200 -
+2025-11-11 14:39:53,697 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:53] "DELETE /api/history HTTP/1.1" 200 -
+2025-11-11 14:39:54,752 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:54] "POST /api/start HTTP/1.1" 200 -
+2025-11-11 14:39:54,788 - INFO - 多Agent系统初始化完成 (下载并发数: 3, 分析并发数: 3, 输出目录: papers_output/admin)
+2025-11-11 14:39:54,789 - INFO - [SearchAgent] 开始搜索: LLM reasoning optimization inference acceleration
+2025-11-11 14:39:54,809 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:39:54,809 - INFO - 开始搜索数据集: LLM reasoning optimization inference acceleration
+2025-11-11 14:39:55,292 - INFO - HTTP Request: GET https://huggingface.co/api/datasets?search=LLM+reasoning+optimization+inference+acceleration&limit=3 "HTTP/1.1 200 OK"
+2025-11-11 14:39:55,396 - INFO - Kaggle API返回了 0 个数据集
+2025-11-11 14:39:55,397 - INFO - 找到 0 个数据集
+2025-11-11 14:39:55,397 - INFO - [SearchAgent] 搜索完成，找到 0 个结果
+2025-11-11 14:39:55,822 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:55] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:39:55,823 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:55] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:39:56,201 - INFO - 127.0.0.1 - - [11/Nov/2025 14:39:56] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:40:00,451 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:00] "POST /api/start HTTP/1.1" 200 -
+2025-11-11 14:40:00,469 - INFO - 多Agent系统初始化完成 (下载并发数: 3, 分析并发数: 3, 输出目录: papers_output/admin)
+2025-11-11 14:40:00,469 - INFO - [SearchAgent] 开始搜索: LLM
+2025-11-11 14:40:00,487 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:40:00,487 - INFO - 开始搜索数据集: LLM
+2025-11-11 14:40:00,758 - INFO - HTTP Request: GET https://huggingface.co/api/datasets?search=LLM&limit=3 "HTTP/1.1 200 OK"
+2025-11-11 14:40:01,024 - INFO - Kaggle API返回了 20 个数据集
+2025-11-11 14:40:01,025 - INFO - 成功处理Kaggle数据集: LLM: 7 prompt training dataset
+2025-11-11 14:40:01,025 - INFO - 成功处理Kaggle数据集: Human vs. LLM Text Corpus
+2025-11-11 14:40:01,025 - INFO - 成功处理Kaggle数据集: llm-prompt-recovery-data
+2025-11-11 14:40:01,026 - INFO - 找到 3 个数据集
+2025-11-11 14:40:01,026 - INFO - [SearchAgent] 搜索完成，找到 3 个结果
+2025-11-11 14:40:01,026 - INFO - [DownloadAgent] 开始下载 3 个datasets文件
+2025-11-11 14:40:01,044 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:40:01,045 - INFO - 下载数据集 1/3: tokyotech-llm/swallow-code-v2
+2025-11-11 14:40:01,045 - INFO - 下载数据集 2/3: tokyotech-llm/swallow-math-v2
+2025-11-11 14:40:01,045 - INFO - 下载数据集 3/3: epfl-llm/guidelines
+2025-11-11 14:40:01,046 - INFO - 使用huggingface_hub下载数据集: tokyotech-llm/swallow-code-v2
+2025-11-11 14:40:01,047 - INFO - 使用huggingface_hub下载数据集: tokyotech-llm/swallow-math-v2
+2025-11-11 14:40:01,047 - INFO - 使用huggingface_hub下载数据集: epfl-llm/guidelines
+2025-11-11 14:40:01,312 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/epfl-llm/guidelines/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2025-11-11 14:40:01,313 - INFO - 数据集包含 5 个文件
+2025-11-11 14:40:01,313 - INFO - 将下载 5 个文件（跳过 0 个大文件）
+2025-11-11 14:40:01,362 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2025-11-11 14:40:01,435 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2025-11-11 14:40:01,488 - INFO - 数据集包含 889 个文件
+2025-11-11 14:40:01,496 - INFO - 将下载 14 个文件（跳过 0 个大文件）
+2025-11-11 14:40:01,532 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:01] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:01,532 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:01] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:40:01,563 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/epfl-llm/guidelines/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:01,563 - INFO - 下载文件: README.md
+2025-11-11 14:40:01,563 - ERROR - 下载文件失败 README.md: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:01,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:01] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:01,870 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:01,872 - INFO - 下载文件: README.md
+2025-11-11 14:40:01,872 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/epfl-llm/guidelines/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:01,872 - ERROR - 下载文件失败 README.md: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:01,873 - WARNING - 跳过大文件: open_guidelines.jsonl (837.1MB)
+2025-11-11 14:40:02,111 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/epfl-llm/guidelines/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,112 - INFO - 下载文件: .gitattributes
+2025-11-11 14:40:02,112 - ERROR - 下载文件失败 .gitattributes: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:02,114 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,115 - WARNING - 跳过大文件: stage1-length-filter/train-00000-of-00128.jsonl (979.9MB)
+2025-11-11 14:40:02,147 - INFO - HTTP Request: GET https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/tree/main?expand=false&recursive=true&limit=1000&cursor=ZXlKbWFXeGxYMjVoYldVaU9pSnpkR0ZuWlRNdGJHeHRMWE5qYjNKbEwzQjVkR2h2Ymk5c2IzY3ZkSEpoYVc1Zk1ERXlOeTVxYzI5dWJDSXNJblJ5WldWZmIybGtJam9pWXpWaE5HVTFNbVJpWWpnNU1EWXlaRFEwT0dWa1pURXdaVEl4TTJNM09XWXpORGhqWTJWak5DSjk6MTAwMA%3D%3D "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,161 - INFO - 数据集包含 1483 个文件
+2025-11-11 14:40:02,170 - INFO - 将下载 15 个文件（跳过 0 个大文件）
+2025-11-11 14:40:02,359 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/epfl-llm/guidelines/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,360 - INFO - 下载文件: LICENSE
+2025-11-11 14:40:02,360 - ERROR - 下载文件失败 LICENSE: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:02,411 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,412 - INFO - 下载文件: README.md
+2025-11-11 14:40:02,412 - ERROR - 下载文件失败 README.md: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:02,490 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,491 - WARNING - 跳过大文件: stage1-length-filter/train-00001-of-00128.jsonl (983.6MB)
+2025-11-11 14:40:02,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:02] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:02,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:02] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:02,621 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/epfl-llm/guidelines/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,622 - INFO - 下载文件: sources.png
+2025-11-11 14:40:02,622 - ERROR - 下载文件失败 sources.png: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:02,622 - INFO - 数据集下载完成，共下载 0 个文件，总大小 0.0MB
+2025-11-11 14:40:02,646 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,646 - WARNING - 跳过大文件: stage1-auto-format/c/train_0001.jsonl (13141.0MB)
+2025-11-11 14:40:02,758 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,759 - WARNING - 跳过大文件: stage1-length-filter/train-00002-of-00128.jsonl (976.8MB)
+2025-11-11 14:40:02,948 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,949 - WARNING - 跳过大文件: stage1-auto-format/c/train_0002.jsonl (13746.9MB)
+2025-11-11 14:40:02,998 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:02,998 - WARNING - 跳过大文件: stage1-length-filter/train-00003-of-00128.jsonl (982.6MB)
+2025-11-11 14:40:03,192 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:03,192 - WARNING - 跳过大文件: stage1-auto-format/c/train_0003.jsonl (13843.9MB)
+2025-11-11 14:40:03,238 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:03,238 - WARNING - 跳过大文件: stage1-length-filter/train-00004-of-00128.jsonl (978.7MB)
+2025-11-11 14:40:03,428 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:03,429 - WARNING - 跳过大文件: stage1-auto-format/c/train_0035.jsonl (13287.8MB)
+2025-11-11 14:40:03,468 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:03,469 - WARNING - 跳过大文件: stage1-length-filter/train-00005-of-00128.jsonl (979.7MB)
+2025-11-11 14:40:03,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:03] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:03,571 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:03] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:03,667 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:03,667 - WARNING - 跳过大文件: stage1-auto-format/c/train_0036.jsonl (30130.2MB)
+2025-11-11 14:40:03,716 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:03,716 - WARNING - 跳过大文件: stage1-length-filter/train-00006-of-00128.jsonl (988.5MB)
+2025-11-11 14:40:03,944 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:03,945 - WARNING - 跳过大文件: stage1-auto-format/c/train_0037.jsonl (13958.4MB)
+2025-11-11 14:40:03,954 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:03,954 - WARNING - 跳过大文件: stage1-length-filter/train-00007-of-00128.jsonl (982.6MB)
+2025-11-11 14:40:04,227 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:04,227 - WARNING - 跳过大文件: stage1-length-filter/train-00008-of-00128.jsonl (984.4MB)
+2025-11-11 14:40:04,231 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:04,232 - WARNING - 跳过大文件: stage1-auto-format/c/train_0052.jsonl (19873.4MB)
+2025-11-11 14:40:04,520 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:04,521 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:04,521 - WARNING - 跳过大文件: stage1-auto-format/c/train_0053.jsonl (17706.9MB)
+2025-11-11 14:40:04,522 - INFO - 下载文件: .gitattributes
+2025-11-11 14:40:04,522 - ERROR - 下载文件失败 .gitattributes: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:04,856 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:04,856 - INFO - 下载文件: rewriting-method.png
+2025-11-11 14:40:04,856 - ERROR - 下载文件失败 rewriting-method.png: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:05,142 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:05] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:05,152 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:05] "DELETE /api/history HTTP/1.1" 200 -
+2025-11-11 14:40:05,182 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:05,182 - INFO - 下载文件: swallow_math-v2-model-size.jpg
+2025-11-11 14:40:05,182 - ERROR - 下载文件失败 swallow_math-v2-model-size.jpg: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:05,211 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:05] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:05,320 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:05,321 - WARNING - 跳过大文件: stage1-auto-format/c/train_0054.jsonl (15586.6MB)
+2025-11-11 14:40:05,419 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-math-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:05,419 - INFO - 下载文件: swallow_math-v2.jpg
+2025-11-11 14:40:05,419 - ERROR - 下载文件失败 swallow_math-v2.jpg: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:05,419 - INFO - 数据集下载完成，共下载 0 个文件，总大小 0.0MB
+2025-11-11 14:40:05,531 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:05] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:05,569 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:05,570 - INFO - 下载文件: .gitattributes
+2025-11-11 14:40:05,570 - ERROR - 下载文件失败 .gitattributes: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:05,602 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:05] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:05,835 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:05,835 - INFO - 下载文件: pipeline.png
+2025-11-11 14:40:05,836 - ERROR - 下载文件失败 pipeline.png: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:06,496 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:06,497 - INFO - 下载文件: stage3-llm-score/python/low/low-1-2/rename.sh
+2025-11-11 14:40:06,497 - ERROR - 下载文件失败 stage3-llm-score/python/low/low-1-2/rename.sh: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:06,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:06] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:06,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:06] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:06,745 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:06,746 - INFO - 下载文件: swallow_code.png
+2025-11-11 14:40:06,746 - ERROR - 下载文件失败 swallow_code.png: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:06,989 - INFO - HTTP Request: POST https://huggingface.co/api/datasets/tokyotech-llm/swallow-code-v2/paths-info/main "HTTP/1.1 200 OK"
+2025-11-11 14:40:06,989 - INFO - 下载文件: swallow_code_instruct.png
+2025-11-11 14:40:06,990 - ERROR - 下载文件失败 swallow_code_instruct.png: hf_hub_download() got an unexpected keyword argument 'timeout'
+2025-11-11 14:40:06,990 - INFO - 数据集下载完成，共下载 0 个文件，总大小 0.0MB
+2025-11-11 14:40:06,990 - INFO - 成功下载 0 个数据集文件
+2025-11-11 14:40:06,991 - INFO - [DownloadAgent] 数据集下载完成，成功下载 0 个数据集文件
+2025-11-11 14:40:06,991 - INFO - [DownloadAgent] 为数据集 1 生成文件名: admin-对话1-搜索11-11-3-dataset_1_tokyotech-llm_swallow-code-v2.zip
+2025-11-11 14:40:06,991 - INFO - [DownloadAgent] 数据集类型: <class 'llm_paper_agent.Dataset'>
+2025-11-11 14:40:06,991 - INFO - [DownloadAgent] 数据集属性: ['__annotations__', '__class__', '__dataclass_fields__', '__dataclass_params__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__', '__getattribute__', '__getstate__', '__gt__', '__hash__', '__init__', '__init_subclass__', '__le__', '__lt__', '__match_args__', '__module__', '__ne__', '__new__', '__post_init__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__sizeof__', '__str__', '__subclasshook__', '__weakref__', 'dataset_id', 'description', 'download_urls', 'format', 'license', 'name', 'size', 'source', 'tags']
+2025-11-11 14:40:06,991 - INFO - [DownloadAgent] 设置对象属性 pdf_filename: admin-对话1-搜索11-11-3-dataset_1_tokyotech-llm_swallow-code-v2.zip
+2025-11-11 14:40:06,991 - INFO - [DownloadAgent] 验证: 对象 pdf_filename = admin-对话1-搜索11-11-3-dataset_1_tokyotech-llm_swallow-code-v2.zip
+2025-11-11 14:40:06,991 - INFO - [DownloadAgent] 为数据集 2 生成文件名: admin-对话1-搜索11-11-3-dataset_2_tokyotech-llm_swallow-math-v2.zip
+2025-11-11 14:40:06,991 - INFO - [DownloadAgent] 数据集类型: <class 'llm_paper_agent.Dataset'>
+2025-11-11 14:40:06,992 - INFO - [DownloadAgent] 数据集属性: ['__annotations__', '__class__', '__dataclass_fields__', '__dataclass_params__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__', '__getattribute__', '__getstate__', '__gt__', '__hash__', '__init__', '__init_subclass__', '__le__', '__lt__', '__match_args__', '__module__', '__ne__', '__new__', '__post_init__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__sizeof__', '__str__', '__subclasshook__', '__weakref__', 'dataset_id', 'description', 'download_urls', 'format', 'license', 'name', 'size', 'source', 'tags']
+2025-11-11 14:40:06,992 - INFO - [DownloadAgent] 设置对象属性 pdf_filename: admin-对话1-搜索11-11-3-dataset_2_tokyotech-llm_swallow-math-v2.zip
+2025-11-11 14:40:06,992 - INFO - [DownloadAgent] 验证: 对象 pdf_filename = admin-对话1-搜索11-11-3-dataset_2_tokyotech-llm_swallow-math-v2.zip
+2025-11-11 14:40:06,992 - INFO - [DownloadAgent] 为数据集 3 生成文件名: admin-对话1-搜索11-11-3-dataset_3_epfl-llm_guidelines.zip
+2025-11-11 14:40:06,992 - INFO - [DownloadAgent] 数据集类型: <class 'llm_paper_agent.Dataset'>
+2025-11-11 14:40:06,992 - INFO - [DownloadAgent] 数据集属性: ['__annotations__', '__class__', '__dataclass_fields__', '__dataclass_params__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__', '__getattribute__', '__getstate__', '__gt__', '__hash__', '__init__', '__init_subclass__', '__le__', '__lt__', '__match_args__', '__module__', '__ne__', '__new__', '__post_init__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__sizeof__', '__str__', '__subclasshook__', '__weakref__', 'dataset_id', 'description', 'download_urls', 'format', 'license', 'name', 'size', 'source', 'tags']
+2025-11-11 14:40:06,992 - INFO - [DownloadAgent] 设置对象属性 pdf_filename: admin-对话1-搜索11-11-3-dataset_3_epfl-llm_guidelines.zip
+2025-11-11 14:40:06,992 - INFO - [DownloadAgent] 验证: 对象 pdf_filename = admin-对话1-搜索11-11-3-dataset_3_epfl-llm_guidelines.zip
+2025-11-11 14:40:06,992 - INFO - [DownloadAgent] 最终结果中的数据集数量: 3
+2025-11-11 14:40:06,993 - INFO - [DownloadAgent] 最终结果数据集 1 pdf_filename: admin-对话1-搜索11-11-3-dataset_1_tokyotech-llm_swallow-code-v2.zip
+2025-11-11 14:40:06,993 - INFO - [DownloadAgent] 最终结果数据集 2 pdf_filename: admin-对话1-搜索11-11-3-dataset_2_tokyotech-llm_swallow-math-v2.zip
+2025-11-11 14:40:06,993 - INFO - [DownloadAgent] 最终结果数据集 3 pdf_filename: admin-对话1-搜索11-11-3-dataset_3_epfl-llm_guidelines.zip
+2025-11-11 14:40:06,993 - INFO - [DownloadAgent] 下载完成，成功下载 0 个文件
+2025-11-11 14:40:06,993 - INFO - [AnalysisAgent] 开始分析 3 个项目
+2025-11-11 14:40:07,011 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:40:07,011 - INFO - extract_summaries开始: search_type=datasets, papers数量=0, datasets数量=3
+2025-11-11 14:40:07,011 - INFO - 处理数据集 1: tokyotech-llm/swallow-code-v2
+2025-11-11 14:40:07,012 - INFO - 处理数据集 2: tokyotech-llm/swallow-math-v2
+2025-11-11 14:40:07,012 - INFO - 处理数据集 3: epfl-llm/guidelines
+2025-11-11 14:40:07,449 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-11 14:40:07,450 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-11 14:40:07,475 - INFO - HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2025-11-11 14:40:07,522 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:07] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:07,601 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:07] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:08,522 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:08] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:08,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:08] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:09,542 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:09] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:09,601 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:09] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:10,531 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:10] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:10,611 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:10] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:11,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:11] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:11,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:11] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:13,241 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:13] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:13,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:13] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:13,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:13] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:13,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:13] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:14,531 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:14] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:14,601 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:14] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:15,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:15] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:15,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:15] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:16,512 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:16] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:16,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:16] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:17,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:17] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:17,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:17] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:18,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:18] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:18,571 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:18] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:19,512 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:19] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:19,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:19] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:20,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:20] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:20,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:20] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:21,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:21] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:21,601 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:21] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:22,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:22] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:22,601 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:22] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:23,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:23] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:23,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:23] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:24,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:24] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:24,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:24] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:25,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:25] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:25,581 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:25] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:26,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:26] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:26,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:26] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:27,531 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:27] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:27,601 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:27] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:28,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:28] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:28,571 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:28] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:30,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:30] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:30,371 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:30] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:31,311 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:31] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:31,381 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:31] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:31,800 - INFO - 完成处理数据集: tokyotech-llm/swallow-code-v2
+2025-11-11 14:40:32,051 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:32] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:32,121 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:32] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:32,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:32] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:32,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:32] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:33,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:33] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:33,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:33] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:34,521 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:34] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:34,591 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:34] "GET /api/agents/status HTTP/1.1" 200 -
+2025-11-11 14:40:34,952 - INFO - 完成处理数据集: tokyotech-llm/swallow-math-v2
+2025-11-11 14:40:35,255 - INFO - 完成处理数据集: epfl-llm/guidelines
+2025-11-11 14:40:35,256 - INFO - 数据集处理完成: 最终datasets数量=3
+2025-11-11 14:40:35,256 - INFO - [AnalysisAgent] 分析后数据集 1 pdf_filename: admin-对话1-搜索11-11-3-dataset_1_tokyotech-llm_swallow-code-v2.zip
+2025-11-11 14:40:35,256 - INFO - [AnalysisAgent] 分析后数据集 2 pdf_filename: admin-对话1-搜索11-11-3-dataset_2_tokyotech-llm_swallow-math-v2.zip
+2025-11-11 14:40:35,256 - INFO - [AnalysisAgent] 分析后数据集 3 pdf_filename: admin-对话1-搜索11-11-3-dataset_3_epfl-llm_guidelines.zip
+2025-11-11 14:40:35,256 - INFO - [AnalysisAgent] 分析完成
+2025-11-11 14:40:35,256 - INFO - [ReportAgent] 开始生成报告
+2025-11-11 14:40:35,276 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:40:35,276 - INFO - [ReportAgent] 报告生成完成: papers_output/admin/admin-对话1-搜索11-11-3-数据集研究报告_20251111_144035.md
+2025-11-11 14:40:35,276 - INFO - 最终结果中数据集 1 的文件名: admin-对话1-搜索11-11-3-dataset_1_tokyotech-llm_swallow-code-v2.zip
+2025-11-11 14:40:35,276 - INFO - 最终结果中数据集 2 的文件名: admin-对话1-搜索11-11-3-dataset_2_tokyotech-llm_swallow-math-v2.zip
+2025-11-11 14:40:35,276 - INFO - 最终结果中数据集 3 的文件名: admin-对话1-搜索11-11-3-dataset_3_epfl-llm_guidelines.zip
+2025-11-11 14:40:35,277 - INFO - 工作流程执行完成
+2025-11-11 14:40:35,277 - INFO - 任务完成，报告路径: papers_output/admin/admin-对话1-搜索11-11-3-数据集研究报告_20251111_144035.md, 论文数量: 3
+2025-11-11 14:40:35,294 - INFO - 使用现有的Kaggle配置文件
+2025-11-11 14:40:35,294 - INFO - 使用相对路径: papers_output/admin/admin-对话1-搜索11-11-3-数据集研究报告_20251111_144035.md
+2025-11-11 14:40:35,294 - INFO - 已更新历史记录 #4 的报告路径: papers_output/admin/admin-对话1-搜索11-11-3-数据集研究报告_20251111_144035.md
+2025-11-11 14:40:35,511 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:35] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:36,122 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:36] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:40:39,257 - INFO - 172.26.64.1 - - [11/Nov/2025 14:40:39] "GET /api/status HTTP/1.1" 200 -
+2025-11-11 14:40:40,001 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:40] "POST /api/report HTTP/1.1" 200 -
+2025-11-11 14:40:40,260 - INFO - 172.26.64.1 - - [11/Nov/2025 14:40:40] "GET /api/history HTTP/1.1" 200 -
+2025-11-11 14:40:45,231 - INFO - 127.0.0.1 - - [11/Nov/2025 14:40:45] "POST /api/report HTTP/1.1" 200 -

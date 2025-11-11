@@ -202,6 +202,50 @@ def create_new_conversation(username, title=None):
     new_conv_id_num = max_id + 1
     new_conv_id = f"conv_{new_conv_id_num}"
 
+    # 生成编号：月-日-该日创建的第几个
+    now = datetime.now()
+    date_str = now.strftime('%m-%d')
+    
+    # 统计当天创建的第几个对话（按用户）
+    day_count = 1
+    same_day_conversations = []
+    for conv_id, conv in conversations.items():
+        if conv.get('username') == username:
+            created_at = conv.get('created_at', '')
+            if created_at:
+                try:
+                    conv_date = datetime.fromisoformat(created_at)
+                    if conv_date.strftime('%m-%d') == date_str:
+                        same_day_conversations.append(conv)
+                        # 检查编号格式，如果是月-日-数字格式，提取数字
+                        conv_number = conv.get('number', '')
+                        if isinstance(conv_number, str) and '-' in str(conv_number):
+                            try:
+                                parts = str(conv_number).split('-')
+                                if len(parts) == 3 and parts[0] == date_str.split('-')[0] and parts[1] == date_str.split('-')[1]:
+                                    day_count = max(day_count, int(parts[2]) + 1)
+                            except:
+                                pass
+                except:
+                    pass
+    
+    # 如果有旧格式的对话（编号是数字），需要重新计算
+    # 统计当天创建的对话数量（包括旧格式）
+    if len(same_day_conversations) > 0:
+        # 如果已经有新格式的编号，使用最大值+1
+        # 如果没有新格式的编号，使用当天对话数量+1
+        has_new_format = any(
+            isinstance(conv.get('number', ''), str) and '-' in str(conv.get('number', ''))
+            for conv in same_day_conversations
+        )
+        if not has_new_format:
+            # 全部是旧格式，使用对话数量+1
+            day_count = len(same_day_conversations) + 1
+        # 否则使用已计算的最大值+1（已在上面计算）
+    
+    # 生成新编号：月-日-该日创建的第几个
+    new_number = f"{date_str}-{day_count}"
+
     # 如果没有标题，使用默认标题
     if not title:
         title = f"对话 {datetime.now().strftime('%Y-%m-%d %H:%M')}"
@@ -210,7 +254,7 @@ def create_new_conversation(username, title=None):
         'id': new_conv_id,
         'username': username,
         'title': title,
-        'number': new_conv_id_num,
+        'number': new_number,
         'created_at': datetime.now().isoformat(),
         'updated_at': datetime.now().isoformat(),
         'search_history_ids': []
@@ -337,10 +381,48 @@ def add_to_history(keywords, search_type, max_papers, username=None, results=Non
         max_id = max([item.get('id', 0) for item in all_history], default=0)
         new_id = max_id + 1
 
-        # 获取当前对话内的最大本地编号（对话内独立编号）
+        # 生成编号：月-日-该日创建的第几个
+        now = datetime.now()
+        date_str = now.strftime('%m-%d')
+        
+        # 统计当天创建的第几个搜索历史（在当前对话内）
         conversation_history = load_history(username, conversation_id)
-        max_local_id = max([item.get('conversation_local_id', 0) for item in conversation_history], default=0)
-        conversation_local_id = max_local_id + 1
+        day_count = 1
+        same_day_items = []
+        for item in conversation_history:
+            timestamp = item.get('timestamp', '')
+            if timestamp:
+                try:
+                    item_date = datetime.fromisoformat(timestamp)
+                    if item_date.strftime('%m-%d') == date_str:
+                        same_day_items.append(item)
+                        # 检查编号格式，如果是月-日-数字格式，提取数字
+                        local_id = item.get('conversation_local_id', '')
+                        if isinstance(local_id, str) and '-' in str(local_id):
+                            try:
+                                parts = str(local_id).split('-')
+                                if len(parts) == 3 and parts[0] == date_str.split('-')[0] and parts[1] == date_str.split('-')[1]:
+                                    day_count = max(day_count, int(parts[2]) + 1)
+                            except:
+                                pass
+                except:
+                    pass
+        
+        # 如果有旧格式的搜索历史（编号是数字），需要重新计算
+        if len(same_day_items) > 0:
+            # 如果已经有新格式的编号，使用最大值+1
+            # 如果没有新格式的编号，使用当天搜索历史数量+1
+            has_new_format = any(
+                isinstance(item.get('conversation_local_id', ''), str) and '-' in str(item.get('conversation_local_id', ''))
+                for item in same_day_items
+            )
+            if not has_new_format:
+                # 全部是旧格式，使用搜索历史数量+1
+                day_count = len(same_day_items) + 1
+            # 否则使用已计算的最大值+1（已在上面计算）
+        
+        # 生成新编号：月-日-该日创建的第几个
+        conversation_local_id = f"{date_str}-{day_count}"
 
     # 创建新记录
     record = {
@@ -1300,11 +1382,15 @@ def conversations():
         # 转换为列表并按更新时间排序
         conv_list = []
         for conv_id, conv in user_conversations.items():
-            # 提供稳定编号：优先使用存储的number，否则从ID推导
-            try:
-                id_num = int(conv_id.replace('conv_', ''))
-            except:
-                id_num = conv.get('number', 0) or 0
+            # 提供稳定编号：优先使用存储的number，否则从ID推导（兼容旧格式）
+            conv_number = conv.get('number')
+            if conv_number is None:
+                # 如果没有编号，尝试从ID推导（兼容旧数据）
+                try:
+                    id_num = int(conv_id.replace('conv_', ''))
+                    conv_number = id_num
+                except:
+                    conv_number = 0
             conv_list.append({
                 'id': conv_id,
                 'title': conv.get('title', '未命名对话'),
@@ -1312,7 +1398,7 @@ def conversations():
                 'updated_at': conv.get('updated_at', ''),
                 'search_count': len(conv.get('search_history_ids', [])),
                 'is_current': conv_id == session.get('current_conversation_id'),
-                'number': conv.get('number', id_num)
+                'number': conv_number
             })
 
         return jsonify(sorted(conv_list, key=lambda x: x.get('updated_at', ''), reverse=True))

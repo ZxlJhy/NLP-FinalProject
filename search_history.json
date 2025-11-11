@@ -73,163 +73,26 @@
   },
   {
     "id": 2,
-    "conversation_local_id": 1,
-    "keywords": "LLM reasoning optimization inference acceleration",
-    "search_type": "papers",
-    "max_papers": 3,
-    "username": "admin",
-    "conversation_id": "conv_1",
-    "results": [
-      {
-        "id": 1,
-        "title": "Swift: On-the-fly self-speculative decoding for llm inference acceleration",
-        "authors": [
-          "H Xia",
-          "Y Li",
-          "J Zhang"
-        ],
-        "published_date": "2410-01-01",
-        "venue": "Google Scholar",
-        "url": "https://arxiv.org/abs/2410.06916",
-        "pdf_filename": "admin-对话1-搜索1-paper_1_Swift_ On-the-fly self-speculative decoding for ll.pdf",
-        "summary": "### 中文摘要：Swift——基于自推测解码的LLM推理即时加速方法\n\n#### 1. 研究背景和动机\n随着大型语言模型（LLM）在自然语言处理任务中的广泛应用，其推理速度成为制约实际部署的关键瓶颈。传统推测解码方法通常依赖辅助模型或额外训练，导致计算资源消耗大、适用范围受限。针对这一问题，本文提出Swift方法，旨在通过自推测解码机制实现无需外部依赖的即时推理加速，为LLM的高效部署提供通用解...",
-        "key_contributions": [],
-        "data_introduction": ""
-      },
-      {
-        "id": 2,
-        "title": "Best Practices for Biorisk Evaluations on Open-Weight Bio-Foundation Models",
-        "authors": [
-          "Boyi Wei",
-          "Zora Che",
-          "Nathaniel Li"
-        ],
-        "published_date": "2025-10-31",
-        "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2510.27629v2",
-        "pdf_filename": "admin-对话1-搜索1-paper_2_Best Practices for Biorisk Evaluations on Open-Wei.pdf",
-        "summary": "### 中文摘要：开放权重生物基础模型生物风险评估的最佳实践\n\n#### 1. 研究背景和动机\n开放权重生物基础模型在加速科学研究和药物开发方面具有巨大潜力，但同时也带来了双重用途的困境：这些模型可能被恶意行为者利用来开发更致命的生物武器。当前的风险缓解方法主要依赖于在预训练阶段过滤生物危害数据，然而这种方法的有效性尚不明确，尤其是在面对通过微调模型进行恶意使用的坚定攻击者时。本研究旨在填补这一空...",
-        "key_contributions": [],
-        "data_introduction": ""
-      },
-      {
-        "id": 3,
-        "title": "InnovatorBench: Evaluating Agents' Ability to Conduct Innovative LLM Research",
-        "authors": [
-          "Yunze Wu",
-          "Dayuan Fu",
-          "Weiye Si"
-        ],
-        "published_date": "2025-10-31",
-        "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2510.27598v2",
-        "pdf_filename": "admin-对话1-搜索1-paper_3_InnovatorBench_ Evaluating Agents' Ability to Cond.pdf",
-        "summary": "### 中文摘要：InnovatorBench——评估智能体进行创新性LLM研究的能力\n\n#### 1. 研究背景和动机\n当前，人工智能智能体有望通过自动化假设形成、实验设计、编码、执行和分析等环节，加速科学发现进程。然而，现有的基准测试大多局限于简化环境中的狭窄技能评估，缺乏对智能体在真实、端到端研究任务中综合能力的全面衡量。为填补这一空白，本文提出了InnovatorBench，一个结合基准测...",
-        "key_contributions": [],
-        "data_introduction": ""
-      }
-    ],
-    "report_path": "papers_output/admin/admin-对话1-搜索1-论文研究报告_20251104_145640.md",
-    "result_count": 3,
-    "timestamp": "2025-11-04T14:56:10.809121",
-    "time_str": "2025-11-04 14:56:10"
-  },
-  {
-    "id": 3,
-    "conversation_local_id": 1,
-    "keywords": "LLM reasoning optimization inference acceleration",
-    "search_type": "papers",
-    "max_papers": 3,
-    "username": "admin",
-    "conversation_id": "conv_2",
-    "results": [
-      {
-        "id": 1,
-        "title": "Inference scaling vs reasoning: An empirical analysis of compute-optimal llm problem-solving",
-        "authors": [
-          "M AbdElhameed",
-          "P Halim"
-        ],
-        "published_date": "2412-01-01",
-        "venue": "Google Scholar",
-        "url": "https://arxiv.org/abs/2412.16260",
-        "pdf_filename": "admin-对话7-搜索1-paper_1_Inference scaling vs reasoning_ An empirical analy.pdf",
-        "summary": "根据论文《Inference scaling vs reasoning: An empirical analysis of compute-optimal llm problem-solving》的内容，生成如下详细中文摘要：\n\n1. 研究背景和动机\n随着大语言模型（LLM）在复杂问题求解任务中的广泛应用，计算资源分配策略成为影响模型性能的关键因素。当前研究普遍存在两种技术路线争议：通过扩大推理计...",
-        "key_contributions": [],
-        "data_introduction": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": []
-      },
-      {
-        "id": 2,
-        "title": "AnaFlow: Agentic LLM-based Workflow for Reasoning-Driven Explainable and Sample-Efficient Analog Circuit Sizing",
-        "authors": [
-          "Mohsen Ahmadzadeh",
-          "Kaichang Chen",
-          "Georges Gielen"
-        ],
-        "published_date": "2025-11-05",
-        "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2511.03697v1",
-        "pdf_filename": "admin-对话7-搜索1-paper_2_AnaFlow_ Agentic LLM-based Workflow for Reasoning-.pdf",
-        "summary": "根据论文《AnaFlow：基于智能体LLM工作流的推理驱动可解释性与样本高效模拟电路尺寸设计》的研究内容，生成以下结构化中文摘要：\n\n1. 研究背景和动机\n模拟/混合信号电路是电子设备与物理世界交互的核心部件，但其设计过程长期依赖人工经验，导致设计周期长且易出错。虽然基于强化学习和生成式AI的技术为自动化设计提供了新途径，但现有方法存在两大瓶颈：一是依赖大量耗时仿真导致样本效率低下，二是设计结果缺...",
-        "key_contributions": [],
-        "data_introduction": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": []
-      },
-      {
-        "id": 3,
-        "title": "Behavior-Adaptive Q-Learning: A Unifying Framework for Offline-to-Online RL",
-        "authors": [
-          "Lipeng Zu",
-          "Hansong Zhou",
-          "Xiaonan Zhang"
-        ],
-        "published_date": "2025-11-05",
-        "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2511.03695v1",
-        "pdf_filename": "admin-对话7-搜索1-paper_3_Behavior-Adaptive Q-Learning_ A Unifying Framework.pdf",
-        "summary": "以下是根据提供的学术论文内容生成的详细中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能、创新点与贡献以及实际应用价值五个部分：\n\n---\n\n### 1. 研究背景和动机  \n离线强化学习（Offline RL）能够利用固定数据集进行策略训练，无需在线交互，但在实际动态环境中部署时，由于分布偏移问题以及对未见状态-动作对的价值估计不可靠，离线学习策略往往表现不佳。因此，如何实现从离线训练...",
-        "key_contributions": [],
-        "data_introduction": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": []
-      }
-    ],
-    "report_path": "papers_output/admin/admin-对话7-搜索1-论文研究报告_20251106_223420.md",
-    "result_count": 3,
-    "timestamp": "2025-11-06T22:33:56.261566",
-    "time_str": "2025-11-06 22:33:56"
-  },
-  {
-    "id": 5,
-    "conversation_local_id": 3,
+    "conversation_local_id": "11-11-1",
     "keywords": "LLM",
     "search_type": "papers",
     "max_papers": 3,
     "username": "admin",
-    "conversation_id": "conv_2",
+    "conversation_id": "conv_8",
     "results": [
       {
         "id": 1,
-        "title": "Outbidding and Outbluffing Elite Humans: Mastering Liar's Poker via Self-Play and Reinforcement Learning",
+        "title": "Routing Manifold Alignment Improves Generalization of Mixture-of-Experts LLMs",
         "authors": [
-          "Richard Dewey",
-          "Janos Botyanszki",
-          "Ciamac C. Moallemi"
+          "Zhongyang Li",
+          "Ziyue Li",
+          "Tianyi Zhou"
         ],
-        "published_date": "2025-11-05",
+        "published_date": "2025-11-10",
         "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2511.03724v1",
-        "pdf_filename": "admin-对话7-搜索3-paper_1_Outbidding and Outbluffing Elite Humans_ Mastering.pdf",
-        "summary": "以下是根据提供的学术论文内容生成的详细中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果和性能、创新点与贡献，以及实际应用价值：\n\n---\n\n### 1. 研究背景和动机  \n长期以来，人工智能研究将扑克类游戏视为测试多玩家动态、不完全信息和不确定性推理环境的理想平台。尽管近期在无限制德州扑克中已实现与精英人类玩家匹敌的突破，但多玩家互动在这些游戏中相对受限：大多数牌局快速收敛，仅有两名玩家参...",
+        "url": "http://arxiv.org/abs/2511.07419v1",
+        "pdf_filename": "admin-对话1-搜索11-11-1-paper_1_Routing Manifold Alignment Improves Generalization.pdf",
+        "summary": "以下是根据您提供的学术论文内容生成的详细中文摘要，涵盖研究背景、方法、结果、创新点及应用价值：\n\n---\n\n**论文标题：** 《路由流形对齐提升混合专家大语言模型的泛化能力》\n\n**中文摘要：**\n\n1. **研究背景和动机**  \n稀疏混合专家模型（MoE）因其能在不显著增加推理成本的前提下扩展模型能力，近年来被广泛应用于大语言模型。然而，现有MoE模型中的路由机制在广泛下游任务中表现出一致性...",
         "key_contributions": [],
         "data_introduction": "",
         "download_urls": [],
@@ -239,17 +102,17 @@
       },
       {
         "id": 2,
-        "title": "Grounded Misunderstandings in Asymmetric Dialogue: A Perspectivist Annotation Scheme for MapTask",
+        "title": "Using Vision Language Models as Closed-Loop Symbolic Planners for Robotic Applications: A Control-Theoretic Perspective",
         "authors": [
-          "Nan Li",
-          "Albert Gatt",
-          "Massimo Poesio"
+          "Hao Wang",
+          "Sathwik Karnik",
+          "Bea Lim"
         ],
-        "published_date": "2025-11-05",
+        "published_date": "2025-11-10",
         "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2511.03718v1",
-        "pdf_filename": "admin-对话7-搜索3-paper_2_Grounded Misunderstandings in Asymmetric Dialogue_.pdf",
-        "summary": "根据论文《Grounded Misunderstandings in Asymmetric Dialogue: A Perspectivist Annotation Scheme for MapTask》，生成如下详细中文摘要：\n\n1. 研究背景和动机  \n在非对称对话情境中，协作对话依赖于参与者逐步建立共同认知基础，然而当双方认知存在差异时，可能出现表面一致但实际指代对象不同的“落地误解”。现有...",
+        "url": "http://arxiv.org/abs/2511.07410v1",
+        "pdf_filename": "admin-对话1-搜索11-11-1-paper_2_Using Vision Language Models as Closed-Loop Symbol.pdf",
+        "summary": "根据论文《基于控制论视角的视觉语言模型在机器人闭环符号规划中的应用研究》，现生成详细中文摘要如下：\n\n1. 研究背景和动机\n大型语言模型（LLMs）和视觉语言模型（VLMs）在具身智能系统的符号规划任务中已获得广泛应用。然而，这些模型作为黑箱系统存在输出不可预测性和高代价错误风险，导致其在机器人高层规划中的应用面临显著挑战。当前研究对如何有效实现VLMs在闭环符号规划中的稳定运行仍缺乏系统性探索，...",
         "key_contributions": [],
         "data_introduction": "",
         "download_urls": [],
@@ -259,17 +122,17 @@
       },
       {
         "id": 3,
-        "title": "Do Androids Dream of Unseen Puppeteers? Probing for a Conspiracy Mindset in Large Language Models",
+        "title": "SPOT: An Annotated French Corpus and Benchmark for Detecting Critical Interventions in Online Conversations",
         "authors": [
-          "Francesco Corso",
-          "Francesco Pierri",
-          "Gianmarco De Francisci Morales"
+          "Manon Berriche",
+          "Célia Nouri",
+          "Chloé Clavel"
         ],
-        "published_date": "2025-11-05",
+        "published_date": "2025-11-10",
         "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2511.03699v1",
-        "pdf_filename": "admin-对话7-搜索3-paper_3_Do Androids Dream of Unseen Puppeteers_ Probing fo.pdf",
-        "summary": "根据论文《Do Androids Dream of Unseen Puppeteers? Probing for a Conspiracy Mindset in Large Language Models》，生成详细中文摘要如下：\n\n---\n\n**1. 研究背景和动机**  \n大型语言模型（LLMs）在信息传播和社会行为模拟中日益重要，但关于其是否具备高阶心理结构（如阴谋论思维）的研究尚不充分。阴...",
+        "url": "http://arxiv.org/abs/2511.07405v1",
+        "pdf_filename": "admin-对话1-搜索11-11-1-paper_3_SPOT_ An Annotated French Corpus and Benchmark for.pdf",
+        "summary": "（1）研究背景与动机  \n在线对话中常出现一种被称为“停止点”的社会学现象——即通过讽刺、隐晦质疑或碎片化论证等方式暂停或扭转讨论走向的临界干预行为。现有内容分析框架（如反言论、社会修正）往往忽视这类非对抗性但具有关键作用的表达形式。为填补该研究空白，本文提出首个将“停止点”概念转化为可计算任务的标注语料库SPOT，旨在推动社交媒体关键干预检测的标准化研究。\n\n（2）主要方法和技术  \n研究构建了...",
         "key_contributions": [],
         "data_introduction": "",
         "download_urls": [],
@@ -278,89 +141,96 @@
         "tags": []
       }
     ],
-    "report_path": "papers_output/admin/admin-对话7-搜索3-论文研究报告_20251106_224342.md",
+    "report_path": "papers_output/admin/admin-对话1-搜索11-11-1-论文研究报告_20251111_142055.md",
     "result_count": 3,
-    "timestamp": "2025-11-06T22:42:15.268966",
-    "time_str": "2025-11-06 22:42:15"
+    "timestamp": "2025-11-11T14:20:26.901800",
+    "time_str": "2025-11-11 14:20:26"
   },
   {
     "id": 4,
-    "conversation_local_id": 2,
+    "conversation_local_id": "11-11-3",
     "keywords": "LLM",
     "search_type": "datasets",
     "max_papers": 3,
     "username": "admin",
-    "conversation_id": "conv_2",
+    "conversation_id": "conv_8",
     "results": [
       {
         "id": 1,
-        "title": "LLM: 7 prompt training dataset",
+        "title": "tokyotech-llm/swallow-code-v2",
         "authors": [],
         "published_date": "",
-        "venue": "Kaggle",
-        "url": "https://www.kaggle.com/datasets/carlmcbrideellis/llm-7-prompt-training-dataset",
-        "pdf_filename": "admin-对话7-搜索2-dataset_1_LLM_ 7 prompt training dataset.zip",
-        "summary": "以下是对\"LLM: 7 prompt training dataset\"数据集的详细中文描述：\n\n## 1. 数据集概述和主要用途\n\n**LLM: 7 prompt training dataset**是一个专门为\"LLM - Detect AI Generated Text\"竞赛设计的训练数据集，来源于Kaggle平台。该数据集的核心目标是支持人工智能生成文本检测技术的研究与开发，特别关注教育领...",
+        "venue": "HuggingFace",
+        "url": "https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2",
+        "pdf_filename": "admin-对话1-搜索11-11-3-dataset_1_tokyotech-llm_swallow-code-v2.zip",
+        "summary": "以下是对 tokyotech-llm/swallow-code-v2 数据集的详细中文描述：\n\n## 1. 数据集概述和主要用途\n\n**SwallowCode-v2** 是由东京工业大学研究团队开发的高质量Python代码数据集，是该团队在代码生成领域的重要研究成果。作为SwallowCode-v1的升级版本，本数据集通过基于大语言模型的重写流程生成，专门设计用于提升代码生成模型的性能。\n\n**主...",
         "key_contributions": [],
-        "data_introduction": "以下是对\"LLM: 7 prompt training dataset\"数据集的详细中文描述：\n\n## 1. 数据集概述和主要用途\n\n**LLM: 7 prompt training dataset**是一个专门为\"LLM - Detect AI Generated Text\"竞赛设计的训练数据集，来源于Kaggle平台。该数据集的核心目标是支持人工智能生成文本检测技术的研究与开发，特别关注教育领域和法律领域的文本内容。\n\n**主要用途**：\n- 训练和评估AI生成文本检测模型\n- 研究大型语言模型在不同专业领域的文本生成特征\n- 开发教育内容和法律文本的AI检测工具\n- 为学术研究和工业应用提供基准测试数据\n\n## 2. 数据内容和结构\n\n**数据内容**：\n该数据集包含两个主要领域的文本数据：\n- **教育领域**：涵盖学生表现统计、大学排名、作业问题解答等相关内容\n- **法律领域**：包含法律规则体系、社会制度规范等法律文本\n\n**数据结构特点**：\n- 基于7种不同的提示模板构建的训练数据\n- 包含人工撰写文本和AI生成文本的对比样本\n- 数据格式未明确说明，但推测包含文本内容、生成来源标识、领域标签等关键字段\n- 可能包含元数据信息，如文本长度、生成模型类型、时间戳等\n\n## 3. 数据质量和特点\n\n**数据质量优势**：\n- **专业领域覆盖**：同时涵盖教育和法律两个重要社会领域，具有代表性\n- **竞赛验证**：作为Kaggle竞赛数据，经过初步的质量筛选和验证\n- **多样性**：基于7种不同提示模板，确保文本风格的多样性\n- **实用性**：直接面向实际应用场景，具有较高的实用价值\n\n**潜在局限性**：\n- 数据大小未知，可能影响大规模模型训练\n- 许可证信息缺失，使用前需要确认合规性\n- 具体的数据采集和标注流程未详细说明\n\n## 4. 适用场景和研究领域\n\n**主要研究领域**：\n- **自然语言处理**：AI生成文本检测、文本分类、风格分析\n- **教育技术**：作业自动评分、学术诚信检测、教育内容生成\n- **法律科技**：法律文档分析、合同审查、法律咨询自动化\n- **信息安全**：内容真实性验证、虚假信息检测\n\n**具体应用场景**：\n- 教育机构检测学生作业中的AI生成内容\n- 法律事务所验证法律文书的真实性\n- 学术期刊审查投稿论文的原创性\n- 开发多领域AI文本检测系统\n\n## 5. 使用注意事项\n\n**技术注意事项**：\n- 由于数据大小未知，建议在使用前进行数据探索和统计分析\n- 需要考虑教育和法律领域文本的专业性特点，可能需要领域知识支持\n- 7种提示模板的具体差异需要仔细分析，以确保模型训练的全面性\n\n**合规性考虑**：\n- 许可证信息未知，在商业应用前必须确认使用权限\n- 涉及教育数据可能包含隐私考虑，需要遵守相关数据保护法规\n- 法律文本的使用需要符合相关法律行业规范\n\n**研究建议**：\n- 建议与其他数据集结合使用，以验证模型的泛化能力\n- 考虑领域适应性，测试模型在其他领域的表现\n- 关注数据时效性，特别是法律文本可能随法规变化而需要更新\n\n该数据集为研究者和开发者提供了一个宝贵的资源，特别适合那些专注于AI生成文本检测技术在多领域应用的研究项目。",
+        "data_introduction": "以下是对 tokyotech-llm/swallow-code-v2 数据集的详细中文描述：\n\n## 1. 数据集概述和主要用途\n\n**SwallowCode-v2** 是由东京工业大学研究团队开发的高质量Python代码数据集，是该团队在代码生成领域的重要研究成果。作为SwallowCode-v1的升级版本，本数据集通过基于大语言模型的重写流程生成，专门设计用于提升代码生成模型的性能。\n\n**主要用途**：\n- 训练和评估代码生成模型\n- 研究代码理解和生成任务\n- 支持编程教育和自动化编程工具开发\n- 为代码智能助手提供训练数据\n\n## 2. 数据内容和结构\n\n**数据格式**：JSON格式，便于机器读取和处理\n**数据规模**：100M到1B tokens之间，属于大型代码数据集\n**语言**：英语（编程语言为Python）\n\n**数据结构特点**：\n- 包含Python代码片段及其相关描述\n- 通过精心设计的LLM重写流程确保代码质量\n- 数据组织清晰，便于模型训练和评估\n\n## 3. 数据质量和特点\n\n**质量优势**：\n- **高质量生成**：采用先进的LLM重写管道，确保代码的正确性和可读性\n- **规模扩展**：相比v1版本，显著扩大了数据规模，解决了之前版本的数据量限制问题\n- **许可友好**：使用Apache 2.0许可证，相比v1的Llama 3.3 Community License具有更好的使用自由度\n\n**技术特点**：\n- 专注于Python编程语言\n- 覆盖多种编程场景和难度级别\n- 代码片段经过质量筛选和优化\n\n## 4. 适用场景和研究领域\n\n**主要应用领域**：\n- **自然语言到代码生成**：将自然语言描述转换为可执行代码\n- **代码补全和自动完成**：开发智能编程助手工具\n- **代码理解和分析**：训练模型理解代码语义和结构\n- **编程教育**：为编程学习平台提供训练数据\n\n**相关研究**：\n- 该团队还开发了配套的数学推理数据集SwallowMath-v2，可与本数据集配合使用\n- 详细的方法论和实验结果可参考arXiv论文：2505.02881\n\n## 5. 使用注意事项\n\n**许可证要求**：\n- 数据集采用Apache 2.0开源许可证\n- 使用者需遵守相应的许可证条款\n- 相比v1版本，许可证限制更为宽松\n\n**技术注意事项**：\n- 数据以JSON格式提供，需要相应的解析工具\n- 建议在使用前对数据进行质量检查和预处理\n- 由于数据规模较大，需要足够的计算资源进行处理\n\n**研究价值**：\n- 为代码生成研究提供了高质量、大规模的训练数据\n- 解决了之前版本在许可证和数据规模方面的限制\n- 可作为代码生成基准测试的重要资源\n\n该数据集特别适合从事代码生成、程序合成、智能编程助手等相关领域的研究人员和开发者使用。",
         "download_urls": [
-          "https://www.kaggle.com/datasets/carlmcbrideellis/llm-7-prompt-training-dataset"
+          "https://huggingface.co/datasets/tokyotech-llm/swallow-code-v2"
         ],
-        "source": "Kaggle",
-        "size": "Unknown",
+        "source": "HuggingFace",
+        "size": "",
         "tags": [
-          "{\"ref\": \"education\", \"name\": \"education\", \"description\": \"Education datasets and kernels relate to statistics on student performance, university rankings, and answers for all your homework questions.\", \"fullPath\": \"subject > people and society > education\", \"competitionCount\": 60, \"datasetCount\": 35747, \"scriptCount\": 15132, \"totalCount\": 50939}",
-          "{\"ref\": \"law\", \"name\": \"law\", \"description\": \"Law is a system of rules that are created and enforced through social or governmental institutions to regulate behavior.\", \"fullPath\": \"subject > people and society > law\", \"competitionCount\": 0, \"datasetCount\": 15488, \"scriptCount\": 286, \"totalCount\": 15774}"
+          "task_categories:text-generation",
+          "language:en",
+          "license:apache-2.0",
+          "size_categories:100M<n<1B",
+          "format:json"
         ]
       },
       {
         "id": 2,
-        "title": "Human vs. LLM Text Corpus",
+        "title": "tokyotech-llm/swallow-math-v2",
         "authors": [],
         "published_date": "",
-        "venue": "Kaggle",
-        "url": "https://www.kaggle.com/datasets/starblasters8/human-vs-llm-text-corpus",
-        "pdf_filename": "admin-对话7-搜索2-dataset_2_Human vs. LLM Text Corpus.zip",
-        "summary": "## Human vs. LLM Text Corpus 数据集详细描述\n\n### 1. 数据集概述和主要用途\n\n**Human vs. LLM Text Corpus** 是一个专门用于研究人类与大型语言模型（LLM）文本生成差异的大规模语料库。该数据集收集了约80万条文本样本，每条样本都明确标注了其来源——由人类创作或由大型语言模型生成。\n\n**主要用途**：\n- 开发文本来源检测算法和模型\n...",
+        "venue": "HuggingFace",
+        "url": "https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2",
+        "pdf_filename": "admin-对话1-搜索11-11-3-dataset_2_tokyotech-llm_swallow-math-v2.zip",
+        "summary": "### 数据集详细描述：tokyotech-llm/swallow-math-v2\n\n#### 1. 数据集概述和主要用途\nSwallowMath-v2是由东京工业大学LLM研究团队开发的大规模数学数据集，作为SwallowMath-v1的升级版本。该数据集包含高达320亿个标记（tokens），是目前公开可用的最大数学数据集之一。数据集采用Apache 2.0开源许可证，具有良好的使用权限和分发...",
         "key_contributions": [],
-        "data_introduction": "## Human vs. LLM Text Corpus 数据集详细描述\n\n### 1. 数据集概述和主要用途\n\n**Human vs. LLM Text Corpus** 是一个专门用于研究人类与大型语言模型（LLM）文本生成差异的大规模语料库。该数据集收集了约80万条文本样本，每条样本都明确标注了其来源——由人类创作或由大型语言模型生成。\n\n**主要用途**：\n- 开发文本来源检测算法和模型\n- 研究人类与AI生成文本的语言特征差异\n- 训练和评估文本分类器以识别AI生成内容\n- 支持自然语言处理领域的学术研究\n- 为教育技术、内容审核等应用提供基础数据\n\n### 2. 数据内容和结构\n\n**数据规模**：约800,000条文本样本\n**数据来源**：Kaggle平台\n**语言**：英语（基于标签信息）\n\n**数据结构特征**：\n- 每条记录包含完整的文本内容\n- 明确的二元标签标注（人类/LLM生成）\n- 文本长度和主题具有多样性\n- 涵盖多个专业领域和话题\n\n**标签体系**：\n数据集包含丰富的元数据标签，主要包括：\n- **研究类**：涵盖科学研究相关文本\n- **教育类**：包含教育内容和学术材料\n- **语言学**：涉及语言分析和文本处理\n- **文本类型**：纯文本数据格式\n- **英语语言**：所有内容均为英文\n\n### 3. 数据质量和特点\n\n**数据质量优势**：\n- **规模庞大**：80万条样本为模型训练提供充分数据支持\n- **来源明确**：每条文本都有清晰的来源标注\n- **领域覆盖广**：涵盖科研、教育、语言学等多个领域\n- **专业标注**：基于Kaggle社区的严格标注标准\n\n**数据特点**：\n- 提供了人类与AI文本的直接对比\n- 包含不同复杂度和风格的文本\n- 可能包含学术论文、教育材料、研究笔记等多种文本类型\n- 为文本分析研究提供了丰富的语言特征\n\n### 4. 适用场景和研究领域\n\n**主要研究领域**：\n- **自然语言处理**：文本分类、风格检测、作者识别\n- **人工智能安全**：AI生成内容检测、深度伪造文本识别\n- **计算语言学**：人类与机器语言模式对比研究\n- **教育技术**：学术诚信检测、自动评分系统开发\n\n**具体应用场景**：\n- 训练检测AI生成文本的分类器\n- 研究人类写作风格与AI写作风格的差异\n- 开发学术诚信检测工具\n- 支持语言模型评估和优化\n- 为数字取证提供文本分析基础\n\n### 5. 使用注意事项\n\n**数据限制**：\n- 数据大小未知，可能影响存储和计算资源规划\n- 许可证信息缺失，需确认使用权限\n- 数据采集时间和具体来源未明确说明\n- 可能存在的样本偏差需要评估\n\n**使用建议**：\n- 在使用前应对数据分布进行统计分析\n- 建议进行数据清洗和预处理\n- 注意平衡训练集中的类别分布\n- 考虑文本的时代背景和领域特异性\n- 建议进行交叉验证以确保模型泛化能力\n\n**伦理考量**：\n- 尊重数据隐私和版权要求\n- 谨慎使用检测结果，避免误判\n- 考虑研究成果可能的社会影响\n- 遵循负责任AI研究的原则\n\n该数据集为研究人类与AI文本差异提供了宝贵资源，特别适合从事自然语言处理、AI安全和计算语言学研究的学者和开发者使用。",
+        "data_introduction": "### 数据集详细描述：tokyotech-llm/swallow-math-v2\n\n#### 1. 数据集概述和主要用途\nSwallowMath-v2是由东京工业大学LLM研究团队开发的大规模数学数据集，作为SwallowMath-v1的升级版本。该数据集包含高达320亿个标记（tokens），是目前公开可用的最大数学数据集之一。数据集采用Apache 2.0开源许可证，具有良好的使用权限和分发自由。\n\n**主要用途**：\n- 训练和微调数学推理领域的大语言模型\n- 支持数学问题求解和数学文本生成任务\n- 作为数学教育AI系统的训练基础\n- 促进开放科学和可复现研究\n\n#### 2. 数据内容和结构\n**数据格式**：JSON格式\n**数据规模**：介于1000万到1亿个数据样本之间（10M < n < 100M）\n**语言**：英语\n\n**内容组成**：\n- 包含丰富的数学问题和解答\n- 涵盖从基础算术到高级数学的多个领域\n- 包含详细的解题步骤和推理过程\n- 可能包含数学证明、计算过程和概念解释\n\n**数据结构特点**：\n- 采用标准化的JSON格式，便于程序化处理\n- 每个数据样本包含完整的数学问题上下文\n- 提供清晰的输入-输出对，适合监督学习\n\n#### 3. 数据质量和特点\n**质量优势**：\n- 规模庞大：320亿标记确保训练数据的丰富性\n- 专业性强：专注于数学领域，内容经过专业整理\n- 连续性：作为v1的升级版，在质量和数量上都有显著提升\n- 标准化：统一的数据格式确保使用便利性\n\n**独特特点**：\n- 许可友好：Apache 2.0许可证支持商业和研究使用\n- 配套资源：与姊妹数据集SwallowCode2形成互补\n- 方法论透明：相关论文（arXiv:2505.02881）提供了详细的数据构建方法\n\n#### 4. 适用场景和研究领域\n**主要研究领域**：\n- 数学推理AI模型开发\n- 大语言模型的领域适应\n- 教育技术中的智能辅导系统\n- 自动解题和数学证明系统\n\n**具体应用场景**：\n- 数学问题自动解答\n- 数学概念解释生成\n- 解题步骤生成和验证\n- 数学教育内容创作\n- 数学推理能力评估基准\n\n#### 5. 使用注意事项\n**技术注意事项**：\n- 数据规模较大，需要充足的计算资源进行处理\n- JSON格式需要相应的解析工具\n- 建议先从小样本开始测试数据处理流程\n\n**内容注意事项**：\n- 数据主要为英文内容，需要考虑语言适应性\n- 数学内容的难度范围较广，使用时需要根据目标进行筛选\n- 建议参考原始论文了解数据的具体构建方法和质量保证措施\n\n**使用建议**：\n- 与姊妹数据集SwallowCode2结合使用可获得更全面的能力训练\n- 建议在HuggingFace平台上查看最新的数据更新和文档\n- 使用前应仔细阅读Apache 2.0许可证的具体条款\n\n该数据集为数学AI研究提供了宝贵资源，特别适合需要大规模高质量数学文本的研究项目和产品开发。",
         "download_urls": [
-          "https://www.kaggle.com/datasets/starblasters8/human-vs-llm-text-corpus"
+          "https://huggingface.co/datasets/tokyotech-llm/swallow-math-v2"
         ],
-        "source": "Kaggle",
-        "size": "Unknown",
+        "source": "HuggingFace",
+        "size": "",
         "tags": [
-          "{\"ref\": \"research\", \"name\": \"research\", \"description\": \"Research is our endeavor to systematically increase our knowledge about the world. Whether it's undertaken by greats like Einstein or underpaid graduate students, you'll find the fruits of their labor in this tag plus the kernels that make their work reproducible.\", \"fullPath\": \"subject > science and technology > research\", \"competitionCount\": 18, \"datasetCount\": 2030, \"scriptCount\": 478, \"totalCount\": 2526}",
-          "{\"ref\": \"education\", \"name\": \"education\", \"description\": \"Education datasets and kernels relate to statistics on student performance, university rankings, and answers for all your homework questions.\", \"fullPath\": \"subject > people and society > education\", \"competitionCount\": 60, \"datasetCount\": 35747, \"scriptCount\": 15132, \"totalCount\": 50939}",
-          "{\"ref\": \"linguistics\", \"name\": \"linguistics\", \"description\": \"The linguistics tag contains datasets and kernels that you can use for text analytics, sentiment analyses, and making clever jokes like this: Let me tell you a little about myself. It's a reflexive pronoun that means \\\"me.\\\"\", \"fullPath\": \"subject > people and society > social science > linguistics\", \"competitionCount\": 38, \"datasetCount\": 849, \"scriptCount\": 195, \"totalCount\": 1082}",
-          "{\"ref\": \"text\", \"name\": \"text\", \"description\": \"\", \"fullPath\": \"data type > text\", \"competitionCount\": 160, \"datasetCount\": 9058, \"scriptCount\": 4707, \"totalCount\": 13925}",
-          "{\"ref\": \"english\", \"name\": \"english\", \"description\": \"\", \"fullPath\": \"language > english\", \"competitionCount\": 24, \"datasetCount\": 3870, \"scriptCount\": 1254, \"totalCount\": 5148}"
+          "task_categories:text-generation",
+          "language:en",
+          "license:apache-2.0",
+          "size_categories:10M<n<100M",
+          "format:json"
         ]
       },
       {
         "id": 3,
-        "title": "llm-prompt-recovery-data",
+        "title": "epfl-llm/guidelines",
         "authors": [],
         "published_date": "",
-        "venue": "Kaggle",
-        "url": "https://www.kaggle.com/datasets/thedrcat/llm-prompt-recovery-data",
-        "pdf_filename": "admin-对话7-搜索2-dataset_3_llm-prompt-recovery-data.zip",
-        "summary": "### 数据集详细描述：llm-prompt-recovery-data\n\n---\n\n#### 1. 数据集概述和主要用途\n**llm-prompt-recovery-data** 是一个专注于法学领域的数据集，来源于Kaggle平台，旨在支持大型语言模型（LLMs）在法学相关任务中的提示恢复与生成研究。该数据集的核心用途包括：\n- **法学文本分析**：为法学领域的自然语言处理任务提供结构化数据...",
+        "venue": "HuggingFace",
+        "url": "https://huggingface.co/datasets/epfl-llm/guidelines",
+        "pdf_filename": "admin-对话1-搜索11-11-3-dataset_3_epfl-llm_guidelines.zip",
+        "summary": "### EPFL-LLM/Guidelines 数据集详细描述\n\n#### 1. 数据集概述和主要用途\nEPFL-LLM/Guidelines是由瑞士洛桑联邦理工学院（EPFL）整理发布的大规模临床指南数据集。该数据集的核心价值在于汇集了来自高质量医学来源的临床实践指南，最初作为Meditron大语言模型的训练语料库的重要组成部分。最新版本于2023年12月23日更新，新增了来自PubMed和Pu...",
         "key_contributions": [],
-        "data_introduction": "### 数据集详细描述：llm-prompt-recovery-data\n\n---\n\n#### 1. 数据集概述和主要用途\n**llm-prompt-recovery-data** 是一个专注于法学领域的数据集，来源于Kaggle平台，旨在支持大型语言模型（LLMs）在法学相关任务中的提示恢复与生成研究。该数据集的核心用途包括：\n- **法学文本分析**：为法学领域的自然语言处理任务提供结构化数据支持。\n- **提示恢复研究**：帮助研究者理解和优化LLMs在法学内容生成中的提示设计。\n- **模型训练与评估**：适用于训练和测试法学领域的语言模型，提升其生成内容的准确性和相关性。\n\n该数据集特别关注法学领域的文本内容，适用于研究法律条文、案例分析和法律知识推理等任务。\n\n---\n\n#### 2. 数据内容和结构\n- **数据格式**：数据的具体格式未明确说明，但根据其名称和描述推断，可能包含法学相关的文本数据，例如法律条文、案例描述或法学知识问答对。\n- **数据大小**：未明确标注，需用户进一步探索或联系数据提供方获取详细信息。\n- **标签信息**：\n  - **领域**：法学（Law）\n  - **描述**：法学是通过社会或政府机构制定并执行的一套规则体系，用于规范行为。\n  - **分类路径**：subject > people and society > law\n  - **相关统计**：\n    - 竞赛使用次数：0\n    - 数据集数量：15,488\n    - 脚本数量：286\n    - 总数量：15,774\n\n数据可能以结构化或半结构化的形式组织，例如JSON、CSV或纯文本文件，包含法学相关的提示和回复对，或法学知识的分类数据。\n\n---\n\n#### 3. 数据质量和特点\n- **数据质量**：\n  - 数据来源于Kaggle，通常具有较高的可信度，但具体质量需用户进一步验证。\n  - 法学领域的数据可能包含专业术语和复杂逻辑，需要领域专家参与评估其准确性和完整性。\n- **数据特点**：\n  - **领域特异性**：专注于法学内容，适合法学相关的自然语言处理研究。\n  - **多样性**：可能涵盖不同法律体系、条文和案例，具有一定的代表性。\n  - **实用性**：适用于法学知识推理、法律问答和提示生成等实际应用场景。\n\n---\n\n#### 4. 适用场景和研究领域\n该数据集适用于以下场景和研究领域：\n- **法学自然语言处理**：用于训练和评估法学领域的语言模型，提升其对法律条文和案例的理解能力。\n- **提示工程研究**：帮助研究者设计有效的提示，以优化LLMs在法学内容生成中的表现。\n- **法律知识图谱构建**：支持法学知识的抽取和结构化，用于构建法律知识库或智能法律助手。\n- **学术研究**：适用于法学、计算机科学和人工智能领域的交叉研究，例如法律文本分类、案例分析和法律问答系统。\n\n---\n\n#### 5. 使用注意事项\n- **数据完整性**：由于数据大小和具体格式未明确，用户在使用前需确认数据的完整性和可用性。\n- **领域专业性**：法学数据涉及专业术语和逻辑，建议与法学专家合作，确保数据的准确性和适用性。\n- **许可证问题**：数据许可证未明确标注，用户需遵守Kaggle平台的使用条款，并确认是否需要额外授权。\n- **数据偏见**：法学数据可能反映特定法律体系或文化背景，需注意其潜在偏见，并在跨领域应用中加以调整。\n\n---\n\n### 总结\n**llm-prompt-recovery-data** 是一个专注于法学领域的提示恢复数据集，适用于法学自然语言处理、提示工程和知识推理等研究。尽管部分信息（如数据大小和许可证）尚未明确，但其领域特异性和实用性使其成为法学与人工智能交叉研究的重要资源。用户在使用时需注意数据质量、专业性和潜在偏见，并结合实际需求进行进一步验证和优化。",
+        "data_introduction": "### EPFL-LLM/Guidelines 数据集详细描述\n\n#### 1. 数据集概述和主要用途\nEPFL-LLM/Guidelines是由瑞士洛桑联邦理工学院（EPFL）整理发布的大规模临床指南数据集。该数据集的核心价值在于汇集了来自高质量医学来源的临床实践指南，最初作为Meditron大语言模型的训练语料库的重要组成部分。最新版本于2023年12月23日更新，新增了来自PubMed和PubMed Central的1627篇临床指南，使数据集内容更加丰富完善。\n\n主要用途包括：\n- 为医疗领域大语言模型提供专业训练数据\n- 支持临床决策支持系统的开发\n- 医学自然语言处理研究\n- 循证医学研究\n- 医疗知识图谱构建\n\n#### 2. 数据内容和结构\n**数据规模**：总计包含约47,000篇临床指南文档，其中公开发布的子集包含37,000篇文章\n\n**数据来源**：\n- 17个高质量在线医学资源\n- PubMed和PubMed Central（2023年12月新增1627篇）\n- 涵盖多个医学专科和临床领域\n\n**数据结构**：\n- 数据格式：JSON格式\n- 语言：英语\n- 组织方式：按来源和主题分类的临床指南文档\n- 内容类型：完整的临床实践指南文本，包括诊断标准、治疗方案、用药指导等专业内容\n\n#### 3. 数据质量和特点\n**质量优势**：\n- **来源权威**：所有数据均来自公认的高质量医学资源\n- **专业性高**：内容由医学专家编写，具有临床实践指导价值\n- **时效性强**：持续更新维护，最新版本包含2023年底新增内容\n- **覆盖面广**：涵盖多个医学专科和临床场景\n\n**显著特点**：\n- 专门为医疗LLM训练优化\n- 文本结构完整，包含完整的临床指南内容\n- 经过初步的质量筛选和整理\n- 支持大规模的医疗文本分析\n\n#### 4. 适用场景和研究领域\n**主要研究领域**：\n- 医疗领域大语言模型开发\n- 临床决策支持系统\n- 医学信息抽取\n- 循证医学研究\n- 医疗问答系统\n\n**具体应用场景**：\n- 训练专业医疗对话助手\n- 开发临床指南检索系统\n- 构建医疗知识库\n- 支持医学教育工具\n- 辅助临床研究文献分析\n\n#### 5. 使用注意事项\n**技术注意事项**：\n- 数据格式为JSON，需要相应的解析处理\n- 数据量较大（10K-100K级别），需要足够的存储和计算资源\n- 建议对数据进行预处理和清洗\n\n**内容使用注意事项**：\n- 虽然数据来自权威来源，但临床实践指南可能随时间更新\n- 使用者应验证指南的时效性和适用性\n- 不建议直接用于临床决策，而应作为参考和研究用途\n\n**许可和伦理考虑**：\n- 许可证类型为\"other\"，使用前需仔细阅读具体许可条款\n- 涉及医疗数据，使用时需遵守相关隐私和伦理规范\n- 商业使用前应确认许可限制\n\n该数据集为医学自然语言处理研究提供了宝贵的专业语料，特别适合开发面向医疗领域的AI应用，但在使用时应当充分考虑数据的专业性和潜在的伦理问题。",
         "download_urls": [
-          "https://www.kaggle.com/datasets/thedrcat/llm-prompt-recovery-data"
+          "https://huggingface.co/datasets/epfl-llm/guidelines"
         ],
-        "source": "Kaggle",
-        "size": "Unknown",
+        "source": "HuggingFace",
+        "size": "",
         "tags": [
-          "{\"ref\": \"law\", \"name\": \"law\", \"description\": \"Law is a system of rules that are created and enforced through social or governmental institutions to regulate behavior.\", \"fullPath\": \"subject > people and society > law\", \"competitionCount\": 0, \"datasetCount\": 15488, \"scriptCount\": 286, \"totalCount\": 15774}"
+          "task_categories:text-generation",
+          "language:en",
+          "license:other",
+          "size_categories:10K<n<100K",
+          "format:json"
         ]
       }
     ],
-    "report_path": "papers_output/admin/admin-对话7-搜索2-数据集研究报告_20251106_224508.md",
+    "report_path": "papers_output/admin/admin-对话1-搜索11-11-3-数据集研究报告_20251111_144035.md",
     "result_count": 3,
-    "timestamp": "2025-11-06T22:44:20.836719",
-    "time_str": "2025-11-06 22:44:20"
+    "timestamp": "2025-11-11T14:40:00.441862",
+    "time_str": "2025-11-11 14:40:00"
   }
 ]
