@@ -77,6 +77,8 @@ class SearchAgent(BaseAgent):
             keywords = task_data.get('keywords', '')
             search_type = task_data.get('search_type', 'papers')
             max_items = task_data.get('max_papers', 3)
+            time_range = task_data.get('time_range')
+            sort_by = task_data.get('sort_by', 'smart')
 
             # 初始化基础Agent（仅用于搜索）
             if not self.base_agent:
@@ -90,18 +92,33 @@ class SearchAgent(BaseAgent):
                                                 max_workers_analysis=2, output_dir=output_dir)
 
             if search_type == 'papers':
-                items = self.base_agent.search_papers(keywords, max_items)
+                items = self.base_agent.search_papers(
+                    keywords,
+                    max_items,
+                    time_range=time_range,
+                    sort_by=sort_by
+                )
                 items_key = 'papers'
             elif search_type == 'datasets':
                 items = self.base_agent.search_datasets(keywords, max_items)
                 items_key = 'datasets'
             else:
                 raise ValueError(f"未知的搜索类型: {search_type}")
+
+            metadata = {}
+            if search_type == 'papers':
+                metadata = getattr(self.base_agent, 'last_search_metadata', {}) or {}
             self.status = 'completed'
             self.result = {
                 items_key: items,  # 动态键名
                 'search_type': search_type,
-                'keywords': keywords
+                'keywords': keywords,
+                'filters': {
+                    'time_range': metadata.get('time_range'),
+                    'sort_by': metadata.get('sort_by'),
+                    'detected_time_range': metadata.get('detected_time_range'),
+                    'normalized_keywords': metadata.get('normalized_keywords')
+                }
             }
             self.log(f"搜索完成，找到 {len(items)} 个结果")
             return self.result
@@ -117,13 +134,16 @@ class DownloadAgent(BaseAgent):
     """下载Agent - 专门负责下载PDF文件和数据集"""
 
     def __init__(self, coordinator=None, output_dir=None, username=None, conversation_number=None,
-                 conversation_local_id=None):
+                 conversation_local_id=None, huggingface_token=None, kaggle_username=None, kaggle_key=None):
         super().__init__('DownloadAgent', coordinator)
         self.base_agent = None
         self.output_dir = output_dir  # 用户专属输出目录
         self.username = username  # 用户名（用于文件前缀）
         self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
         self.conversation_local_id = conversation_local_id  # 对话内搜索编号（用于文件前缀）
+        self.huggingface_token = huggingface_token  # HuggingFace token
+        self.kaggle_username = kaggle_username  # Kaggle 用户名
+        self.kaggle_key = kaggle_key  # Kaggle API key
 
     def execute(self, task_data: Dict) -> Dict:
         """执行下载任务"""
@@ -139,6 +159,9 @@ class DownloadAgent(BaseAgent):
                 self.base_agent = LLMPaperAgent(
                     temp_key,
                     None,
+                    huggingface_token=self.huggingface_token,
+                    kaggle_username=self.kaggle_username,
+                    kaggle_key=self.kaggle_key,
                     max_workers_download=3,
                     max_workers_analysis=2,
                     output_dir=self.output_dir,
@@ -173,6 +196,20 @@ class DownloadAgent(BaseAgent):
                     prefix = self.base_agent._get_filename_prefix()
                     dataset_name_clean = self.base_agent._sanitize_filename(dataset.name)
                     filename = f"{prefix}dataset_{i + 1}_{dataset_name_clean}.zip"
+
+                    skipped = False
+                    if hasattr(dataset, '__dict__'):
+                        skipped = bool(dataset.__dict__.get('auto_download_skipped'))
+                    elif isinstance(dataset, dict):
+                        skipped = bool(dataset.get('auto_download_skipped'))
+
+                    if skipped:
+                        self.log(f"数据集 {i + 1} 超过100MB，未自动下载，仅保留下载链接。")
+                        if hasattr(dataset, '__dict__'):
+                            dataset.__dict__['pdf_filename'] = ''
+                        elif isinstance(dataset, dict):
+                            dataset['pdf_filename'] = ''
+                        continue
 
                     self.log(f"为数据集 {i + 1} 生成文件名: {filename}")
                     self.log(f"数据集类型: {type(dataset)}")
@@ -583,7 +620,8 @@ class CoordinatorAgent:
     def __init__(self, deepseek_api_key: str, serpapi_key: str = None,
                  max_workers_download: int = 3, max_workers_analysis: int = 2, output_dir: Path = None,
                  username: str = None, conversation_number: int = None, history_id: int = None,
-                 conversation_local_id: int = None):
+                 conversation_local_id: int = None, huggingface_token: str = None,
+                 kaggle_username: str = None, kaggle_key: str = None):
         self.agents = {}
         self.message_queue = []
         self.task_status = {
@@ -598,12 +636,18 @@ class CoordinatorAgent:
         self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
         self.history_id = history_id  # 搜索历史ID（全局唯一，用于系统内部）
         self.conversation_local_id = conversation_local_id  # 对话内编号（用于报告命名和显示）
+        self.huggingface_token = huggingface_token  # HuggingFace token
+        self.kaggle_username = kaggle_username  # Kaggle 用户名
+        self.kaggle_key = kaggle_key  # Kaggle API key
 
         # 创建各个专业化Agent（传递并发配置和输出目录）
         self.agents['search'] = SearchAgent(serpapi_key, self)
         self.agents['download'] = DownloadAgent(self, output_dir=output_dir, username=username,
                                                 conversation_number=conversation_number,
-                                                conversation_local_id=conversation_local_id)
+                                                conversation_local_id=conversation_local_id,
+                                                huggingface_token=huggingface_token,
+                                                kaggle_username=kaggle_username,
+                                                kaggle_key=kaggle_key)
         self.agents['analysis'] = AnalysisAgent(deepseek_api_key, self, max_workers_analysis, output_dir=output_dir,
                                                 username=username, conversation_number=conversation_number,
                                                 conversation_local_id=conversation_local_id)
@@ -643,7 +687,9 @@ class CoordinatorAgent:
         logger.info(f"收到消息: {message.sender} -> {message.receiver}: {message.message_type}")
 
     def execute_workflow(self, keywords: str, max_papers: int = 3,
-                         search_type: str = 'papers') -> Dict:
+                         search_type: str = 'papers',
+                         time_range: str = None,
+                         sort_by: str = 'smart') -> Dict:
         """执行完整的工作流程"""
         self.task_status['status'] = 'running'
         workflow_result = {
@@ -651,7 +697,11 @@ class CoordinatorAgent:
             'search_type': search_type,
             'items': [],
             'report_path': '',
-            'error': None
+            'error': None,
+            'filters': {
+                'time_range': time_range,
+                'sort_by': sort_by
+            }
         }
 
         try:
@@ -660,11 +710,20 @@ class CoordinatorAgent:
             search_result = self.agents['search'].execute({
                 'keywords': keywords,
                 'search_type': search_type,
-                'max_papers': max_papers
+                'max_papers': max_papers,
+                'time_range': time_range,
+                'sort_by': sort_by
             })
             # 动态获取搜索结果
             items_key = 'papers' if search_type == 'papers' else 'datasets'
             items = search_result.get(items_key, [])
+            filters_meta = search_result.get('filters') or {}
+            workflow_result['filters'] = {
+                'time_range': filters_meta.get('time_range', time_range),
+                'sort_by': filters_meta.get('sort_by', sort_by),
+                'detected_time_range': filters_meta.get('detected_time_range'),
+                'normalized_keywords': filters_meta.get('normalized_keywords', keywords)
+            }
             # 搜索完成后立即更新状态
             if items:
                 self.update_status('SearchAgent', 20, f'搜索完成，找到 {len(items)} 个结果')
@@ -702,7 +761,11 @@ class CoordinatorAgent:
                         else:
                             # 如果没有文件名，尝试生成一个
                             prefix = self._get_filename_prefix()
-                            dataset_name = getattr(item, 'name', item.get('name', f'dataset_{i + 1}'))
+                            dataset_name = getattr(item, 'name', None)
+                            if dataset_name is None and isinstance(item, dict):
+                                dataset_name = item.get('name', f'dataset_{i + 1}')
+                            if dataset_name is None:
+                                dataset_name = f'dataset_{i + 1}'
                             dataset_name_clean = self._sanitize_filename(dataset_name)
                             filename = f"{prefix}dataset_{i + 1}_{dataset_name_clean}.zip"
 

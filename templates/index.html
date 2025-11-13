@@ -18,6 +18,12 @@
                     <h1>LLM-学术资料搜索智能体</h1>
                 </div>
                 <div class="header-actions">
+                    <button id="backBtn" class="btn btn-outline" style="display: none;" onclick="backFromPersonalized()">
+                        <i class="fas fa-arrow-left"></i> 返回
+                    </button>
+                    <button class="btn btn-outline" onclick="openPersonalized()">
+                        <i class="fas fa-magic"></i> 个性化助手
+                    </button>
                     <button class="btn btn-outline" onclick="showConfig()">
                         <i class="fas fa-cog"></i> 配置
                     </button>
@@ -38,9 +44,9 @@
         </header>
 
         <!-- 主要内容区域 -->
-        <main class="main-content">
+        <main class="main-content" id="mainGrid">
             <!-- 左侧：历史搜索面板 -->
-            <div class="content-left">
+            <div class="content-left" id="leftSidePanel">
                 <div class="history-panel">
                     <div class="history-header">
                         <h3><i class="fas fa-comments"></i> 对话历史</h3>
@@ -72,9 +78,9 @@
             </div>
             
             <!-- 右侧：搜索和结果区域 -->
-            <div class="content-right">
+            <div class="content-right" id="rightSidePanel">
             <!-- 搜索面板 -->
-            <div class="search-panel">
+            <div class="search-panel" id="searchPanel">
                 <div class="search-form">
                     <div class="form-group">
                         <label for="searchType">搜索类型</label>
@@ -86,7 +92,27 @@
                     <div class="form-group">
                         <label for="keywords" id="keywordsLabel">搜索关键词</label>
                         <input type="text" id="keywords" placeholder="输入搜索关键词，如：LLM推理优化、transformer optimization等" 
-                               value="LLM reasoning optimization inference acceleration">
+                               value="LLM">
+                    </div>
+                    <div class="form-group">
+                        <label for="timeRange">时间范围</label>
+                        <select id="timeRange">
+                            <option value="auto">自动识别 / 不限</option>
+                            <option value="1d">一天内</option>
+                            <option value="3d">三天内</option>
+                            <option value="7d">一周内</option>
+                            <option value="30d">一月内</option>
+                            <option value="365d">一年内</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sortBy">排序方式</label>
+                        <select id="sortBy">
+                            <option value="smart">综合排序</option>
+                            <option value="time">最新优先</option>
+                            <option value="clicks">点击次数</option>
+                            <option value="citations">引用次数</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="maxPapers" id="maxPapersLabel">数量</label>
@@ -157,6 +183,99 @@
                 </div>
                 <div class="papers-list" id="papersList">
                     <!-- 论文列表将在这里动态生成 -->
+                </div>
+            </div>
+
+            <!-- 个性化对话面板 -->
+            <div class="results-panel" id="personalChatPanel" style="display: none;">
+                <div class="results-header">
+                    <h3><i class="fas fa-magic"></i> 个性化助手</h3>
+                    <div class="results-actions">
+                        <button class="btn btn-outline" onclick="refreshUserMemory()" title="清空个性化记忆（自定义回复前缀、问答历史等）">
+                            <i class="fas fa-sync-alt"></i> 刷新记忆
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content" style="padding: 18px 20px;">
+                    <div style="display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start;">
+                        <!-- 左侧：文件操作与选择 -->
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-outline" onclick="openPersonalFilePicker()">
+                                    <i class="fas fa-folder-open"></i> 选择文件
+                                </button>
+                                <button class="btn btn-outline btn-small" onclick="clearPersonalFiles()">
+                                    <i class="fas fa-eraser"></i> 清空
+                                </button>
+                            </div>
+                            <div>
+                                <label style="font-size: 13px; color: #666;">已选择的文件</label>
+                                <div id="personalSelectedFiles" style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; align-items: center; background: rgba(102,126,234,0.08); border-radius: 8px; padding: 10px 12px;">
+                                    <span style="font-size: 12px; color: #999;">暂未选择文件</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 右侧：聊天区域 -->
+                        <div>
+                            <div id="personalChatMessages" class="chat-container" style="border: 1px solid var(--border-color); border-radius: 12px; height: 680px; overflow-y: auto; padding: 16px; background: #fff; margin-bottom: 16px; box-shadow: inset 0 1px 4px rgba(102,126,234,0.12);">
+                                <!-- 对话消息 -->
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <textarea id="personalChatInput" placeholder="输入你的问题..." style="flex: 1; padding: 12px 14px; border: 2px solid #e1e5e9; border-radius: 10px; font-size: 14px; min-height: 72px; resize: vertical;"></textarea>
+                                <button class="btn btn-primary" style="align-self: flex-end; padding: 12px 20px;" onclick="sendPersonalMessage()">
+                                    <i class="fas fa-paper-plane"></i> 发送
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 个性化助手文件选择模态框 -->
+            <div class="modal" id="personalFileModal" onclick="if (event.target === this) closePersonalFilePicker()">
+                <div class="modal-content">
+                    <div class="modal-header" style="justify-content: space-between;">
+                        <h3>选择对话文件</h3>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <button class="btn btn-outline btn-small" onclick="openPersonalFilePicker(true)">
+                                <i class="fas fa-sync"></i> 刷新
+                            </button>
+                            <button class="close-btn" onclick="closePersonalFilePicker()">&times;</button>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="max-height: 50vh; overflow-y: auto;">
+                        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:14px; align-items:flex-end;">
+                            <div style="display:flex; flex-direction:column; gap:6px; min-width:140px;">
+                                <label for="personalFileTypeFilter" style="font-size:12px; color:#666;">文件类型</label>
+                                <select id="personalFileTypeFilter" style="padding:6px 10px; border:2px solid #e1e5e9; border-radius:8px; font-size:13px; background:white; color:#333;">
+                                    <option value="all">全部类型</option>
+                                    <option value="paper">论文</option>
+                                    <option value="report">报告</option>
+                                    <option value="dataset">数据集</option>
+                                </select>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:6px; min-width:180px;">
+                                <label for="personalFileConversationFilter" style="font-size:12px; color:#666;">对话编号</label>
+                                <select id="personalFileConversationFilter" style="padding:6px 10px; border:2px solid #e1e5e9; border-radius:8px; font-size:13px; background:white; color:#333;">
+                                    <option value="">全部对话</option>
+                                </select>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:6px; min-width:160px;">
+                                <label for="personalFileDateFilter" style="font-size:12px; color:#666;">按日期</label>
+                                <input type="date" id="personalFileDateFilter" style="padding:6px 10px; border:2px solid #e1e5e9; border-radius:8px; font-size:13px; color:#333;">
+                            </div>
+                            <button class="btn btn-outline btn-small" id="personalFileFilterReset" style="margin-left:auto;">
+                                <i class="fas fa-undo"></i> 清空筛选
+                            </button>
+                        </div>
+                        <div id="personalFilesList" style="display: grid; gap: 10px;">
+                            <!-- 文件列表 -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline" onclick="closePersonalFilePicker()">取消</button>
+                        <button class="btn btn-primary" onclick="confirmPersonalFiles()">确认选择</button>
+                    </div>
                 </div>
             </div>
 
@@ -239,12 +358,30 @@
                     <button class="close-btn" onclick="hideFiles()">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <div class="files-filter" style="margin-bottom: 15px;">
-                        <label for="filesConversationFilter" style="display: block; margin-bottom: 8px; font-size: 14px; color: #666;">筛选对话：</label>
-                        <select id="filesConversationFilter" onchange="filterFilesByConversation()" style="width: 100%; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 13px; background: white; color: #333; cursor: pointer;">
-                            <option value="">全部文件</option>
-                            <!-- 对话选项将在这里动态生成 -->
-                        </select>
+                    <div class="files-filter" style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; align-items: flex-end;">
+                        <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px;">
+                            <label for="filesConversationFilter" style="font-size: 13px; color: #666;">筛选对话</label>
+                            <select id="filesConversationFilter" onchange="filterFilesByConversation()" style="width: 100%; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 13px; background: white; color: #333; cursor: pointer;">
+                                <option value="">全部文件</option>
+                                <!-- 对话选项将在这里动态生成 -->
+                            </select>
+                        </div>
+                        <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px;">
+                            <label for="filesTypeFilter" style="font-size: 13px; color: #666;">文件类型</label>
+                            <select id="filesTypeFilter" style="width: 100%; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 13px; background: white; color: #333; cursor: pointer;">
+                                <option value="all">全部类型</option>
+                                <option value="paper">论文</option>
+                                <option value="report">报告</option>
+                                <option value="dataset">数据集</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px;">
+                            <label for="filesDateFilter" style="font-size: 13px; color: #666;">生成日期</label>
+                            <input type="date" id="filesDateFilter" style="width: 100%; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 13px; color: #333;">
+                        </div>
+                        <button class="btn btn-outline btn-small" id="filesFilterReset" style="margin-left: auto;">
+                            <i class="fas fa-undo"></i> 清空筛选
+                        </button>
                     </div>
                     <!-- 批量操作工具栏 -->
                     <div class="files-toolbar" style="display:flex; align-items:center; justify-content: space-between; gap: 12px; margin: 8px 0 12px 0;">
@@ -363,6 +500,9 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <!-- Markdown 渲染与安全清理 -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
     <script src="/static/js/app.js"></script>
 </body>
 </html>
