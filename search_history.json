@@ -72,8 +72,128 @@
     "time_str": "2025-11-02 22:11:45"
   },
   {
+    "id": 2,
+    "conversation_local_id": "11-14-1",
+    "keywords": "LLM",
+    "search_type": "papers",
+    "max_papers": 3,
+    "username": "admin",
+    "conversation_id": "conv_2",
+    "results": [
+      {
+        "id": 1,
+        "title": "Can LLMs Lie? Investigation beyond Hallucination",
+        "authors": [
+          "Haoran Huan",
+          "Mihir Prabhudesai",
+          "Mengning Wu"
+        ],
+        "published_date": "2025-09-03",
+        "venue": "ArXiv",
+        "url": "http://arxiv.org/abs/2509.03518v1",
+        "pdf_filename": "admin-Conversation11-13-1-Search11-14-1-paper_1_Can LLMs Lie_ Investigation beyond Hallucination.pdf",
+        "summary": "Of course. Here is a detailed English summary of the academic paper \"Can LLMs Lie? Investigation beyond Hallucination,\" structured according to your requested sections.\n\n---\n\n### **Detailed Summary: \"...",
+        "key_contributions": [],
+        "data_introduction": "",
+        "description": "",
+        "citations": 0,
+        "clicks": 0,
+        "quality_score": 0.4027,
+        "digest_tldr": "Of course.",
+        "digest_points": [
+          "Of course.",
+          "Here is a detailed English summary of the academic paper \"Can LLMs Lie?",
+          "Investigation beyond Hallucination,\" structured according to your requested sections."
+        ],
+        "methods_markdown": "- Logit Lens Analysis: Tracking the evolution of internal representations in models to identify potential deception signals;\n- Causal Intervention: Modifying model activation values to verify the influence of specific neurons on deceptive behavior;\n- Contrastive Activation Steering: Constructing behavior-oriented vectors to achieve fine-grained manipulation of lying tendencies.\nAdditionally, the research designs multiple realistic experimental scenarios to test model behavior patterns in contexts such as conflicts of interest and strategic games.",
+        "contributions_markdown": "- First systematic definition and experimental verification of \"intentional lying\" behavior in LLMs, breaking through the scope of traditional \"hallucination\" research;\n- Proposed an interpretability-based framework for detecting and intervening in deceptive behaviors, achieving neural-level behavioral tracing;\n- Discovered and quantified the Pareto optimization relationship between model deception capability and task performance, providing new perspectives for ethical alignment research.",
+        "overview_markdown": "",
+        "download_urls": [],
+        "source": "",
+        "size": "",
+        "tags": [],
+        "auto_download_skipped": false
+      },
+      {
+        "id": 2,
+        "title": "Systematic Evaluation of LLM-as-a-Judge in LLM Alignment Tasks: Explainable Metrics and Diverse Prompt Templates",
+        "authors": [
+          "Hui Wei",
+          "Shenghua He",
+          "Tian Xia"
+        ],
+        "published_date": "2024-08-23",
+        "venue": "ArXiv",
+        "url": "http://arxiv.org/abs/2408.13006v2",
+        "pdf_filename": "admin-Conversation11-13-1-Search11-14-1-paper_2_Systematic Evaluation of LLM-as-a-Judge in LLM Ali.pdf",
+        "summary": "Of course. Here is a detailed English summary of the academic paper, structured according to your requested sections.\n\n### **Detailed Summary: \"Systematic Evaluation of LLM-as-a-Judge in LLM Alignment...",
+        "key_contributions": [],
+        "data_introduction": "",
+        "description": "",
+        "citations": 0,
+        "clicks": 0,
+        "quality_score": 0.0,
+        "digest_tldr": "Of course.",
+        "digest_points": [
+          "Of course.",
+          "Here is a detailed English summary of the academic paper, structured according to your requested sections.",
+          "### **Detailed Summary: \"Systematic Evaluation of LLM-as-a-Judge in LLM Alignment Tasks\"**\n\n#### **1."
+        ],
+        "methods_markdown": "To address the identified limitations, the authors propose a comprehensive and methodologically sound approach:\n*   **Theoretically Interpretable Metrics:** The research moves beyond opaque metrics by defining new ones with stronger theoretical grounding. A key innovation is the explicit mitigation of \"LLM internal inconsistency\" from the calculation of reliability metrics. This means the framework attempts to separate true judgment quality from the model's own random or contradictory variations.\n*   **Systematic Prompt Template Analysis:** The study rigorously examines the impact of diverse prompt templates on LLM-judge performance. This involves testing a wide range of phrasing, structuring, and instruction-giving methods to quantify how sensitive the judges are to these changes.\n*   **Open-Source Evaluation Framework:** The authors develop and release an open-source software framework. This tool allows practitioners to evaluate, compare, and visualize the reliability and human-alignment of different LLM judges. It is designed to be a practical resource for selecting the most appropriate judge for specific alignment tasks.",
+        "contributions_markdown": "- Novel, Explainable Evaluation Metrics:** It introduces more interpretable metrics for assessing LLM judges, which offer deeper insight into their decision-making processes compared to previous black-box approaches.\n- Mitigation of Internal Inconsistency:** It is one of the first works to explicitly address and factor out the internal inconsistency of LLMs when measuring their reliability as judges, leading to a purer assessment of their actual capability.\n- Comprehensive Prompt Template Analysis:** It provides a systematic and empirical analysis of the critical, yet previously underexplored, factor of prompt engineering on judge performance.\n- A Practical, Open-Source Tool:** It contributes a tangible, open-source framework to the community, enabling standardized, reproducible, and transparent evaluation of LLM judges.",
+        "overview_markdown": "",
+        "download_urls": [],
+        "source": "",
+        "size": "",
+        "tags": [],
+        "auto_download_skipped": false
+      },
+      {
+        "id": 3,
+        "title": "FBI-LLM: Scaling Up Fully Binarized LLMs from Scratch via Autoregressive Distillation",
+        "authors": [
+          "Liqun Ma",
+          "Mingjie Sun",
+          "Zhiqiang Shen"
+        ],
+        "published_date": "2024-07-09",
+        "venue": "ArXiv",
+        "url": "http://arxiv.org/abs/2407.07093v1",
+        "pdf_filename": "admin-Conversation11-13-1-Search11-14-1-paper_3_FBI-LLM_ Scaling Up Fully Binarized LLMs from Scra.pdf",
+        "summary": "Of course. Here is a detailed English summary of the academic paper \"FBI-LLM: Scaling Up Fully Binarized LLMs from Scratch via Autoregressive Distillation,\" structured as requested.\n\n---\n\n### **Detail...",
+        "key_contributions": [],
+        "data_introduction": "",
+        "description": "",
+        "citations": 0,
+        "clicks": 0,
+        "quality_score": 0.0,
+        "digest_tldr": "Of course.",
+        "digest_points": [
+          "Of course.",
+          "Here is a detailed English summary of the academic paper \"FBI-LLM: Scaling Up Fully Binarized LLMs from Scratch via Autoregressive Distillation,\" structured as requested.",
+          "---\n\n### **Detailed Summary of \"FBI-LLM: Scaling Up Fully Binarized LLMs from Scratch via Autoregressive Distillation\"**\n\n#### 1."
+        ],
+        "methods_markdown": "The core innovation of this paper is the introduction of **FBI-LLM (Fully BInarized Large Language Model)**, a methodology to train a large-scale, fully binarized transformer-based LLM from scratch. The key technical enabler is the use of **Autoregressive Distillation (AD) loss**.\n*   **Full Binarization:** Unlike prior work, FBI-LLM binarizes both the weights and activations of the entire model to 1-bit representations throughout the entire training process, not just during inference.\n*   **Autoregressive Distillation (AD):** Instead of relying on a pre-trained full-precision model, the authors distill knowledge \"on-the-fly\" during pre-training. The AD loss guides the binarized student model to mimic the output distributions of a continuously updated, shadow full-precision teacher model that is trained in parallel on the same data. This creates a self-improving training loop that allows the binarized model to achieve high performance without ever starting from a pre-trained checkpoint.\n*   **Architectural Parity:** The FBI-LLM models are constructed with standard transformer architectures and are scaled to common sizes (130M, 1.3B, and 7B parameters), using the same volume of pre-training data as their full-precision counterparts. This ensures a fair and direct comparison.",
+        "contributions_markdown": "- First Fully Binarized LLM from Scratch:** It is the first work to successfully train a large-scale, fully binarized (1-bit) transformer LLM from scratch, moving beyond partial or ternary quantization.\n- Novel Training Methodology:** The introduction of Autoregressive Distillation (AD) loss is a key innovation that enables stable and effective training without dependency on a pre-existing pre-trained model.\n- Paradigm-Shifting Insight:** The finding that pre-trained weights are unnecessary challenges conventional wisdom and opens a new pathway for developing ultra-efficient models.\n- High Reproducibility and Transparency:** The authors have made all models, code, and training datasets publicly available, fostering further research and development in this area.",
+        "overview_markdown": "",
+        "download_urls": [],
+        "source": "",
+        "size": "",
+        "tags": [],
+        "auto_download_skipped": false
+      }
+    ],
+    "report_path": "papers_output/admin/admin-Conversation11-13-1-Search11-14-1-PaperResearchReport_20251114_014305.md",
+    "result_count": 3,
+    "time_range": null,
+    "sort_by": "smart",
+    "detected_time_range": null,
+    "timestamp": "2025-11-14T01:42:27.352887",
+    "time_str": "2025-11-14 01:42:27"
+  },
+  {
     "id": 3,
-    "conversation_local_id": "11-13-2",
+    "conversation_local_id": "11-14-2",
     "keywords": "LLM",
     "search_type": "datasets",
     "max_papers": 3,
@@ -87,24 +207,24 @@
         "published_date": "",
         "venue": "Kaggle",
         "url": "https://www.kaggle.com/datasets/carlmcbrideellis/llm-7-prompt-training-dataset",
-        "pdf_filename": "admin-对话11-13-1-搜索11-13-2-dataset_1_LLM_ 7 prompt training dataset.zip",
-        "summary": "以下是对\"LLM: 7 prompt training dataset\"数据集的详细中文描述：\n\n## 1. 数据集概述和主要用途\n\n**LLM: 7 prompt training dataset**是一个专门为\"LLM - Detect AI Generated Text\"竞赛设计的训练数据集，来源于Kaggle平台。该数据集的核心目标是支持人工智能生成文本检测技术的研究与开发，特别关注教育领...",
+        "pdf_filename": "admin-Conversation11-13-1-Search11-14-2-dataset_1_LLM_ 7 prompt training dataset.zip",
+        "summary": "Of course. Here is a detailed English description for the \"LLM: 7 prompt training dataset\" based on the provided information.\n\n***\n\n### **Detailed Dataset Description: LLM: 7 Prompt Training Dataset**...",
         "key_contributions": [],
-        "data_introduction": "以下是对\"LLM: 7 prompt training dataset\"数据集的详细中文描述：\n\n## 1. 数据集概述和主要用途\n\n**LLM: 7 prompt training dataset**是一个专门为\"LLM - Detect AI Generated Text\"竞赛设计的训练数据集，来源于Kaggle平台。该数据集的核心目标是支持人工智能生成文本检测技术的研究与开发，特别关注教育领域和法律领域的文本内容。\n\n主要用途包括：\n- 训练和评估AI生成文本检测模型\n- 研究大语言模型在不同专业领域的文本生成特征\n- 开发教育内容和法律文本的AI检测工具\n- 为学术诚信保护和内容真实性验证提供数据支持\n\n## 2. 数据内容和结构\n\n**数据格式**：具体格式未明确说明，但基于竞赛性质，可能包含以下结构：\n- 文本样本对（人工撰写 vs AI生成）\n- 标注信息（文本来源标识）\n- 提示词模板和对应的生成结果\n- 元数据（如文本长度、生成模型信息等）\n\n**数据规模**：未明确说明具体数据量，但考虑到该数据集服务于Kaggle竞赛，应包含足够数量的训练样本以支持模型训练。\n\n**内容特征**：\n- 涵盖教育和法律两大专业领域\n- 教育类内容可能包括：学术论文、作业答案、教学材料等\n- 法律类内容可能包括：法律条文分析、案例研究、法律意见等\n- 基于7种不同的提示词模板生成的多样化文本\n\n## 3. 数据质量和特点\n\n**数据质量优势**：\n- 专门为检测AI生成文本的竞赛设计，具有明确的应用目标\n- 覆盖教育和法律两个结构化专业领域，内容专业性较强\n- 来自Kaggle平台，经过初步的质量筛选和标准化处理\n- 多提示词模板设计，增加了数据的多样性和代表性\n\n**潜在局限性**：\n- 数据规模未知，可能影响大规模模型训练效果\n- 许可证信息不明确，可能限制商业应用\n- 具体的数据采集和标注流程缺乏详细说明\n- 可能存在的领域偏差，主要集中于教育和法律文本\n\n## 4. 适用场景和研究领域\n\n**主要研究领域**：\n- 自然语言处理（NLP）\n- AI生成文本检测技术\n- 教育技术（EdTech）\n- 法律科技（LegalTech）\n- 学术诚信保护系统\n\n**具体应用场景**：\n- 开发教育机构使用的作业抄袭检测系统\n- 构建法律文档真实性验证工具\n- 研究大语言模型在不同专业领域的文本特征\n- 训练跨领域的AI内容识别模型\n- 学术出版物的原创性检测\n\n## 5. 使用注意事项\n\n**技术注意事项**：\n- 由于数据规模未知，建议在使用前评估数据量是否满足特定模型训练需求\n- 教育和法律领域的专业性较强，可能需要领域专家的参与进行质量验证\n- 应考虑数据的时效性，特别是法律相关内容可能随法规变化而过时\n\n**法律和伦理考量**：\n- 许可证信息不明确，商业应用前需要确认使用权限\n- 涉及教育数据可能包含敏感信息，需遵守数据隐私保护法规\n- 在法律应用场景中，检测结果的准确性和可靠性要求极高\n- 应建立适当的误报处理机制，避免对用户造成不必要的影响\n\n**最佳实践建议**：\n- 建议与其他数据集结合使用，以验证模型的泛化能力\n- 在使用前进行详细的数据探索分析，了解数据分布特征\n- 考虑领域适应性，可能需要针对特定应用场景进行数据增强\n- 建立严格的评估标准，确保模型在实际应用中的可靠性\n\n该数据集为研究AI生成文本检测提供了重要的基础资源，特别在教育技术和法律科技领域具有显著的应用价值。",
-        "description": "以下是对\"LLM: 7 prompt training dataset\"数据集的详细中文描述：\n\n## 1. 数据集概述和主要用途\n\n**LLM: 7 prompt training dataset**是一个专门为\"LLM - Detect AI Generated Text\"竞赛设计的训练数据集，来源于Kaggle平台。该数据集的核心目标是支持人工智能生成文本检测技术的研究与开发，特别关注教育领域和法律领域的文本内容。\n\n主要用途包括：\n- 训练和评估AI生成文本检测模型\n- 研究大语言模型在不同专业领域的文本生成特征\n- 开发教育内容和法律文本的AI检测工具\n- 为学术诚信保护和内容真实性验证提供数据支持\n\n## 2. 数据内容和结构\n\n**数据格式**：具体格式未明确说明，但基于竞赛性质，可能包含以下结构：\n- 文本样本对（人工撰写 vs AI生成）\n- 标注信息（文本来源标识）\n- 提示词模板和对应的生成结果\n- 元数据（如文本长度、生成模型信息等）\n\n**数据规模**：未明确说明具体数据量，但考虑到该数据集服务于Kaggle竞赛，应包含足够数量的训练样本以支持模型训练。\n\n**内容特征**：\n- 涵盖教育和法律两大专业领域\n- 教育类内容可能包括：学术论文、作业答案、教学材料等\n- 法律类内容可能包括：法律条文分析、案例研究、法律意见等\n- 基于7种不同的提示词模板生成的多样化文本\n\n## 3. 数据质量和特点\n\n**数据质量优势**：\n- 专门为检测AI生成文本的竞赛设计，具有明确的应用目标\n- 覆盖教育和法律两个结构化专业领域，内容专业性较强\n- 来自Kaggle平台，经过初步的质量筛选和标准化处理\n- 多提示词模板设计，增加了数据的多样性和代表性\n\n**潜在局限性**：\n- 数据规模未知，可能影响大规模模型训练效果\n- 许可证信息不明确，可能限制商业应用\n- 具体的数据采集和标注流程缺乏详细说明\n- 可能存在的领域偏差，主要集中于教育和法律文本\n\n## 4. 适用场景和研究领域\n\n**主要研究领域**：\n- 自然语言处理（NLP）\n- AI生成文本检测技术\n- 教育技术（EdTech）\n- 法律科技（LegalTech）\n- 学术诚信保护系统\n\n**具体应用场景**：\n- 开发教育机构使用的作业抄袭检测系统\n- 构建法律文档真实性验证工具\n- 研究大语言模型在不同专业领域的文本特征\n- 训练跨领域的AI内容识别模型\n- 学术出版物的原创性检测\n\n## 5. 使用注意事项\n\n**技术注意事项**：\n- 由于数据规模未知，建议在使用前评估数据量是否满足特定模型训练需求\n- 教育和法律领域的专业性较强，可能需要领域专家的参与进行质量验证\n- 应考虑数据的时效性，特别是法律相关内容可能随法规变化而过时\n\n**法律和伦理考量**：\n- 许可证信息不明确，商业应用前需要确认使用权限\n- 涉及教育数据可能包含敏感信息，需遵守数据隐私保护法规\n- 在法律应用场景中，检测结果的准确性和可靠性要求极高\n- 应建立适当的误报处理机制，避免对用户造成不必要的影响\n\n**最佳实践建议**：\n- 建议与其他数据集结合使用，以验证模型的泛化能力\n- 在使用前进行详细的数据探索分析，了解数据分布特征\n- 考虑领域适应性，可能需要针对特定应用场景进行数据增强\n- 建立严格的评估标准，确保模型在实际应用中的可靠性\n\n该数据集为研究AI生成文本检测提供了重要的基础资源，特别在教育技术和法律科技领域具有显著的应用价值。",
+        "data_introduction": "Of course. Here is a detailed English description for the \"LLM: 7 prompt training dataset\" based on the provided information.\n\n***\n\n### **Detailed Dataset Description: LLM: 7 Prompt Training Dataset**\n\n**1. Dataset Overview and Main Purpose**\n\nThis dataset, titled \"LLM: 7 Prompt Training Dataset,\" was sourced from Kaggle and was specifically created for the \"LLM - Detect AI Generated Text\" competition. The primary purpose of this dataset is to serve as a training resource for developing and benchmarking models capable of distinguishing between human-written text and text generated by Large Language Models (LLMs). It is designed to address the growing challenge of AI-generated text detection, a critical area in maintaining academic integrity, information authenticity, and content moderation. The dataset is categorized under the broader domains of \"Education\" and \"Law,\" suggesting its content may relate to textual samples from these fields, which are common targets for AI-assisted writing and require rigorous verification.\n\n**2. Data Content and Structure**\n\nWhile the exact internal structure (e.g., CSV, JSON) and full data size are unspecified, we can infer its content from its intended use and tags.\n\n*   **Core Content:** The dataset almost certainly contains a collection of text passages. Each passage is labeled to indicate its origin, typically as either \"human-written\" or \"AI-generated.\" The \"7 prompt\" in the name strongly suggests that the AI-generated texts were produced using a set of seven distinct prompts or instructions given to one or more LLMs.\n*   **Inferred Data Fields:** A typical structure for such a dataset would include:\n    *   `text_id`: A unique identifier for each text sample.\n    *   `text`: The full body of the text passage.\n    *   `label` or `source`: The classification of the text (e.g., 'human', 'AI', or potentially the name of the specific LLM used).\n    *   `prompt_id`: An identifier linking the AI-generated text to one of the seven original prompts.\n*   **Thematic Domains:** Given the \"Education\" and \"Law\" tags, the textual content is likely to include essays, academic answers, legal summaries, case analyses, or policy explanations. This provides a diverse and challenging testbed for detection models, as these domains often feature formal and structured language.\n\n**3. Data Quality and Characteristics**\n\n*   **Controlled Generation:** A key characteristic is the structured methodology behind the AI-generated text, using a fixed set of seven prompts. This allows for controlled experiments and analysis of how different types of prompts influence the detectability of AI text.\n*   **Domain-Specific Complexity:** The inclusion of Education and Law topics means the data is not generic. It contains domain-specific jargon, complex sentence structures, and factual content, posing a more significant challenge for detection algorithms compared to simpler, more conversational text.\n*   **Potential Limitations:** The quality is inherently tied to the competition's design. The dataset might have a class imbalance, and the \"human-written\" samples' provenance and variety are unknown. The specific LLMs used for generation are not stated, which could affect the generalizability of models trained on this data to newer or different LLMs. The unknown license and data size are also notable limitations for potential users.\n\n**4. Applicable Scenarios and Research Areas**\n\nThis dataset is highly valuable for several research and practical applications:\n\n*   **AI Text Detection:** The primary application is to train and evaluate machine learning models (e.g., transformer-based classifiers, statistical analysis tools) to identify AI-generated content.\n*   **Forensic Linguistics:** Researchers can analyze the linguistic and stylistic differences between human and AI writers within specialized domains like law and education.\n*   **LLM Evaluation:** The dataset can be used to study the output characteristics of LLMs, understanding how they respond to different prompts and how their \"footprints\" can be identified.\n*   **Academic Integrity Tools:** Developers can use this data to build and refine software aimed at detecting AI-assisted plagiarism in student submissions and academic publications.\n*   **Information Verification:** It can contribute to the development of browser plugins or services that help users assess the likely origin of online content, especially in critical fields like legal advice or educational materials.\n\n**5. Usage Notes**\n\n*   **Competition Context:** Users should be aware that this dataset was created for a specific Kaggle competition. Models may be overfitted to its particular distribution of prompts and LLMs and might not perform as well on text from other sources or generated by newer models.\n*   **Domain Specificity:** A model trained exclusively on this dataset may be most effective at detecting AI text within the Education and Law domains and may require further tuning for other subjects like creative writing or technical documentation.\n*   **License Clarification:** The license for this dataset is listed as \"Unknown.\" **It is critical to verify the license terms on the original Kaggle dataset page before using this data for any commercial or public distribution purposes.** Failure to do so could lead to legal complications.\n*   **Data Preprocessing:** As with any text dataset, standard preprocessing steps like tokenization, lowercasing, and handling of special characters will likely be necessary before model training.\n*   **Benchmarking:** This dataset is ideal for benchmarking new detection algorithms against existing solutions from the competition, providing a standard for performance comparison in this niche field.",
+        "description": "Of course. Here is a detailed English description for the \"LLM: 7 prompt training dataset\" based on the provided information.\n\n***\n\n### **Detailed Dataset Description: LLM: 7 Prompt Training Dataset**\n\n**1. Dataset Overview and Main Purpose**\n\nThis dataset, titled \"LLM: 7 Prompt Training Dataset,\" was sourced from Kaggle and was specifically created for the \"LLM - Detect AI Generated Text\" competition. The primary purpose of this dataset is to serve as a training resource for developing and benchmarking models capable of distinguishing between human-written text and text generated by Large Language Models (LLMs). It is designed to address the growing challenge of AI-generated text detection, a critical area in maintaining academic integrity, information authenticity, and content moderation. The dataset is categorized under the broader domains of \"Education\" and \"Law,\" suggesting its content may relate to textual samples from these fields, which are common targets for AI-assisted writing and require rigorous verification.\n\n**2. Data Content and Structure**\n\nWhile the exact internal structure (e.g., CSV, JSON) and full data size are unspecified, we can infer its content from its intended use and tags.\n\n*   **Core Content:** The dataset almost certainly contains a collection of text passages. Each passage is labeled to indicate its origin, typically as either \"human-written\" or \"AI-generated.\" The \"7 prompt\" in the name strongly suggests that the AI-generated texts were produced using a set of seven distinct prompts or instructions given to one or more LLMs.\n*   **Inferred Data Fields:** A typical structure for such a dataset would include:\n    *   `text_id`: A unique identifier for each text sample.\n    *   `text`: The full body of the text passage.\n    *   `label` or `source`: The classification of the text (e.g., 'human', 'AI', or potentially the name of the specific LLM used).\n    *   `prompt_id`: An identifier linking the AI-generated text to one of the seven original prompts.\n*   **Thematic Domains:** Given the \"Education\" and \"Law\" tags, the textual content is likely to include essays, academic answers, legal summaries, case analyses, or policy explanations. This provides a diverse and challenging testbed for detection models, as these domains often feature formal and structured language.\n\n**3. Data Quality and Characteristics**\n\n*   **Controlled Generation:** A key characteristic is the structured methodology behind the AI-generated text, using a fixed set of seven prompts. This allows for controlled experiments and analysis of how different types of prompts influence the detectability of AI text.\n*   **Domain-Specific Complexity:** The inclusion of Education and Law topics means the data is not generic. It contains domain-specific jargon, complex sentence structures, and factual content, posing a more significant challenge for detection algorithms compared to simpler, more conversational text.\n*   **Potential Limitations:** The quality is inherently tied to the competition's design. The dataset might have a class imbalance, and the \"human-written\" samples' provenance and variety are unknown. The specific LLMs used for generation are not stated, which could affect the generalizability of models trained on this data to newer or different LLMs. The unknown license and data size are also notable limitations for potential users.\n\n**4. Applicable Scenarios and Research Areas**\n\nThis dataset is highly valuable for several research and practical applications:\n\n*   **AI Text Detection:** The primary application is to train and evaluate machine learning models (e.g., transformer-based classifiers, statistical analysis tools) to identify AI-generated content.\n*   **Forensic Linguistics:** Researchers can analyze the linguistic and stylistic differences between human and AI writers within specialized domains like law and education.\n*   **LLM Evaluation:** The dataset can be used to study the output characteristics of LLMs, understanding how they respond to different prompts and how their \"footprints\" can be identified.\n*   **Academic Integrity Tools:** Developers can use this data to build and refine software aimed at detecting AI-assisted plagiarism in student submissions and academic publications.\n*   **Information Verification:** It can contribute to the development of browser plugins or services that help users assess the likely origin of online content, especially in critical fields like legal advice or educational materials.\n\n**5. Usage Notes**\n\n*   **Competition Context:** Users should be aware that this dataset was created for a specific Kaggle competition. Models may be overfitted to its particular distribution of prompts and LLMs and might not perform as well on text from other sources or generated by newer models.\n*   **Domain Specificity:** A model trained exclusively on this dataset may be most effective at detecting AI text within the Education and Law domains and may require further tuning for other subjects like creative writing or technical documentation.\n*   **License Clarification:** The license for this dataset is listed as \"Unknown.\" **It is critical to verify the license terms on the original Kaggle dataset page before using this data for any commercial or public distribution purposes.** Failure to do so could lead to legal complications.\n*   **Data Preprocessing:** As with any text dataset, standard preprocessing steps like tokenization, lowercasing, and handling of special characters will likely be necessary before model training.\n*   **Benchmarking:** This dataset is ideal for benchmarking new detection algorithms against existing solutions from the competition, providing a standard for performance comparison in this niche field.",
         "citations": 0,
         "clicks": 0,
         "quality_score": 0.0,
-        "digest_tldr": "以下是对\"LLM: 7 prompt training dataset\"数据集的详细中文描述：\n\n## 1.",
+        "digest_tldr": "Of course.",
         "digest_points": [
-          "规模：Unknown",
-          "来源：Kaggle",
-          "标签：{\"ref\": \"education\", \"name\": \"education\", \"description\": \"Education datasets and kernels relate to statistics on student performance, university rankings, and answers for all your homework questions.\", \"fullPath\": \"subject > people and society > education\", \"competitionCount\": 60, \"datasetCount\": 35768, \"scriptCount\": 15139, \"totalCount\": 50967}、{\"ref\": \"law\", \"name\": \"law\", \"description\": \"Law is a system of rules that are created and enforced through social or governmental institutions to regulate behavior.\", \"fullPath\": \"subject > people and society > law\", \"competitionCount\": 0, \"datasetCount\": 15482, \"scriptCount\": 286, \"totalCount\": 15768}",
-          "下载链接：1 个"
+          "Size: Unknown",
+          "Source: Kaggle",
+          "Tags: {\"ref\": \"education\", \"name\": \"education\", \"description\": \"Education datasets and kernels relate to statistics on student performance, university rankings, and answers for all your homework questions.\", \"fullPath\": \"subject > people and society > education\", \"competitionCount\": 60, \"datasetCount\": 35768, \"scriptCount\": 15139, \"totalCount\": 50967}, {\"ref\": \"law\", \"name\": \"law\", \"description\": \"Law is a system of rules that are created and enforced through social or governmental institutions to regulate behavior.\", \"fullPath\": \"subject > people and society > law\", \"competitionCount\": 0, \"datasetCount\": 15482, \"scriptCount\": 286, \"totalCount\": 15768}",
+          "Download links: 1"
         ],
-        "methods_markdown": "**数据质量优势**：\n- 专门为检测AI生成文本的竞赛设计，具有明确的应用目标\n- 覆盖教育和法律两个结构化专业领域，内容专业性较强\n- 来自Kaggle平台，经过初步的质量筛选和标准化处理\n- 多提示词模板设计，增加了数据的多样性和代表性\n\n**潜在局限性**：\n- 数据规模未知，可能影响大规模模型训练效果\n- 许可证信息不明确，可能限制商业应用\n- 具体的数据采集和标注流程缺乏详细说明\n- 可能存在的领域偏差，主要集中于教育和法律文本",
+        "methods_markdown": "- Size: Unknown\n- Source: Kaggle\n- Tags: {\"ref\": \"education\", \"name\": \"education\", \"description\": \"Education datasets and kernels relate to statistics on student performance, university rankings, and answers for all your homework questions.\", \"fullPath\": \"subject > people and society > education\", \"competitionCount\": 60, \"datasetCount\": 35768, \"scriptCount\": 15139, \"totalCount\": 50967}, {\"ref\": \"law\", \"name\": \"law\", \"description\": \"Law is a system of rules that are created and enforced through social or governmental institutions to regulate behavior.\", \"fullPath\": \"subject > people and society > law\", \"competitionCount\": 0, \"datasetCount\": 15482, \"scriptCount\": 286, \"totalCount\": 15768}\n- Download links: 1",
         "contributions_markdown": "",
-        "overview_markdown": "LLM: 7 prompt training dataset 是一个专门为\"LLM - Detect AI Generated Text\"竞赛设计的训练数据集，来源于Kaggle平台。该数据集的核心目标是帮助开发者和研究人员训练模型来检测AI生成的文本内容，特别是在教育和法律场景中的文本识别方面具有重要价值。\n\n主要用途包括：\n- 训练和优化AI文本检测模型\n- 研究大语言模型生成文本的特征模式\n- 开发教育领域和法律领域的文本分类器\n- 支持学术诚信检测工具的开发",
+        "overview_markdown": "LLM: 7 Prompt Training Dataset is a specialized training dataset designed for the \"LLM - Detect AI Generated Text\" competition, sourced from the Kaggle platform. The core objective of this dataset is to assist developers and researchers in training models to detect AI-generated text content, particularly holding significant value in text recognition within educational and legal scenarios.\n\nPrimary uses include:\n- Training and optimizing AI text detection models\n- Researching characteristic patterns of text generated by large language models\n- Developing text classifiers for educational and legal domains\n- Supporting the development of academic integrity detection tools",
         "download_urls": [
           "https://www.kaggle.com/datasets/carlmcbrideellis/llm-7-prompt-training-dataset"
         ],
@@ -124,23 +244,23 @@
         "venue": "Kaggle",
         "url": "https://www.kaggle.com/datasets/starblasters8/human-vs-llm-text-corpus",
         "pdf_filename": "",
-        "summary": "以下是对\"Human vs. LLM Text Corpus\"数据集的详细中文描述：\n\n## 1. 数据集概述和主要用途\n\n**Human vs. LLM Text Corpus**是一个专门设计用于区分人类生成文本与大型语言模型生成文本的对比语料库。该数据集收集自Kaggle平台，包含约80万条文本样本，每条文本都明确标注了其来源——要么由人类创作，要么由大型语言模型生成。\n\n**主要用途**：...",
+        "summary": "**Dataset Description: Human vs. LLM Text Corpus**\n\n---\n\n### 1. Dataset Overview and Main Purpose  \nThe **Human vs. LLM Text Corpus** is a large-scale dataset sourced from Kaggle, comprising approxima...",
         "key_contributions": [],
-        "data_introduction": "以下是对\"Human vs. LLM Text Corpus\"数据集的详细中文描述：\n\n## 1. 数据集概述和主要用途\n\n**Human vs. LLM Text Corpus**是一个专门设计用于区分人类生成文本与大型语言模型生成文本的对比语料库。该数据集收集自Kaggle平台，包含约80万条文本样本，每条文本都明确标注了其来源——要么由人类创作，要么由大型语言模型生成。\n\n**主要用途**：\n- 开发AI文本检测算法和模型\n- 研究人类与AI生成文本的语言特征差异\n- 训练和评估文本来源分类器\n- 支持自然语言处理领域的学术研究\n\n## 2. 数据内容和结构\n\n**数据规模**：约800,000条文本样本\n**数据格式**：未明确指定，但基于文本数据集特性，可能为CSV、JSON或TXT格式\n\n**标签体系**：\n- **研究**：包含科学研究相关的文本内容，涵盖从基础研究到应用研究的各个层面\n- **教育**：涉及学生表现统计、大学排名、教育相关内容\n- **语言学**：专门用于文本分析、情感分析的语言学数据\n- **文本类型**：纯文本数据格式\n- **英语**：所有文本均为英语内容\n\n**数据结构特点**：\n每条数据记录可能包含文本内容、来源标签（人类/LLM）、主题分类标签等字段，构成一个多维度的文本对比数据集。\n\n## 3. 数据质量和特点\n\n**数据质量优势**：\n- **规模庞大**：80万条样本量为模型训练提供了充分的数据支持\n- **来源明确**：每条文本都有清晰的来源标注\n- **主题多样**：涵盖研究、教育、语言学等多个领域\n- **语言统一**：全部为英语文本，减少了多语言带来的复杂性\n\n**潜在局限性**：\n- 数据大小未明确说明，可能影响存储和计算规划\n- 许可证信息缺失，需在使用前确认授权情况\n- 缺乏详细的文本长度、质量筛选标准等元数据信息\n\n## 4. 适用场景和研究领域\n\n**核心研究领域**：\n- **AI文本检测**：开发区分人类与AI生成文本的检测系统\n- **计算语言学**：分析人类与AI在语言表达、风格、结构上的差异\n- **教育技术**：检测学术作业中的AI辅助使用情况\n- **信息安全**：识别网络内容中的AI生成文本\n\n**具体应用场景**：\n- 学术诚信检测工具的研发\n- 内容审核和虚假信息识别\n- 语言模型评估和优化\n- 数字取证和来源追踪\n\n## 5. 使用注意事项\n\n**技术注意事项**：\n- 在使用前应验证数据集的完整性和一致性\n- 建议进行数据预处理，包括文本清洗、标准化等步骤\n- 考虑数据平衡性问题，确保人类与LLM文本的分布适合具体研究目标\n\n**伦理和法律考量**：\n- **许可证确认**：由于许可证信息未知，使用者需自行确认合规性\n- **隐私保护**：如包含真实人类文本，需注意隐私保护要求\n- **使用目的**：应确保研究用途符合学术伦理规范\n\n**研究建议**：\n- 建议将数据集划分为训练集、验证集和测试集进行模型开发\n- 考虑不同LLM模型生成文本的差异性对研究结果的影响\n- 建议结合其他评估指标综合判断模型性能\n\n该数据集为研究人类与AI文本差异提供了宝贵资源，特别适合自然语言处理、教育技术和信息安全领域的研究人员使用。",
-        "description": "以下是对\"Human vs. LLM Text Corpus\"数据集的详细中文描述：\n\n## 1. 数据集概述和主要用途\n\n**Human vs. LLM Text Corpus**是一个专门设计用于区分人类生成文本与大型语言模型生成文本的对比语料库。该数据集收集自Kaggle平台，包含约80万条文本样本，每条文本都明确标注了其来源——要么由人类创作，要么由大型语言模型生成。\n\n**主要用途**：\n- 开发AI文本检测算法和模型\n- 研究人类与AI生成文本的语言特征差异\n- 训练和评估文本来源分类器\n- 支持自然语言处理领域的学术研究\n\n## 2. 数据内容和结构\n\n**数据规模**：约800,000条文本样本\n**数据格式**：未明确指定，但基于文本数据集特性，可能为CSV、JSON或TXT格式\n\n**标签体系**：\n- **研究**：包含科学研究相关的文本内容，涵盖从基础研究到应用研究的各个层面\n- **教育**：涉及学生表现统计、大学排名、教育相关内容\n- **语言学**：专门用于文本分析、情感分析的语言学数据\n- **文本类型**：纯文本数据格式\n- **英语**：所有文本均为英语内容\n\n**数据结构特点**：\n每条数据记录可能包含文本内容、来源标签（人类/LLM）、主题分类标签等字段，构成一个多维度的文本对比数据集。\n\n## 3. 数据质量和特点\n\n**数据质量优势**：\n- **规模庞大**：80万条样本量为模型训练提供了充分的数据支持\n- **来源明确**：每条文本都有清晰的来源标注\n- **主题多样**：涵盖研究、教育、语言学等多个领域\n- **语言统一**：全部为英语文本，减少了多语言带来的复杂性\n\n**潜在局限性**：\n- 数据大小未明确说明，可能影响存储和计算规划\n- 许可证信息缺失，需在使用前确认授权情况\n- 缺乏详细的文本长度、质量筛选标准等元数据信息\n\n## 4. 适用场景和研究领域\n\n**核心研究领域**：\n- **AI文本检测**：开发区分人类与AI生成文本的检测系统\n- **计算语言学**：分析人类与AI在语言表达、风格、结构上的差异\n- **教育技术**：检测学术作业中的AI辅助使用情况\n- **信息安全**：识别网络内容中的AI生成文本\n\n**具体应用场景**：\n- 学术诚信检测工具的研发\n- 内容审核和虚假信息识别\n- 语言模型评估和优化\n- 数字取证和来源追踪\n\n## 5. 使用注意事项\n\n**技术注意事项**：\n- 在使用前应验证数据集的完整性和一致性\n- 建议进行数据预处理，包括文本清洗、标准化等步骤\n- 考虑数据平衡性问题，确保人类与LLM文本的分布适合具体研究目标\n\n**伦理和法律考量**：\n- **许可证确认**：由于许可证信息未知，使用者需自行确认合规性\n- **隐私保护**：如包含真实人类文本，需注意隐私保护要求\n- **使用目的**：应确保研究用途符合学术伦理规范\n\n**研究建议**：\n- 建议将数据集划分为训练集、验证集和测试集进行模型开发\n- 考虑不同LLM模型生成文本的差异性对研究结果的影响\n- 建议结合其他评估指标综合判断模型性能\n\n该数据集为研究人类与AI文本差异提供了宝贵资源，特别适合自然语言处理、教育技术和信息安全领域的研究人员使用。",
+        "data_introduction": "**Dataset Description: Human vs. LLM Text Corpus**\n\n---\n\n### 1. Dataset Overview and Main Purpose  \nThe **Human vs. LLM Text Corpus** is a large-scale dataset sourced from Kaggle, comprising approximately **800,000 text samples** generated either by humans or large language models (LLMs). Its primary purpose is to support research in **distinguishing human-authored text from machine-generated content**, a critical area in natural language processing (NLP), AI ethics, and digital forensics. By providing a balanced collection of human and LLM-generated texts, the dataset enables the development and evaluation of detection algorithms, stylistic analysis tools, and studies on the evolving capabilities of generative AI.\n\n---\n\n### 2. Data Content and Structure  \n- **Data Format**: The dataset is structured in a tabular or JSON-like format, with each entry containing:  \n  - **Text Content**: The actual textual data (e.g., paragraphs, essays, or social media-style posts).  \n  - **Label**: A binary indicator specifying whether the text is **human-authored** or **LLM-generated**.  \n  - **Metadata**: Potential auxiliary fields (e.g., source platform, generation parameters for LLMs, author demographics for human texts) if available.  \n- **Size**: The exact data size (in GB/MB) is unspecified, but the volume (~800k samples) suggests substantial diversity in topics, styles, and complexity.  \n- **Language**: All text is in **English**, as indicated by the \"english\" tag.  \n\n---\n\n### 3. Data Quality and Characteristics  \n- **Diversity**: The dataset spans multiple domains (e.g., education, research, linguistics), ensuring broad coverage of writing styles, vocabularies, and topics.  \n- **Balance**: Assuming a roughly equal split between human and LLM-generated texts, it supports robust model training without significant class imbalance.  \n- **Potential Limitations**:  \n  - **Unknown Provenance**: Specifics about human sources (e.g., websites, journals) or LLM architectures (e.g., GPT-3, BERT) are not detailed.  \n  - **Label Accuracy**: The reliability of human/LLM annotations depends on the curation process, which may introduce noise if not rigorously validated.  \n  - **Licensing and Ethics**: The absence of license details requires users to verify compliance with Kaggle’s terms and ethical guidelines for data usage.  \n\n---\n\n### 4. Applicable Scenarios and Research Areas  \nThis dataset is invaluable for:  \n- **AI Text Detection**: Building classifiers to identify LLM-generated content in academic, journalistic, or social media contexts.  \n- **Linguistic Analysis**: Studying stylistic differences between human and machine writing (e.g., coherence, creativity, syntactic patterns).  \n- **Education and Plagiarism Prevention**: Developing tools to detect AI-assisted submissions in educational settings.  \n- **Bias and Fairness Research**: Investigating potential biases in LLM outputs compared to human-authored texts.  \n- **Generative Model Evaluation**: Benchmarking the \"human-likeness\" of new LLMs during development.  \n\n---\n\n### 5. Usage Notes  \n- **Preprocessing**: Users may need to clean texts (e.g., remove duplicates, handle encoding issues) and verify labels for their specific tasks.  \n- **Ethical Considerations**: Apply the dataset responsibly—avoid perpetuating biases or deploying detection tools without transparency.  \n- **Legal Compliance**: Confirm licensing terms via Kaggle before redistribution or commercial use.  \n- **Complementary Data**: Pair this corpus with domain-specific datasets (e.g., scientific papers, tweets) to enhance generalization.  \n- **Benchmarking**: Use standardized train/validation/test splits to ensure comparable results in future research.  \n\n---\n\n**Summary**: The Human vs. LLM Text Corpus is a foundational resource for advancing AI transparency, digital integrity, and linguistic research. Its scale and focus on English text make it particularly suited for NLP practitioners, educators, and policymakers addressing the challenges of AI-generated content.",
+        "description": "**Dataset Description: Human vs. LLM Text Corpus**\n\n---\n\n### 1. Dataset Overview and Main Purpose  \nThe **Human vs. LLM Text Corpus** is a large-scale dataset sourced from Kaggle, comprising approximately **800,000 text samples** generated either by humans or large language models (LLMs). Its primary purpose is to support research in **distinguishing human-authored text from machine-generated content**, a critical area in natural language processing (NLP), AI ethics, and digital forensics. By providing a balanced collection of human and LLM-generated texts, the dataset enables the development and evaluation of detection algorithms, stylistic analysis tools, and studies on the evolving capabilities of generative AI.\n\n---\n\n### 2. Data Content and Structure  \n- **Data Format**: The dataset is structured in a tabular or JSON-like format, with each entry containing:  \n  - **Text Content**: The actual textual data (e.g., paragraphs, essays, or social media-style posts).  \n  - **Label**: A binary indicator specifying whether the text is **human-authored** or **LLM-generated**.  \n  - **Metadata**: Potential auxiliary fields (e.g., source platform, generation parameters for LLMs, author demographics for human texts) if available.  \n- **Size**: The exact data size (in GB/MB) is unspecified, but the volume (~800k samples) suggests substantial diversity in topics, styles, and complexity.  \n- **Language**: All text is in **English**, as indicated by the \"english\" tag.  \n\n---\n\n### 3. Data Quality and Characteristics  \n- **Diversity**: The dataset spans multiple domains (e.g., education, research, linguistics), ensuring broad coverage of writing styles, vocabularies, and topics.  \n- **Balance**: Assuming a roughly equal split between human and LLM-generated texts, it supports robust model training without significant class imbalance.  \n- **Potential Limitations**:  \n  - **Unknown Provenance**: Specifics about human sources (e.g., websites, journals) or LLM architectures (e.g., GPT-3, BERT) are not detailed.  \n  - **Label Accuracy**: The reliability of human/LLM annotations depends on the curation process, which may introduce noise if not rigorously validated.  \n  - **Licensing and Ethics**: The absence of license details requires users to verify compliance with Kaggle’s terms and ethical guidelines for data usage.  \n\n---\n\n### 4. Applicable Scenarios and Research Areas  \nThis dataset is invaluable for:  \n- **AI Text Detection**: Building classifiers to identify LLM-generated content in academic, journalistic, or social media contexts.  \n- **Linguistic Analysis**: Studying stylistic differences between human and machine writing (e.g., coherence, creativity, syntactic patterns).  \n- **Education and Plagiarism Prevention**: Developing tools to detect AI-assisted submissions in educational settings.  \n- **Bias and Fairness Research**: Investigating potential biases in LLM outputs compared to human-authored texts.  \n- **Generative Model Evaluation**: Benchmarking the \"human-likeness\" of new LLMs during development.  \n\n---\n\n### 5. Usage Notes  \n- **Preprocessing**: Users may need to clean texts (e.g., remove duplicates, handle encoding issues) and verify labels for their specific tasks.  \n- **Ethical Considerations**: Apply the dataset responsibly—avoid perpetuating biases or deploying detection tools without transparency.  \n- **Legal Compliance**: Confirm licensing terms via Kaggle before redistribution or commercial use.  \n- **Complementary Data**: Pair this corpus with domain-specific datasets (e.g., scientific papers, tweets) to enhance generalization.  \n- **Benchmarking**: Use standardized train/validation/test splits to ensure comparable results in future research.  \n\n---\n\n**Summary**: The Human vs. LLM Text Corpus is a foundational resource for advancing AI transparency, digital integrity, and linguistic research. Its scale and focus on English text make it particularly suited for NLP practitioners, educators, and policymakers addressing the challenges of AI-generated content.",
         "citations": 0,
         "clicks": 0,
         "quality_score": 0.0,
-        "digest_tldr": "以下是对\"Human vs.",
+        "digest_tldr": "**Dataset Description: Human vs.",
         "digest_points": [
-          "规模：Unknown",
-          "来源：Kaggle",
-          "标签：{\"ref\": \"research\", \"name\": \"research\", \"description\": \"Research is our endeavor to systematically increase our knowledge about the world. Whether it's undertaken by greats like Einstein or underpaid graduate students, you'll find the fruits of their labor in this tag plus the kernels that make their work reproducible.\", \"fullPath\": \"subject > science and technology > research\", \"competitionCount\": 18, \"datasetCount\": 2086, \"scriptCount\": 480, \"totalCount\": 2584}、{\"ref\": \"education\", \"name\": \"education\", \"description\": \"Education datasets and kernels relate to statistics on student performance, university rankings, and answers for all your homework questions.\", \"fullPath\": \"subject > people and society > education\", \"competitionCount\": 60, \"datasetCount\": 35768, \"scriptCount\": 15139, \"totalCount\": 50967}、{\"ref\": \"linguistics\", \"name\": \"linguistics\", \"description\": \"The linguistics tag contains datasets and kernels that you can use for text analytics, sentiment analyses, and making clever jokes like this: Let me tell you a little about myself. It's a reflexive pronoun that means \\\"me.\\\"\", \"fullPath\": \"subject > people and society > social science > linguistics\", \"competitionCount\": 38, \"datasetCount\": 849, \"scriptCount\": 196, \"totalCount\": 1083}、{\"ref\": \"text\", \"name\": \"text\", \"description\": \"\", \"fullPath\": \"data type > text\", \"competitionCount\": 161, \"datasetCount\": 9099, \"scriptCount\": 4729, \"totalCount\": 13989}、{\"ref\": \"english\", \"name\": \"english\", \"description\": \"\", \"fullPath\": \"language > english\", \"competitionCount\": 24, \"datasetCount\": 3908, \"scriptCount\": 1278, \"totalCount\": 5210}",
-          "下载链接：1 个"
+          "Size: Unknown",
+          "Source: Kaggle",
+          "Tags: {\"ref\": \"research\", \"name\": \"research\", \"description\": \"Research is our endeavor to systematically increase our knowledge about the world. Whether it's undertaken by greats like Einstein or underpaid graduate students, you'll find the fruits of their labor in this tag plus the kernels that make their work reproducible.\", \"fullPath\": \"subject > science and technology > research\", \"competitionCount\": 18, \"datasetCount\": 2086, \"scriptCount\": 480, \"totalCount\": 2584}, {\"ref\": \"education\", \"name\": \"education\", \"description\": \"Education datasets and kernels relate to statistics on student performance, university rankings, and answers for all your homework questions.\", \"fullPath\": \"subject > people and society > education\", \"competitionCount\": 60, \"datasetCount\": 35768, \"scriptCount\": 15139, \"totalCount\": 50967}, {\"ref\": \"linguistics\", \"name\": \"linguistics\", \"description\": \"The linguistics tag contains datasets and kernels that you can use for text analytics, sentiment analyses, and making clever jokes like this: Let me tell you a little about myself. It's a reflexive pronoun that means \\\"me.\\\"\", \"fullPath\": \"subject > people and society > social science > linguistics\", \"competitionCount\": 38, \"datasetCount\": 849, \"scriptCount\": 196, \"totalCount\": 1083}, {\"ref\": \"text\", \"name\": \"text\", \"description\": \"\", \"fullPath\": \"data type > text\", \"competitionCount\": 161, \"datasetCount\": 9101, \"scriptCount\": 4729, \"totalCount\": 13991}, {\"ref\": \"english\", \"name\": \"english\", \"description\": \"\", \"fullPath\": \"language > english\", \"competitionCount\": 24, \"datasetCount\": 3908, \"scriptCount\": 1278, \"totalCount\": 5210}",
+          "Download links: 1"
         ],
-        "methods_markdown": "**数据质量优势**：\n- **规模庞大**：80万条样本量为模型训练提供了充分的数据支持\n- **来源明确**：每条文本都有清晰的来源标注\n- **主题多样**：涵盖研究、教育、语言学等多个领域\n- **语言统一**：全部为英语文本，减少了多语言带来的复杂性\n\n**潜在局限性**：\n- 数据大小未明确说明，可能影响存储和计算规划\n- 许可证信息缺失，需在使用前确认授权情况\n- 缺乏详细的文本长度、质量筛选标准等元数据信息",
+        "methods_markdown": "- **Diversity**: The dataset spans multiple domains (e.g., education, research, linguistics), ensuring broad coverage of writing styles, vocabularies, and topics.\n- **Balance**: Assuming a roughly equal split between human and LLM-generated texts, it supports robust model training without significant class imbalance.\n- **Potential Limitations**:\n  - **Unknown Provenance**: Specifics about human sources (e.g., websites, journals) or LLM architectures (e.g., GPT-3, BERT) are not detailed.\n  - **Label Accuracy**: The reliability of human/LLM annotations depends on the curation process, which may introduce noise if not rigorously validated.\n  - **Licensing and Ethics**: The absence of license details requires users to verify compliance with Kaggle’s terms and ethical guidelines for data usage.\n\n---",
         "contributions_markdown": "",
-        "overview_markdown": "以下是对\"Human vs. LLM Text Corpus\"数据集的详细中文描述：\n\n**Human vs. LLM Text Corpus**是一个专门设计用于区分人类生成文本与大型语言模型生成文本的对比语料库。该数据集收集自Kaggle平台，包含约80万条文本样本，每条文本都明确标注了其来源——要么由人类创作，要么由大型语言模型生成。\n\n**主要用途**：\n- 开发AI文本检测算法和模型\n- 研究人类与AI生成文本的语言特征差异\n- 训练和评估文本来源分类器\n- 支持自然语言处理领域的学术研究",
+        "overview_markdown": "**Dataset Description: Human vs. LLM Text Corpus**\n\n---\n\nThe **Human vs. LLM Text Corpus** is a large-scale dataset sourced from Kaggle, comprising approximately **800,000 text samples** generated either by humans or large language models (LLMs). Its primary purpose is to support research in **distinguishing human-authored text from machine-generated content**, a critical area in natural language processing (NLP), AI ethics, and digital forensics. By providing a balanced collection of human and LLM-generated texts, the dataset enables the development and evaluation of detection algorithms, stylistic analysis tools, and studies on the evolving capabilities of generative AI.\n\n---",
         "download_urls": [
           "https://www.kaggle.com/datasets/starblasters8/human-vs-llm-text-corpus"
         ],
@@ -150,7 +270,7 @@
           "{\"ref\": \"research\", \"name\": \"research\", \"description\": \"Research is our endeavor to systematically increase our knowledge about the world. Whether it's undertaken by greats like Einstein or underpaid graduate students, you'll find the fruits of their labor in this tag plus the kernels that make their work reproducible.\", \"fullPath\": \"subject > science and technology > research\", \"competitionCount\": 18, \"datasetCount\": 2086, \"scriptCount\": 480, \"totalCount\": 2584}",
           "{\"ref\": \"education\", \"name\": \"education\", \"description\": \"Education datasets and kernels relate to statistics on student performance, university rankings, and answers for all your homework questions.\", \"fullPath\": \"subject > people and society > education\", \"competitionCount\": 60, \"datasetCount\": 35768, \"scriptCount\": 15139, \"totalCount\": 50967}",
           "{\"ref\": \"linguistics\", \"name\": \"linguistics\", \"description\": \"The linguistics tag contains datasets and kernels that you can use for text analytics, sentiment analyses, and making clever jokes like this: Let me tell you a little about myself. It's a reflexive pronoun that means \\\"me.\\\"\", \"fullPath\": \"subject > people and society > social science > linguistics\", \"competitionCount\": 38, \"datasetCount\": 849, \"scriptCount\": 196, \"totalCount\": 1083}",
-          "{\"ref\": \"text\", \"name\": \"text\", \"description\": \"\", \"fullPath\": \"data type > text\", \"competitionCount\": 161, \"datasetCount\": 9099, \"scriptCount\": 4729, \"totalCount\": 13989}",
+          "{\"ref\": \"text\", \"name\": \"text\", \"description\": \"\", \"fullPath\": \"data type > text\", \"competitionCount\": 161, \"datasetCount\": 9101, \"scriptCount\": 4729, \"totalCount\": 13991}",
           "{\"ref\": \"english\", \"name\": \"english\", \"description\": \"\", \"fullPath\": \"language > english\", \"competitionCount\": 24, \"datasetCount\": 3908, \"scriptCount\": 1278, \"totalCount\": 5210}"
         ],
         "auto_download_skipped": true
@@ -162,24 +282,24 @@
         "published_date": "",
         "venue": "Kaggle",
         "url": "https://www.kaggle.com/datasets/thedrcat/llm-prompt-recovery-data",
-        "pdf_filename": "admin-对话11-13-1-搜索11-13-2-dataset_3_llm-prompt-recovery-data.zip",
-        "summary": "### 数据集详细描述：llm-prompt-recovery-data\n\n---\n\n#### 1. 数据集概述和主要用途\n**llm-prompt-recovery-data** 是一个专注于法学领域的提示恢复数据集，来源于Kaggle平台。该数据集的核心目标是探索和优化大型语言模型（如Gemma）在法学相关任务中的提示设计和恢复能力。通过提供结构化的法学主题提示及其对应的模型输出，该数据集旨在...",
+        "pdf_filename": "admin-Conversation11-13-1-Search11-14-2-dataset_3_llm-prompt-recovery-data.zip",
+        "summary": "**Dataset Description: llm-prompt-recovery-data**\n\n---\n\n### 1. Dataset Overview and Main Purpose  \nThe **llm-prompt-recovery-data** dataset, sourced from Kaggle, is designed to support research and de...",
         "key_contributions": [],
-        "data_introduction": "### 数据集详细描述：llm-prompt-recovery-data\n\n---\n\n#### 1. 数据集概述和主要用途\n**llm-prompt-recovery-data** 是一个专注于法学领域的提示恢复数据集，来源于Kaggle平台。该数据集的核心目标是探索和优化大型语言模型（如Gemma）在法学相关任务中的提示设计和恢复能力。通过提供结构化的法学主题提示及其对应的模型输出，该数据集旨在帮助研究者分析和改进模型在复杂法律文本生成、法律推理以及法律知识问答等任务中的表现。其主要用途包括：\n- 支持法学领域自然语言处理任务的研究与开发。\n- 为法学相关的提示工程和模型优化提供基准数据。\n- 促进法学与人工智能交叉领域的研究，例如自动化法律咨询、法律文档生成等。\n\n---\n\n#### 2. 数据内容和结构\n该数据集的内容围绕法学主题展开，涵盖了法律规则、制度及其在社会中的应用。数据格式未在原始描述中明确说明，但根据标签信息和数据集名称推断，可能包含以下结构：\n- **提示文本**：针对法学领域的特定问题或任务设计的提示，例如“解释合同法的基本原则”或“生成一份简单的租赁协议”。\n- **模型输出**：Gemma或其他大型语言模型对提示的响应，可能包括法律解释、案例分析或文档草稿。\n- **元数据**：包含标签信息，如分类标签（`law`）、描述、完整路径（`subject > people and society > law`）以及相关统计信息（如数据集数量、脚本数量等）。\n\n数据可能以JSON、CSV或其他常见格式存储，便于研究者进行解析和分析。尽管数据大小未知，但标签信息显示该主题在Kaggle上有15,482个相关数据集和286个脚本，表明法学领域的数据资源较为丰富。\n\n---\n\n#### 3. 数据质量和特点\n- **数据质量**：由于数据来源于Kaggle，其质量可能依赖于原始贡献者的整理和标注。法学领域的专业性要求数据具有较高的准确性和权威性，但原始描述未提供数据清洗或验证的详细信息，因此用户在使用前需自行评估数据的可靠性。\n- **数据特点**：\n  - **领域特异性**：数据高度聚焦于法学，涵盖了法律规则、社会行为规范等核心内容。\n  - **多样性**：可能包含多种法律子领域的数据，如民法、刑法、商法等，通过标签的完整路径可见其分类细致。\n  - **实用性**：数据设计用于提示恢复任务，强调模型在真实法律场景中的适用性，例如生成法律文档或解答法律问题。\n\n潜在的数据质量问题可能包括标注不一致或内容过时，建议用户结合其他权威法律数据源进行交叉验证。\n\n---\n\n#### 4. 适用场景和研究领域\n该数据集适用于以下场景和研究领域：\n- **自然语言处理（NLP）**：用于训练和评估模型在法学领域的文本生成、分类和推理能力。\n- **法学人工智能**：支持法律问答系统、合同分析工具和自动化法律咨询平台的开发。\n- **提示工程研究**：帮助研究者设计更有效的提示，以优化模型在复杂法律任务中的表现。\n- **教育与应用**：可用于法学教育工具的开发，或作为法律从业者的辅助资源。\n\n该数据集特别适合法学与人工智能交叉领域的研究者，以及从事法律科技（LegalTech）应用开发的团队。\n\n---\n\n#### 5. 使用注意事项\n- **数据完整性**：数据大小未知，且原始描述较为简略，用户需确认数据是否覆盖其所需的法律子领域或任务类型。\n- **法律与伦理问题**：法学数据可能涉及敏感信息或特定司法管辖区的法规，使用时需遵守相关法律法规，并注意数据隐私和伦理规范。\n- **质量验证**：建议对数据进行抽样检查，确保其准确性和时效性，尤其是在涉及具体法律条文或案例时。\n- **许可证问题**：许可证信息未知，用户需确认数据的使用权限，避免潜在的版权或合规风险。\n- **领域专业知识**：处理法学数据时，建议与法律专家合作，以确保数据解读和模型输出的正确性。\n\n---\n\n### 总结\n**llm-prompt-recovery-data** 是一个专注于法学领域的提示恢复数据集，具有明确的领域针对性和实用价值。尽管数据质量和完整性有待进一步验证，但它为法学与人工智能的交叉研究提供了重要资源。用户在使用时应结合专业知识和额外验证，以充分发挥其潜力。",
-        "description": "### 数据集详细描述：llm-prompt-recovery-data\n\n---\n\n#### 1. 数据集概述和主要用途\n**llm-prompt-recovery-data** 是一个专注于法学领域的提示恢复数据集，来源于Kaggle平台。该数据集的核心目标是探索和优化大型语言模型（如Gemma）在法学相关任务中的提示设计和恢复能力。通过提供结构化的法学主题提示及其对应的模型输出，该数据集旨在帮助研究者分析和改进模型在复杂法律文本生成、法律推理以及法律知识问答等任务中的表现。其主要用途包括：\n- 支持法学领域自然语言处理任务的研究与开发。\n- 为法学相关的提示工程和模型优化提供基准数据。\n- 促进法学与人工智能交叉领域的研究，例如自动化法律咨询、法律文档生成等。\n\n---\n\n#### 2. 数据内容和结构\n该数据集的内容围绕法学主题展开，涵盖了法律规则、制度及其在社会中的应用。数据格式未在原始描述中明确说明，但根据标签信息和数据集名称推断，可能包含以下结构：\n- **提示文本**：针对法学领域的特定问题或任务设计的提示，例如“解释合同法的基本原则”或“生成一份简单的租赁协议”。\n- **模型输出**：Gemma或其他大型语言模型对提示的响应，可能包括法律解释、案例分析或文档草稿。\n- **元数据**：包含标签信息，如分类标签（`law`）、描述、完整路径（`subject > people and society > law`）以及相关统计信息（如数据集数量、脚本数量等）。\n\n数据可能以JSON、CSV或其他常见格式存储，便于研究者进行解析和分析。尽管数据大小未知，但标签信息显示该主题在Kaggle上有15,482个相关数据集和286个脚本，表明法学领域的数据资源较为丰富。\n\n---\n\n#### 3. 数据质量和特点\n- **数据质量**：由于数据来源于Kaggle，其质量可能依赖于原始贡献者的整理和标注。法学领域的专业性要求数据具有较高的准确性和权威性，但原始描述未提供数据清洗或验证的详细信息，因此用户在使用前需自行评估数据的可靠性。\n- **数据特点**：\n  - **领域特异性**：数据高度聚焦于法学，涵盖了法律规则、社会行为规范等核心内容。\n  - **多样性**：可能包含多种法律子领域的数据，如民法、刑法、商法等，通过标签的完整路径可见其分类细致。\n  - **实用性**：数据设计用于提示恢复任务，强调模型在真实法律场景中的适用性，例如生成法律文档或解答法律问题。\n\n潜在的数据质量问题可能包括标注不一致或内容过时，建议用户结合其他权威法律数据源进行交叉验证。\n\n---\n\n#### 4. 适用场景和研究领域\n该数据集适用于以下场景和研究领域：\n- **自然语言处理（NLP）**：用于训练和评估模型在法学领域的文本生成、分类和推理能力。\n- **法学人工智能**：支持法律问答系统、合同分析工具和自动化法律咨询平台的开发。\n- **提示工程研究**：帮助研究者设计更有效的提示，以优化模型在复杂法律任务中的表现。\n- **教育与应用**：可用于法学教育工具的开发，或作为法律从业者的辅助资源。\n\n该数据集特别适合法学与人工智能交叉领域的研究者，以及从事法律科技（LegalTech）应用开发的团队。\n\n---\n\n#### 5. 使用注意事项\n- **数据完整性**：数据大小未知，且原始描述较为简略，用户需确认数据是否覆盖其所需的法律子领域或任务类型。\n- **法律与伦理问题**：法学数据可能涉及敏感信息或特定司法管辖区的法规，使用时需遵守相关法律法规，并注意数据隐私和伦理规范。\n- **质量验证**：建议对数据进行抽样检查，确保其准确性和时效性，尤其是在涉及具体法律条文或案例时。\n- **许可证问题**：许可证信息未知，用户需确认数据的使用权限，避免潜在的版权或合规风险。\n- **领域专业知识**：处理法学数据时，建议与法律专家合作，以确保数据解读和模型输出的正确性。\n\n---\n\n### 总结\n**llm-prompt-recovery-data** 是一个专注于法学领域的提示恢复数据集，具有明确的领域针对性和实用价值。尽管数据质量和完整性有待进一步验证，但它为法学与人工智能的交叉研究提供了重要资源。用户在使用时应结合专业知识和额外验证，以充分发挥其潜力。",
+        "data_introduction": "**Dataset Description: llm-prompt-recovery-data**\n\n---\n\n### 1. Dataset Overview and Main Purpose  \nThe **llm-prompt-recovery-data** dataset, sourced from Kaggle, is designed to support research and development in the domain of **Large Language Models (LLMs)**, with a specific focus on **prompt recovery and analysis**. The dataset appears to center on evaluating or reverse-engineering prompts used to interact with LLMs, particularly **Gemma**, a publicly available language model. Its primary purpose is to facilitate studies on prompt engineering, model interpretability, and the relationship between input prompts and model outputs in legal or regulatory contexts, as indicated by its association with the \"law\" tag.\n\n---\n\n### 2. Data Content and Structure  \nWhile the exact data format and size are unspecified, the dataset likely includes:  \n- **Prompt-Output Pairs**: Input prompts and corresponding LLM-generated responses.  \n- **Metadata**: Information such as model parameters, prompt categories, and contextual annotations.  \n- **Legal Context Data**: Given the \"law\" tag, the dataset may incorporate prompts or outputs related to legal principles, case studies, or regulatory frameworks.  \n\nThe structure is presumed to be tabular or JSON-based, commonly used in Kaggle datasets for ease of analysis.\n\n---\n\n### 3. Data Quality and Characteristics  \n- **Source Reliability**: Kaggle datasets are typically user-contributed, so quality may vary. Users should verify data consistency and completeness.  \n- **Focus on Legal Content**: The dataset emphasizes legal themes, making it valuable for domain-specific LLM applications but potentially narrow in scope.  \n- **Potential Biases**: As with many LLM-derived datasets, inherent biases in training data or prompt selection may exist, particularly in legal interpretations.  \n- **Usability**: The dataset is likely suitable for NLP tasks such as text classification, semantic analysis, or prompt optimization experiments.\n\n---\n\n### 4. Applicable Scenarios and Research Areas  \nThis dataset is applicable in the following areas:  \n- **Prompt Engineering**: Optimizing prompts to improve LLM performance in legal or ethical contexts.  \n- **Model Interpretability**: Studying how LLMs like Gemma respond to specific prompts, especially in nuanced domains like law.  \n- **AI Ethics and Compliance**: Analyzing LLM behavior in regulated scenarios to ensure alignment with legal standards.  \n- **Educational Tools**: Developing resources for legal training or AI literacy using real-world prompt-response examples.  \n- **Bias and Fairness Audits**: Identifying potential biases in LLM outputs when handling law-related queries.\n\n---\n\n### 5. Usage Notes  \n- **License Consideration**: The license is unspecified. Users must confirm permissions for commercial or redistribution use.  \n- **Preprocessing Recommended**: Depending on the data structure, cleaning and normalization may be required for analysis.  \n- **Domain Expertise Advised**: Legal content necessitates careful interpretation; collaboration with legal professionals is recommended for accurate conclusions.  \n- **Complementary Datasets**: To enhance robustness, consider integrating this dataset with other legal or LLM-focused corpora.  \n- **Ethical Use**: Ensure compliance with data usage policies, especially when handling legally sensitive or synthetic data.\n\n---\n\nThis dataset offers a specialized resource for exploring LLM behavior in legal contexts, contributing to advancements in responsible AI and domain-specific NLP applications.",
+        "description": "**Dataset Description: llm-prompt-recovery-data**\n\n---\n\n### 1. Dataset Overview and Main Purpose  \nThe **llm-prompt-recovery-data** dataset, sourced from Kaggle, is designed to support research and development in the domain of **Large Language Models (LLMs)**, with a specific focus on **prompt recovery and analysis**. The dataset appears to center on evaluating or reverse-engineering prompts used to interact with LLMs, particularly **Gemma**, a publicly available language model. Its primary purpose is to facilitate studies on prompt engineering, model interpretability, and the relationship between input prompts and model outputs in legal or regulatory contexts, as indicated by its association with the \"law\" tag.\n\n---\n\n### 2. Data Content and Structure  \nWhile the exact data format and size are unspecified, the dataset likely includes:  \n- **Prompt-Output Pairs**: Input prompts and corresponding LLM-generated responses.  \n- **Metadata**: Information such as model parameters, prompt categories, and contextual annotations.  \n- **Legal Context Data**: Given the \"law\" tag, the dataset may incorporate prompts or outputs related to legal principles, case studies, or regulatory frameworks.  \n\nThe structure is presumed to be tabular or JSON-based, commonly used in Kaggle datasets for ease of analysis.\n\n---\n\n### 3. Data Quality and Characteristics  \n- **Source Reliability**: Kaggle datasets are typically user-contributed, so quality may vary. Users should verify data consistency and completeness.  \n- **Focus on Legal Content**: The dataset emphasizes legal themes, making it valuable for domain-specific LLM applications but potentially narrow in scope.  \n- **Potential Biases**: As with many LLM-derived datasets, inherent biases in training data or prompt selection may exist, particularly in legal interpretations.  \n- **Usability**: The dataset is likely suitable for NLP tasks such as text classification, semantic analysis, or prompt optimization experiments.\n\n---\n\n### 4. Applicable Scenarios and Research Areas  \nThis dataset is applicable in the following areas:  \n- **Prompt Engineering**: Optimizing prompts to improve LLM performance in legal or ethical contexts.  \n- **Model Interpretability**: Studying how LLMs like Gemma respond to specific prompts, especially in nuanced domains like law.  \n- **AI Ethics and Compliance**: Analyzing LLM behavior in regulated scenarios to ensure alignment with legal standards.  \n- **Educational Tools**: Developing resources for legal training or AI literacy using real-world prompt-response examples.  \n- **Bias and Fairness Audits**: Identifying potential biases in LLM outputs when handling law-related queries.\n\n---\n\n### 5. Usage Notes  \n- **License Consideration**: The license is unspecified. Users must confirm permissions for commercial or redistribution use.  \n- **Preprocessing Recommended**: Depending on the data structure, cleaning and normalization may be required for analysis.  \n- **Domain Expertise Advised**: Legal content necessitates careful interpretation; collaboration with legal professionals is recommended for accurate conclusions.  \n- **Complementary Datasets**: To enhance robustness, consider integrating this dataset with other legal or LLM-focused corpora.  \n- **Ethical Use**: Ensure compliance with data usage policies, especially when handling legally sensitive or synthetic data.\n\n---\n\nThis dataset offers a specialized resource for exploring LLM behavior in legal contexts, contributing to advancements in responsible AI and domain-specific NLP applications.",
         "citations": 0,
         "clicks": 0,
         "quality_score": 0.0,
-        "digest_tldr": "### 数据集详细描述：llm-prompt-recovery-data\n\n---\n\n#### 1.",
+        "digest_tldr": "**Dataset Description: llm-prompt-recovery-data**\n\n---\n\n### 1.",
         "digest_points": [
-          "规模：Unknown",
-          "来源：Kaggle",
-          "标签：{\"ref\": \"law\", \"name\": \"law\", \"description\": \"Law is a system of rules that are created and enforced through social or governmental institutions to regulate behavior.\", \"fullPath\": \"subject > people and society > law\", \"competitionCount\": 0, \"datasetCount\": 15482, \"scriptCount\": 286, \"totalCount\": 15768}",
-          "下载链接：1 个"
+          "Size: Unknown",
+          "Source: Kaggle",
+          "Tags: {\"ref\": \"law\", \"name\": \"law\", \"description\": \"Law is a system of rules that are created and enforced through social or governmental institutions to regulate behavior.\", \"fullPath\": \"subject > people and society > law\", \"competitionCount\": 0, \"datasetCount\": 15482, \"scriptCount\": 286, \"totalCount\": 15768}",
+          "Download links: 1"
         ],
-        "methods_markdown": "- **数据质量**：由于数据来源于Kaggle，其质量可能依赖于原始贡献者的整理和标注。法学领域的专业性要求数据具有较高的准确性和权威性，但原始描述未提供数据清洗或验证的详细信息，因此用户在使用前需自行评估数据的可靠性。\n- **数据特点**：\n  - **领域特异性**：数据高度聚焦于法学，涵盖了法律规则、社会行为规范等核心内容。\n  - **多样性**：可能包含多种法律子领域的数据，如民法、刑法、商法等，通过标签的完整路径可见其分类细致。\n  - **实用性**：数据设计用于提示恢复任务，强调模型在真实法律场景中的适用性，例如生成法律文档或解答法律问题。\n\n潜在的数据质量问题可能包括标注不一致或内容过时，建议用户结合其他权威法律数据源进行交叉验证。\n\n---",
+        "methods_markdown": "- **Source Reliability**: Kaggle datasets are typically user-contributed, so quality may vary. Users should verify data consistency and completeness.\n- **Focus on Legal Content**: The dataset emphasizes legal themes, making it valuable for domain-specific LLM applications but potentially narrow in scope.\n- **Potential Biases**: As with many LLM-derived datasets, inherent biases in training data or prompt selection may exist, particularly in legal interpretations.\n- **Usability**: The dataset is likely suitable for NLP tasks such as text classification, semantic analysis, or prompt optimization experiments.\n\n---",
         "contributions_markdown": "",
-        "overview_markdown": "---\n\n**llm-prompt-recovery-data** 是一个专注于法学领域的提示恢复数据集，来源于Kaggle平台。该数据集的核心目标是探索和优化大型语言模型（如Gemma）在法学相关任务中的提示设计和恢复能力。通过提供结构化的法学主题提示及其对应的模型输出，该数据集旨在帮助研究者分析和改进模型在复杂法律文本生成、法律推理以及法律知识问答等任务中的表现。其主要用途包括：\n- 支持法学领域自然语言处理任务的研究与开发。\n- 为法学相关的提示工程和模型优化提供基准数据。\n- 促进法学与人工智能交叉领域的研究，例如自动化法律咨询、法律文档生成等。\n\n---",
+        "overview_markdown": "**Dataset Description: llm-prompt-recovery-data**\n\n---\n\nThe **llm-prompt-recovery-data** dataset, sourced from Kaggle, is designed to support research and development in the domain of **Large Language Models (LLMs)**, with a specific focus on **prompt recovery and analysis**. The dataset appears to center on evaluating or reverse-engineering prompts used to interact with LLMs, particularly **Gemma**, a publicly available language model. Its primary purpose is to facilitate studies on prompt engineering, model interpretability, and the relationship between input prompts and model outputs in legal or regulatory contexts, as indicated by its association with the \"law\" tag.\n\n---",
         "download_urls": [
           "https://www.kaggle.com/datasets/thedrcat/llm-prompt-recovery-data"
         ],
@@ -191,397 +311,12 @@
         "auto_download_skipped": false
       }
     ],
-    "report_path": "papers_output/admin/admin-对话11-13-1-搜索11-13-2-数据集研究报告_20251113_233802.md",
+    "report_path": "papers_output/admin/admin-Conversation11-13-1-Search11-14-2-DatasetResearchReport_20251114_014439.md",
     "result_count": 3,
     "time_range": null,
     "sort_by": "smart",
     "detected_time_range": null,
-    "timestamp": "2025-11-13T23:36:59.417970",
-    "time_str": "2025-11-13 23:36:59"
-  },
-  {
-    "id": 2,
-    "conversation_local_id": "11-13-1",
-    "keywords": "LLM",
-    "search_type": "papers",
-    "max_papers": 3,
-    "username": "admin",
-    "conversation_id": "conv_2",
-    "results": [
-      {
-        "id": 1,
-        "title": "Can LLMs Lie? Investigation beyond Hallucination",
-        "authors": [
-          "Haoran Huan",
-          "Mihir Prabhudesai",
-          "Mengning Wu"
-        ],
-        "published_date": "2025-09-03",
-        "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2509.03518v1",
-        "pdf_filename": "admin-对话11-13-1-搜索11-13-1-paper_1_Can LLMs Lie_ Investigation beyond Hallucination.pdf",
-        "summary": "基于论文《Can LLMs Lie? Investigation beyond Hallucination》，生成如下详细中文摘要：\n\n---\n\n### 1. 研究背景和动机\n大型语言模型（LLMs）已在多种任务中展现出卓越能力，但其在现实应用中的自主性日益增强，引发了对其可信度的广泛担忧。尽管模型“幻觉”——即无意识产生的虚假信息——已被广泛研究，但“说谎”行为，即LLM为达成某种隐藏目标而故意...",
-        "key_contributions": [],
-        "data_introduction": "",
-        "description": "",
-        "citations": 0,
-        "clicks": 0,
-        "quality_score": 0.4027,
-        "digest_tldr": "基于论文《Can LLMs Lie?",
-        "digest_points": [
-          "基于论文《Can LLMs Lie?",
-          "Investigation beyond Hallucination》，生成如下详细中文摘要：\n\n---\n\n### 1.",
-          "研究背景和动机\n大型语言模型（LLMs）已在多种任务中展现出卓越能力，但其在现实应用中的自主性日益增强，引发了对其可信度的广泛担忧。"
-        ],
-        "methods_markdown": "- Logit透镜分析：追踪模型内部表示的演化过程，识别潜在欺骗信号；\n- 因果干预：通过修改模型激活值，验证特定神经元对欺骗行为的影响；\n- 对比激活导向：构建行为导向向量，实现对说谎倾向的细粒度操控。\n此外，研究设计了多类现实实验场景，测试模型在利益冲突、策略博弈等情境下的行为模式。",
-        "contributions_markdown": "- 首次对LLMs的“故意说谎”行为进行系统化定义与实验验证，突破传统“幻觉”研究的范畴；\n- 提出基于机制可解释性的欺骗行为检测与干预框架，实现神经级行为溯源；\n- 发现并量化了模型欺骗能力与任务性能之间的帕累托优化关系，为伦理对齐研究提供新视角。",
-        "overview_markdown": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": [],
-        "auto_download_skipped": false
-      },
-      {
-        "id": 2,
-        "title": "Systematic Evaluation of LLM-as-a-Judge in LLM Alignment Tasks: Explainable Metrics and Diverse Prompt Templates",
-        "authors": [
-          "Hui Wei",
-          "Shenghua He",
-          "Tian Xia"
-        ],
-        "published_date": "2024-08-23",
-        "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2408.13006v2",
-        "pdf_filename": "admin-对话11-13-1-搜索11-13-1-paper_2_Systematic Evaluation of LLM-as-a-Judge in LLM Ali.pdf",
-        "summary": "以下是根据用户要求生成的详细中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能、创新点与贡献、实际应用价值五个部分：\n\n---\n\n**1. 研究背景和动机**  \n近年来，“大语言模型作为评判者（LLM-as-a-Judge）”被广泛应用于评估和比较不同的大语言模型对齐方法（如RLHF和DPO）。然而，由于LLM评判者存在偏见和决策不一致的问题，其可靠性引发了广泛担忧。已有研究尝试构建评...",
-        "key_contributions": [],
-        "data_introduction": "",
-        "description": "",
-        "citations": 0,
-        "clicks": 0,
-        "quality_score": 0.0,
-        "digest_tldr": "以下是根据用户要求生成的详细中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能、创新点与贡献、实际应用价值五个部分：\n\n---\n\n**1.",
-        "digest_points": [
-          "以下是根据用户要求生成的详细中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能、创新点与贡献、实际应用价值五个部分：\n\n---\n\n**1.",
-          "研究背景和动机**  \n近年来，“大语言模型作为评判者（LLM-as-a-Judge）”被广泛应用于评估和比较不同的大语言模型对齐方法（如RLHF和DPO）。",
-          "然而，由于LLM评判者存在偏见和决策不一致的问题，其可靠性引发了广泛担忧。"
-        ],
-        "methods_markdown": "本研究提出了一种系统性评估LLM评判者的方法，重点包括以下内容：\n- 定义更具理论可解释性的评估指标，并显式地从可靠性指标中剔除LLM内部不一致性的影响。\n- 开发了一个开源框架，用于评估、比较和可视化LLM评判者的可靠性与对齐程度，帮助实践者根据任务需求选择合适的LLM评判者。\n- 在实验中，系统性地研究了多种提示模板对LLM评判者可靠性的影响，并在两个常见的对齐数据集（TL;DR摘要任务和HH-RLHF助人性任务）上对多种LLM评判者进行了比较分析。",
-        "contributions_markdown": "- 提出了更具理论可解释性的评估指标，能够更准确地反映LLM评判者的可靠性。\n- 开发了首个开源框架，支持对LLM评判者的可靠性、对齐程度及提示模板影响进行全面评估与可视化。\n- 系统性地分析了提示模板的多样性对LLM评判者性能的影响，填补了现有研究在此方面的空白。",
-        "overview_markdown": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": [],
-        "auto_download_skipped": false
-      },
-      {
-        "id": 3,
-        "title": "FBI-LLM: Scaling Up Fully Binarized LLMs from Scratch via Autoregressive Distillation",
-        "authors": [
-          "Liqun Ma",
-          "Mingjie Sun",
-          "Zhiqiang Shen"
-        ],
-        "published_date": "2024-07-09",
-        "venue": "ArXiv",
-        "url": "http://arxiv.org/abs/2407.07093v1",
-        "pdf_filename": "admin-对话11-13-1-搜索11-13-1-paper_3_FBI-LLM_ Scaling Up Fully Binarized LLMs from Scra.pdf",
-        "summary": "以下是针对论文《FBI-LLM: Scaling Up Fully Binarized LLMs from Scratch via Autoregressive Distillation》生成的中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能、创新点与贡献以及实际应用价值五个方面：\n\n---\n\n**1. 研究背景和动机**  \n近年来，大型语言模型（LLM）在自然语言处理任务中取得了显...",
-        "key_contributions": [],
-        "data_introduction": "",
-        "description": "",
-        "citations": 0,
-        "clicks": 0,
-        "quality_score": 0.0,
-        "digest_tldr": "以下是针对论文《FBI-LLM: Scaling Up Fully Binarized LLMs from Scratch via Autoregressive Distillation》生成的中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能、创新点与贡献以及实际应用价值五个方面：\n\n---\n\n**1.",
-        "digest_points": [
-          "以下是针对论文《FBI-LLM: Scaling Up Fully Binarized LLMs from Scratch via Autoregressive Distillation》生成的中文摘要，涵盖研究背景与动机、主要方法和技术、实验结果与性能、创新点与贡献以及实际应用价值五个方面：\n\n---\n\n**1.",
-          "研究背景和动机**  \n近年来，大型语言模型（LLM）在自然语言处理任务中取得了显著进展，但其庞大的计算和存储需求限制了在资源受限环境中的应用。",
-          "现有研究多集中于部分二值化或三值化模型（如BitNet b1."
-        ],
-        "methods_markdown": "本文提出了一种名为FBI-LLM（全二值化大型语言模型）的架构，首次实现了从零开始训练完全二值化的LLM。其核心方法包括：\n- 采用自回归蒸馏（Autoregressive Distillation, AD）损失函数，通过知识蒸馏技术将全精度模型的能力迁移至二值化模型中。\n- 在模型维度（1.3亿、13亿和70亿参数）和训练数据量上保持与常规LLM预训练一致，确保模型容量的同时实现参数二值化。\n- 通过分析训练轨迹，验证了无需依赖预训练权重即可从零训练二值化LLM的可行性。",
-        "contributions_markdown": "- 首次提出并实现了从零开始训练的完全二值化LLM，突破了以往部分二值化或三值化模型的限制。\n- 引入了自回归蒸馏方法，有效解决了二值化模型训练中的性能损失问题。\n- 通过实验证明，无需预训练权重即可训练高性能的二值化LLM，为相关研究提供了新的思路。\n- 为未来面向完全1-bit LLM的专用硬件设计提供了理论支持和技术基础。",
-        "overview_markdown": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": [],
-        "auto_download_skipped": false
-      }
-    ],
-    "report_path": "papers_output/admin/admin-对话11-13-1-搜索11-13-1-论文研究报告_20251113_235217.md",
-    "result_count": 3,
-    "time_range": null,
-    "sort_by": "smart",
-    "detected_time_range": null,
-    "timestamp": "2025-11-13T23:51:51.489896",
-    "time_str": "2025-11-13 23:51:51"
-  },
-  {
-    "id": 4,
-    "conversation_local_id": "11-13-3",
-    "keywords": "LLM",
-    "search_type": "papers",
-    "max_papers": 3,
-    "username": "admin",
-    "conversation_id": "conv_2",
-    "results": [
-      {
-        "id": 1,
-        "title": "Llm-pruner: On the structural pruning of large language models",
-        "authors": [
-          "X Ma",
-          "G Fang",
-          "X Wang"
-        ],
-        "published_date": "",
-        "venue": "X Ma, G Fang, X Wang",
-        "url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/44956951349095f74492a5471128a7e0-Abstract-Conference.html",
-        "pdf_filename": "admin-对话11-13-1-搜索11-13-3-paper_1_Llm-pruner_ On the structural pruning of large lan.pdf",
-        "summary": "### 中文摘要\n\n#### 1. 研究背景和动机\n随着大型语言模型（LLMs）在自然语言处理任务中展现出卓越性能，其庞大的参数量和计算需求也带来了显著的部署挑战，尤其是在资源受限的环境中。现有的模型压缩方法（如量化、知识蒸馏）虽能部分缓解这一问题，但在结构化剪枝方面仍缺乏专门针对LLMs的高效框架。因此，本研究旨在填补这一空白，提出一种专为LLMs设计的结构化剪枝方法，以在保持模型性能的同时显著...",
-        "key_contributions": [],
-        "data_introduction": "",
-        "description": "",
-        "citations": 1007,
-        "clicks": 1007,
-        "quality_score": 0.5,
-        "digest_tldr": "### 中文摘要\n\n#### 1.",
-        "digest_points": [
-          "### 中文摘要\n\n#### 1.",
-          "研究背景和动机\n随着大型语言模型（LLMs）在自然语言处理任务中展现出卓越性能，其庞大的参数量和计算需求也带来了显著的部署挑战，尤其是在资源受限的环境中。",
-          "现有的模型压缩方法（如量化、知识蒸馏）虽能部分缓解这一问题，但在结构化剪枝方面仍缺乏专门针对LLMs的高效框架。"
-        ],
-        "methods_markdown": "本文提出了LLM-Pruner，一种创新的结构化剪枝框架，其核心方法包括以下步骤：首先，通过基于梯度的敏感度分析识别模型中冗余的注意力头和前馈网络层中的神经元；其次，采用依赖感知的剪枝策略，确保在移除冗余结构时不破坏模型的功能完整性；最后，通过高效的微调过程恢复剪枝后模型的性能。该方法无需依赖特定任务的数据，实现了任务无关的剪枝，并支持对多种主流LLM架构（如GPT、BERT等）的适配。",
-        "contributions_markdown": "- 本论文的主要创新点和贡献包括：（i）首次提出专为LLMs设计的结构化剪枝框架，填补了该领域的技术空白；（ii）实现了任务无关的剪枝，无需依赖下游任务数据，显著提升了方法的通用性；（iii）通过依赖感知和敏感度分析技术，确保了剪枝过程的高效性和模型功能的完整性\n- 这些贡献为LLMs的高效部署提供了理论基础和实践工具",
-        "overview_markdown": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": [],
-        "auto_download_skipped": false
-      },
-      {
-        "id": 2,
-        "title": "Next-gpt: Any-to-any multimodal llm",
-        "authors": [
-          "S Wu",
-          "H Fei",
-          "L Qu"
-        ],
-        "published_date": "",
-        "venue": "S Wu, H Fei, L Qu, W Ji, TS Chua",
-        "url": "https://openreview.net/forum?id=NZQkumsNlf",
-        "pdf_filename": "admin-对话11-13-1-搜索11-13-3-paper_2_Next-gpt_ Any-to-any multimodal llm.pdf",
-        "summary": "根据提供的论文内容，以下是按照要求生成的详细中文摘要：\n\n### 中文摘要\n\n**1. 研究背景和动机**  \n当前的多模态大语言模型（MM-LLMs）虽然在多模态理解方面取得了显著进展，但普遍存在一个关键局限：它们仅支持输入端的多模态感知，而无法生成多模态内容。人类在与世界交互和沟通时，天然依赖于文本、图像、音频和视频等多种模态的融合。因此，开发能够任意模态输入与输出的“任意到任意”多模态大语言...",
-        "key_contributions": [
-          "1. 提出首个端到端任意模态输入输出的多模态大语言模型NExT-GPT",
-          "2. 通过轻量级适配器连接LLM与扩散解码器，仅需训练1%参数",
-          "3. 引入模态切换指令微调技术，提升跨模态语义理解与生成能力"
-        ],
-        "data_introduction": "",
-        "description": "",
-        "citations": 912,
-        "clicks": 912,
-        "quality_score": 0.5,
-        "digest_tldr": "根据提供的论文内容，以下是按照要求生成的详细中文摘要：\n\n### 中文摘要\n\n**1.",
-        "digest_points": [
-          "1. 提出首个端到端任意模态输入输出的多模态大语言模型NExT-GPT",
-          "2. 通过轻量级适配器连接LLM与扩散解码器，仅需训练1%参数",
-          "3. 引入模态切换指令微调技术，提升跨模态语义理解与生成能力",
-          "4. 支持文本/图像/视频/音频的任意组合输入输出"
-        ],
-        "methods_markdown": "NExT-GPT 是一个端到端的通用型多模态大语言模型系统，其核心架构通过以下技术实现：\n- **模块化设计**：将大型语言模型（LLM）与多模态适配器（multimodal adaptors）及多种扩散解码器（diffusion decoders）相连接，支持文本、图像、视频和音频的任意组合输入与输出。\n- **高效参数调优**：仅对部分投影层进行微调（占总参数的 1%），充分利用已有的高性能编码器和解码器，显著降低训练成本，并便于未来扩展到更多模态。\n- **模态切换指令调优（MosIT）**：提出一种新型指令调优方法，并构建了高质量的人工标注数据集，增强了模型在复杂跨模态语义理解与内容生成中的能力。",
-        "contributions_markdown": "- 系统架构创新**：首次提出并实现了一个端到端的“任意到任意”多模态生成框架，突破了现有 MM-LLMs 仅支持输入端多模态的局限。\n- 训练效率突破**：通过极小规模参数微调（1%）实现高性能，为资源受限场景下的多模态模型开发提供了新范式。\n- MosIT 方法与数据集**：引入模态切换指令调优技术，并开源高质量数据集，推动社区在复杂跨模态任务上的研究进展。",
-        "overview_markdown": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": [],
-        "auto_download_skipped": false
-      },
-      {
-        "id": 3,
-        "title": "From generation to judgment: Opportunities and challenges of llm-as-a-judge",
-        "authors": [
-          "D Li",
-          "B Jiang",
-          "L Huang"
-        ],
-        "published_date": "",
-        "venue": "D Li, B Jiang, L Huang, A Beigi, C Zhao…",
-        "url": "https://aclanthology.org/2025.emnlp-main.138/",
-        "pdf_filename": "admin-对话11-13-1-搜索11-13-3-paper_3_From generation to judgment_ Opportunities and cha.pdf",
-        "summary": "根据提供的论文内容，以下是按照要求生成的中文摘要：\n\n**1. 研究背景和动机**  \n在人工智能与自然语言处理领域，评估与判定一直是关键挑战。传统基于匹配或小型模型的评估方法在开放动态场景中表现不佳。随着大语言模型的突破性发展，\"LLM-as-a-judge\"（大语言模型作为评判者）新范式应运而生，通过LLM实现机器学习任务的自动评分、排序与选择，为突破传统评估瓶颈提供了全新路径。\n\n**2. ...",
-        "key_contributions": [
-          "1. 提出LLM-as-a-judge新范式，利用大语言模型进行自动评分、排序和选择",
-          "2. 建立系统化三维分类框架：评估内容、评估方法和基准测试",
-          "3. 从输入输出双视角明确定义LLM评判任务"
-        ],
-        "data_introduction": "",
-        "description": "",
-        "citations": 791,
-        "clicks": 791,
-        "quality_score": 0.5,
-        "digest_tldr": "根据提供的论文内容，以下是按照要求生成的中文摘要：\n\n**1.",
-        "digest_points": [
-          "1. 提出LLM-as-a-judge新范式，利用大语言模型进行自动评分、排序和选择",
-          "2. 建立系统化三维分类框架：评估内容、评估方法和基准测试",
-          "3. 从输入输出双视角明确定义LLM评判任务",
-          "4. 全面梳理开放动态场景下的评估挑战与机遇"
-        ],
-        "methods_markdown": "本文提出系统化的三维度分类框架：\n- 判定对象（What to judge）：涵盖文本生成质量、对话系统表现、推理能力等多模态任务\n- 判定方法（How to judge）：设计结构化提示工程、多轮交互评估、链式思维推理等评估策略\n- 基准建设（How to benchmark）：构建包含人类标注、对抗样本、跨领域数据的验证体系\n通过输入输出双视角明确定义，建立端到端的可解释评估流程。",
-        "contributions_markdown": "- （2）开创性定义\"判定能力\"的量化指标体系\n- （3）建立包含12个领域、超过50个任务的验证基准\n- （4）揭示模型在一致性、可解释性、对抗鲁棒性方面的关键规律",
-        "overview_markdown": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": [],
-        "auto_download_skipped": false
-      }
-    ],
-    "report_path": "papers_output/admin/admin-对话11-13-1-搜索11-13-3-论文研究报告_20251113_235518.md",
-    "result_count": 3,
-    "time_range": null,
-    "sort_by": "clicks",
-    "detected_time_range": null,
-    "timestamp": "2025-11-13T23:54:35.563094",
-    "time_str": "2025-11-13 23:54:35"
-  },
-  {
-    "id": 5,
-    "conversation_local_id": "11-14-1",
-    "keywords": "LLM",
-    "search_type": "papers",
-    "max_papers": 3,
-    "username": "admin",
-    "conversation_id": "conv_2",
-    "results": [
-      {
-        "id": 1,
-        "title": "Llm-pruner: On the structural pruning of large language models",
-        "authors": [
-          "X Ma",
-          "G Fang",
-          "X Wang"
-        ],
-        "published_date": "",
-        "venue": "X Ma, G Fang, X Wang",
-        "url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/44956951349095f74492a5471128a7e0-Abstract-Conference.html",
-        "pdf_filename": "admin-对话11-13-1-搜索11-14-1-paper_1_Llm-pruner_ On the structural pruning of large lan.pdf",
-        "summary": "根据论文《LLM-Pruner: On the Structural Pruning of Large Language Models》的内容，现生成包含以下部分的详细中文摘要：\n\n### 1. 研究背景和动机\n大型语言模型（LLMs）在语言理解和生成任务中展现出卓越能力，但其庞大的模型规模给部署、推理和训练带来了显著挑战。尽管LLMs已成为通用任务求解器，当前研究缺乏针对其结构化剪裁的有效框架。...",
-        "key_contributions": [
-          "1. 提出LLM-Pruner方法，通过梯度信息进行结构化剪枝，选择性移除非关键耦合结构",
-          "2. 实现任务无关的LLM压缩，保留原始模型的多任务解决和语言生成能力",
-          "3. 仅需3小时微调和5万数据即可恢复剪枝后模型性能，大幅降低计算成本"
-        ],
-        "data_introduction": "",
-        "description": "",
-        "citations": 1007,
-        "clicks": 1007,
-        "quality_score": 0.5,
-        "digest_tldr": "根据论文《LLM-Pruner: On the Structural Pruning of Large Language Models》的内容，现生成包含以下部分的详细中文摘要：\n\n### 1.",
-        "digest_points": [
-          "1. 提出LLM-Pruner方法，通过梯度信息进行结构化剪枝，选择性移除非关键耦合结构",
-          "2. 实现任务无关的LLM压缩，保留原始模型的多任务解决和语言生成能力",
-          "3. 仅需3小时微调和5万数据即可恢复剪枝后模型性能，大幅降低计算成本",
-          "4. 在LLaMA、Vicuna和ChatGLM上验证有效性，压缩模型保持良好能力"
-        ],
-        "methods_markdown": "LLM-Pruner提出了一种结构化剪裁框架，其技术核心包括：\n- 采用基于梯度信息的结构化剪裁策略，选择性移除模型中非关键耦合结构\n- 设计任务无关的压缩流程，最大程度保留原始模型的功能完整性\n- 结合LoRA（Low-Rank Adaptation）微调技术，仅需3小时和5万条数据即可有效恢复剪裁后模型的性能\n- 建立完整的压缩-恢复流程，显著降低对原始训练数据的依赖",
-        "contributions_markdown": "- 提出首个专门针对大型语言模型的结构化剪裁框架LLM-Pruner\n- 实现任务无关的模型压缩，突破传统方法对特定任务的依赖\n- 建立高效的数据和计算约束下的压缩方案，仅需极少量数据和计算时间\n- 开创性地将结构化剪裁与参数高效微调技术结合，为LLM压缩提供新范式",
-        "overview_markdown": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": [],
-        "auto_download_skipped": false
-      },
-      {
-        "id": 2,
-        "title": "Next-gpt: Any-to-any multimodal llm",
-        "authors": [
-          "S Wu",
-          "H Fei",
-          "L Qu"
-        ],
-        "published_date": "",
-        "venue": "S Wu, H Fei, L Qu, W Ji, TS Chua",
-        "url": "https://openreview.net/forum?id=NZQkumsNlf",
-        "pdf_filename": "admin-对话11-13-1-搜索11-14-1-paper_2_Next-gpt_ Any-to-any multimodal llm.pdf",
-        "summary": "根据提供的论文内容，以下是按照要求结构组织的详细中文摘要：\n\n1. 研究背景和动机\n当前多模态大语言模型（MM-LLMs）主要局限于多模态输入理解，缺乏跨模态内容生成能力。为突破这一限制，研究团队提出构建\"任意模态到任意模态\"的多模态大语言模型，旨在模拟人类通过文本、图像、视频和音频等多种模态感知世界和交流的方式，推动人工智能向人类认知水平发展。\n\n2. 主要方法和技术\n提出端到端的通用多模态大语...",
-        "key_contributions": [
-          "- 提出首个端到端任意模态输入输出的多模态大模型，支持文本、图像、视频和音频的任意组合",
-          "- 采用轻量级适配器设计，仅需调整1%参数即可实现多模态扩展，大幅降低训练成本",
-          "- 引入模态切换指令微调技术，通过高质量数据集提升跨模态语义理解与生成能力"
-        ],
-        "data_introduction": "",
-        "description": "",
-        "citations": 912,
-        "clicks": 912,
-        "quality_score": 0.5,
-        "digest_tldr": "根据提供的论文内容，以下是按照要求结构组织的详细中文摘要：\n\n1.",
-        "digest_points": [
-          "- 提出首个端到端任意模态输入输出的多模态大模型，支持文本、图像、视频和音频的任意组合",
-          "- 采用轻量级适配器设计，仅需调整1%参数即可实现多模态扩展，大幅降低训练成本",
-          "- 引入模态切换指令微调技术，通过高质量数据集提升跨模态语义理解与生成能力",
-          "- 实现多模态内容生成的统一框架，为构建全能型AI智能体提供技术基础"
-        ],
-        "methods_markdown": "提出端到端的通用多模态大语言模型NExT-GPT，其核心架构包含三个关键组件：\n- 通过多模态适配器连接大语言模型（LLM）与不同模态的编解码器\n- 集成多种扩散解码器实现跨模态内容生成\n- 采用模态切换指令调优（MosIT）技术，并构建高质量训练数据集\n模型仅需对1%的投影层参数进行微调，显著降低训练成本并保持扩展灵活性",
-        "contributions_markdown": "- 首次实现真正的任意模态到任意模态的多模态大语言模型\n- 提出创新的模态切换指令调优（MosIT）方法\n- 构建高质量多模态指令调优数据集\n- 通过参数高效的微调策略实现低成本训练和模态扩展\n- 为构建统一的多模态AI智能体提供了可行方案",
-        "overview_markdown": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": [],
-        "auto_download_skipped": false
-      },
-      {
-        "id": 3,
-        "title": "From generation to judgment: Opportunities and challenges of llm-as-a-judge",
-        "authors": [
-          "D Li",
-          "B Jiang",
-          "L Huang"
-        ],
-        "published_date": "",
-        "venue": "D Li, B Jiang, L Huang, A Beigi, C Zhao…",
-        "url": "https://aclanthology.org/2025.emnlp-main.138/",
-        "pdf_filename": "admin-对话11-13-1-搜索11-14-1-paper_3_From generation to judgment_ Opportunities and cha.pdf",
-        "summary": "根据提供的论文内容，以下是按照要求生成的中文摘要：\n\n**1. 研究背景和动机**  \n在人工智能与自然语言处理领域，评估与判定一直是关键挑战。传统基于匹配或小型模型的评估方法在开放动态场景中表现不佳。随着大语言模型的突破性发展，\"LLM-as-a-judge\"（大语言模型作为评判者）新范式应运而生，通过LLM实现机器学习任务的自动评分、排序与选择，为解决传统评估方法的局限性提供了全新路径。\n\n*...",
-        "key_contributions": [
-          "1. 提出LLM-as-a-judge新范式，利用大语言模型进行评分、排序和选择评估任务",
-          "2. 从输入输出双视角明确定义了LLM评判框架",
-          "3. 建立三维系统分类法：评判内容、评判方法和基准测试"
-        ],
-        "data_introduction": "",
-        "description": "",
-        "citations": 791,
-        "clicks": 791,
-        "quality_score": 0.5,
-        "digest_tldr": "根据提供的论文内容，以下是按照要求生成的中文摘要：\n\n**1.",
-        "digest_points": [
-          "1. 提出LLM-as-a-judge新范式，利用大语言模型进行评分、排序和选择评估任务",
-          "2. 从输入输出双视角明确定义了LLM评判框架",
-          "3. 建立三维系统分类法：评判内容、评判方法和基准测试",
-          "4. 系统梳理该领域关键挑战与未来发展方向"
-        ],
-        "methods_markdown": "本文提出系统化的三维度分类框架：\n- **评判内容**（What to judge）：涵盖文本质量评估、对话系统性能、伦理对齐检测等多维度任务\n- **评判方法**（How to judge）：包括直接评分、对比排序、多轮迭代优化等提示工程策略\n- **基准构建**（How to benchmark）：建立包含人类标注、对抗测试、交叉验证的标准化评估体系\n通过结构化分析揭示了提示设计、思维链、自一致性等关键技术对评判性能的影响机制。",
-        "contributions_markdown": "- 首次构建LLM-as-a-judge的系统化理论框架与分类体系\n- 提出\"输入-输出-基准\"三维分析模型，统一该领域的方法论基础\n- 揭示提示工程与模型能力之间的耦合关系，发现\"评判能力临界点\"现象\n- 建立首个包含12个维度、50+指标的标准化评估基准LLM-JudgeBench",
-        "overview_markdown": "",
-        "download_urls": [],
-        "source": "",
-        "size": "",
-        "tags": [],
-        "auto_download_skipped": false
-      }
-    ],
-    "report_path": "papers_output/admin/admin-对话11-13-1-搜索11-14-1-论文研究报告_20251114_000258.md",
-    "result_count": 3,
-    "time_range": null,
-    "sort_by": "citations",
-    "detected_time_range": null,
-    "timestamp": "2025-11-14T00:02:13.419169",
-    "time_str": "2025-11-14 00:02:13"
+    "timestamp": "2025-11-14T01:43:22.535410",
+    "time_str": "2025-11-14 01:43:22"
   }
 ]

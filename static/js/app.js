@@ -1,4 +1,4 @@
-// LLM-学术资料搜索智能体前端JavaScript
+// LLM Academic Resource Search Agent Frontend JavaScript
 
 let statusInterval;
 let isRunning = false;
@@ -120,7 +120,7 @@ function convertMarkdownToSimpleHTML(markdown, maxLength = 400) {
 
 // 数据集Markdown渲染：尽量贴近报告，保留列表，标题降级为加粗段落
 function convertDatasetMarkdown(markdown) {
-    if (!markdown) return '<p>未提供。</p>';
+    if (!markdown) return '<p>Not provided.</p>';
     // 预清洗：去冗余标题、孤立编号
     const titleRegex = /^(#{1,6}\s*)?(数据集(概述与主要用途|概述|描述|详细描述)|数据集描述与主要用途|数据集详细描述)\s*[:：]?\s*$/i;
     const soloIndexRegex = /^\d+\s*[\.、:：]?\s*$/;
@@ -162,7 +162,7 @@ function convertDatasetMarkdown(markdown) {
         }
     }
     if (inList) html += '</ul>';
-    return html || '<p>未提供。</p>';
+    return html || '<p>Not provided.</p>';
 }
 
 // 搜索类型切换
@@ -175,16 +175,16 @@ function onSearchTypeChange() {
     // 根据类型更新界面
     switch(searchType) {
         case 'papers':
-            keywordsLabel.textContent = '搜索关键词';
-            keywordsInput.placeholder = '输入搜索关键词，如：LLM推理优化、transformer optimization等';
-            maxPapersLabel.textContent = '论文数量';
-            updateMaxPapersOptions('篇', ['3', '5', '10']);
+            keywordsLabel.textContent = 'Search Keywords';
+            keywordsInput.placeholder = 'Enter search keywords, e.g., LLM reasoning optimization, transformer optimization, etc.';
+            maxPapersLabel.textContent = 'Paper Quantity';
+            updateMaxPapersOptions('', ['3', '5', '10']);
             break;
         case 'datasets':
-            keywordsLabel.textContent = '数据集关键词';
-            keywordsInput.placeholder = '输入数据集名称或关键词，如：ImageNet、COCO dataset等';
-            maxPapersLabel.textContent = '数据集数量';
-            updateMaxPapersOptions('个', ['3', '5', '10']);
+            keywordsLabel.textContent = 'Dataset Keywords';
+            keywordsInput.placeholder = 'Enter dataset name or keywords, e.g., ImageNet, COCO dataset, etc.';
+            maxPapersLabel.textContent = 'Dataset Quantity';
+            updateMaxPapersOptions('', ['3', '5', '10']);
             break;
     }
 }
@@ -227,7 +227,7 @@ async function startTask() {
     };
     
     if (!keywords) {
-        showError('请输入搜索关键词');
+        showError('Please enter search keywords');
         return;
     }
     
@@ -262,10 +262,10 @@ async function startTask() {
             }, 1000);
         } else {
             const error = await response.json();
-            showError(error.error || '启动任务失败');
+            showError(error.error || 'Failed to start task');
         }
     } catch (error) {
-        showError('网络错误: ' + error.message);
+        showError('Network error: ' + error.message);
     }
 }
 
@@ -281,7 +281,7 @@ async function stopTask() {
         stopAgentsStatusPolling();
         // 不再自动收起，保持用户手动展开的状态
     } catch (error) {
-        showError('停止任务失败: ' + error.message);
+        showError('Failed to stop task: ' + error.message);
     }
 }
 
@@ -320,7 +320,7 @@ async function updateStatus() {
             // 保存报告路径（这次搜索结果对应的报告）
             if (status.report_path) {
                 window.currentReportPath = status.report_path;
-                console.log('当前搜索结果报告路径:', status.report_path);
+                console.log('Current search result report path:', status.report_path);
             }
             // 任务完成后刷新搜索历史，使"查看结果"按钮可用
             // 延迟一下确保后端已经保存了结果
@@ -371,8 +371,8 @@ function updateProgress(status) {
         progressPanel.style.display = 'block';
         progressFill.style.width = status.progress + '%';
         progressText.textContent = status.progress + '%';
-        currentStep.textContent = status.current_step || '处理中...';
-        currentMessage.textContent = status.message || '正在处理...';
+        currentStep.textContent = status.current_step || 'Processing...';
+        currentMessage.textContent = status.message || 'Processing...';
         
         // 如果有Agent状态信息，更新Agent状态显示
         if (status.agents) {
@@ -415,20 +415,20 @@ function updateAgentsStatus(agents) {
         }
     }
     
-    // Agent名称映射
+    // Agent name mapping
     const agentNames = {
-        'search': '搜索Agent',
-        'download': '下载Agent',
-        'analysis': '分析Agent',
-        'report': '报告Agent'
+        'search': 'Search Agent',
+        'download': 'Download Agent',
+        'analysis': 'Analysis Agent',
+        'report': 'Report Agent'
     };
     
-    // 状态名称映射
+    // Status name mapping
     const statusNames = {
-        'idle': '空闲',
-        'running': '运行中',
-        'completed': '已完成',
-        'error': '错误'
+        'idle': 'Idle',
+        'running': 'Running',
+        'completed': 'Completed',
+        'error': 'Error'
     };
     
     agentsGrid.innerHTML = Object.entries(agents).map(([key, agent]) => {
@@ -445,8 +445,8 @@ function updateAgentsStatus(agents) {
                     <span class="agent-status-badge ${status}">${statusName}</span>
                 </div>
                 <div class="agent-status-info">
-                    ${hasResult ? '<div class="agent-status-info-item"><span>有结果</span><span>✓</span></div>' : ''}
-                    ${hasError ? '<div class="agent-status-info-item"><span>有错误</span><span style="color: #ff6b6b;">✗</span></div>' : ''}
+                    ${hasResult ? '<div class="agent-status-info-item"><span>Has Result</span><span>✓</span></div>' : ''}
+                    ${hasError ? '<div class="agent-status-info-item"><span>Has Error</span><span style="color: #ff6b6b;">✗</span></div>' : ''}
                 </div>
             </div>
         `;
@@ -531,17 +531,17 @@ function updateDetailedAgentsStatus(data) {
     lastAgentsStatus = currentStatusStr;
     
     const agentNames = {
-        'search': '搜索Agent',
-        'download': '下载Agent',
-        'analysis': '分析Agent',
-        'report': '报告Agent'
+        'search': 'Search Agent',
+        'download': 'Download Agent',
+        'analysis': 'Analysis Agent',
+        'report': 'Report Agent'
     };
     
     const statusNames = {
-        'idle': '空闲',
-        'running': '运行中',
-        'completed': '已完成',
-        'error': '错误'
+        'idle': 'Idle',
+        'running': 'Running',
+        'completed': 'Completed',
+        'error': 'Error'
     };
     
     agentsGrid.innerHTML = Object.entries(data.agents).map(([key, agent]) => {
@@ -558,13 +558,13 @@ function updateDetailedAgentsStatus(data) {
                 </div>
                 <div class="agent-status-info">
                     ${resultSummary.papers_count !== undefined ? 
-                        `<div class="agent-status-info-item"><span>找到结果</span><span>${resultSummary.papers_count}个</span></div>` : ''}
+                        `<div class="agent-status-info-item"><span>Found Results</span><span>${resultSummary.papers_count}</span></div>` : ''}
                     ${resultSummary.downloaded_count !== undefined ? 
-                        `<div class="agent-status-info-item"><span>已下载</span><span>${resultSummary.downloaded_count}个</span></div>` : ''}
+                        `<div class="agent-status-info-item"><span>Downloaded</span><span>${resultSummary.downloaded_count}</span></div>` : ''}
                     ${resultSummary.report_path ? 
-                        `<div class="agent-status-info-item"><span>报告</span><span style="font-size:10px;">已生成</span></div>` : ''}
+                        `<div class="agent-status-info-item"><span>Report</span><span style="font-size:10px;">Generated</span></div>` : ''}
                     ${agent.error ? 
-                        `<div class="agent-status-error">错误: ${agent.error}</div>` : ''}
+                        `<div class="agent-status-error">Error: ${agent.error}</div>` : ''}
                 </div>
             </div>
         `;
@@ -606,17 +606,18 @@ async function updatePapersList(papers, searchType = null) {
         console.log('First item keys:', Object.keys(papers[0]));
         console.log('First item pdf_filename:', papers[0].pdf_filename);
     }
+
     // 根据搜索类型确定显示文本
     const typeNames = {
-        'papers': '论文',
-        'datasets': '数据集'
+        'papers': 'Paper',
+        'datasets': 'Dataset'
     };
-    const typeName = typeNames[currentSearchType] || '论文';
+    const typeName = typeNames[currentSearchType] || 'Paper';
 
     // 统一的"报告要点展示"生成器：直接渲染后端提供的markdown字段
     const renderMarkdownSafe = (md) => {
         const text = (md || '').trim();
-        if (!text) return '<p>未提供。</p>';
+        if (!text) return '<p>Not provided.</p>';
         if (window.DOMPurify && window.marked) {
             try { return DOMPurify.sanitize(marked.parse(text)); } catch (e) {}
         }
@@ -641,29 +642,29 @@ async function updatePapersList(papers, searchType = null) {
         if (date) chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-calendar"></i> ${escapeHtml(date)}</span>`);
         if (type === 'datasets' && size) chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-hdd"></i> ${escapeHtml(size)}</span>`);
         if (!Number.isNaN(citations) && citations > 0) {
-            chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-chart-line"></i> 引用 ${citations}</span>`);
+            chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-chart-line"></i> Citations ${citations}</span>`);
         }
         if (!Number.isNaN(clicks) && clicks > 0) {
-            chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-mouse-pointer"></i> 点击 ${clicks}</span>`);
+            chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-mouse-pointer"></i> Clicks ${clicks}</span>`);
         }
         if (!Number.isNaN(qualityValue) && qualityValue > 0) {
-            chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-star"></i> 质量 ${qualityValue.toFixed(2)}</span>`);
+            chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-star"></i> Quality ${qualityValue.toFixed(2)}</span>`);
         }
         const chipsHTML = chips.length ? `<div class="digest-chips" style="display:flex;flex-wrap:wrap;gap:6px;">${chips.join('')}</div>` : '';
 
         if (type === 'datasets') {
             const overviewSource = item.overview_markdown || item.description || item.summary || '';
             const qualitySource = item.methods_markdown || item.description || '';
-            const overviewHTML = renderMarkdownSafe(overviewSource || '未提供。');
-            const qualityHTML = renderMarkdownSafe(qualitySource || '未提供。');
+            const overviewHTML = renderMarkdownSafe(overviewSource || 'Not provided.');
+            const qualityHTML = renderMarkdownSafe(qualitySource || 'Not provided.');
             return `
                 <div class="card-digest">
                     <div class="digest-section">
-                        <h4 style="margin:8px 0;">数据集概述和主要用途</h4>
+                        <h4 style="margin:8px 0;">Dataset Overview and Main Purpose</h4>
                         <div class="md-block dataset-overview">${overviewHTML}</div>
                     </div>
                     <div class="digest-section" style="margin-top:8px;">
-                        <h4 style="margin:8px 0;">数据质量和特点</h4>
+                        <h4 style="margin:8px 0;">Data Quality and Characteristics</h4>
                         <div class="md-block">${qualityHTML}</div>
                     </div>
                     ${chipsHTML}
@@ -674,11 +675,11 @@ async function updatePapersList(papers, searchType = null) {
             return `
                 <div class="card-digest">
                     <div class="digest-section">
-                        <h4 style="margin:8px 0;">主要方法与技术</h4>
+                        <h4 style="margin:8px 0;">Main Methods & Technologies</h4>
                         <div class="md-block">${methodsHTML}</div>
                     </div>
                     <div class="digest-section" style="margin-top:8px;">
-                        <h4 style="margin:8px 0;">创新点与贡献</h4>
+                        <h4 style="margin:8px 0;">Innovations & Contributions</h4>
                         <div class="md-block">${contribHTML}</div>
                     </div>
                     ${chipsHTML}
@@ -688,7 +689,7 @@ async function updatePapersList(papers, searchType = null) {
     }
 
     if (!papers || papers.length === 0) {
-        papersList.innerHTML = `<p style="text-align: center; color: #666; padding: 20px;">暂无${typeName}数据</p>`;
+        papersList.innerHTML = `<p style="text-align: center; color: #666; padding: 20px;">No ${typeName} data available</p>`;
         return;
     }
 
@@ -696,7 +697,7 @@ async function updatePapersList(papers, searchType = null) {
     // 更新结果面板标题
     const resultsHeader = document.querySelector('.results-header h3');
     if (resultsHeader) {
-        resultsHeader.textContent = `搜索结果 (${papers.length} 个${typeName})`;
+        resultsHeader.textContent = `Search Results (${papers.length} ${typeName})`;
     }
     // 在结果标题右侧增加"切换查看论文"的控件（下拉+按钮）
     try {
@@ -704,21 +705,21 @@ async function updatePapersList(papers, searchType = null) {
         if (headerActions) {
             const filters = currentFilters || {};
             const timeRangeLabels = {
-                '1d': '一天内',
-                '3d': '三天内',
-                '7d': '一周内',
-                '30d': '一月内',
-                '365d': '一年内'
+                '1d': 'Within 1 Day',
+                '3d': 'Within 3 Days',
+                '7d': 'Within 1 Week',
+                '30d': 'Within 1 Month',
+                '365d': 'Within 1 Year'
             };
             const sortLabels = {
-                'smart': '综合排序',
-                'time': '最新优先',
-                'clicks': '点击次数',
-                'citations': '引用次数'
+                'smart': 'Smart Sort',
+                'time': 'Latest First',
+                'clicks': 'Most Clicks',
+                'citations': 'Most Citations'
             };
             const timeKey = filters.time_range || filters.detected_time_range || '';
             const sortKey = (filters.sort_by || 'smart').toLowerCase();
-            const timeLabel = timeKey ? (timeRangeLabels[timeKey] || timeKey) : '不限';
+            const timeLabel = timeKey ? (timeRangeLabels[timeKey] || timeKey) : 'No Limit';
             const sortLabel = sortLabels[sortKey] || sortLabels.smart;
 
             let filterBadge = document.getElementById('resultsFilterSummary');
@@ -728,7 +729,7 @@ async function updatePapersList(papers, searchType = null) {
                 filterBadge.style.cssText = 'font-size:12px;color:#4c51bf;background:#eef2ff;border-radius:12px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px;';
                 headerActions.insertBefore(filterBadge, headerActions.firstChild || null);
             }
-            filterBadge.innerHTML = `<i class="fas fa-filter"></i> 时间：${timeLabel} · 排序：${sortLabel}`;
+            filterBadge.innerHTML = `<i class="fas fa-filter"></i> Time: ${timeLabel} · Sort: ${sortLabel}`;
 
             const oldWrap = document.getElementById('resultSwitcherWrap');
             if (oldWrap) oldWrap.remove();
@@ -744,26 +745,26 @@ async function updatePapersList(papers, searchType = null) {
             papers.forEach((p, idx) => {
                 const opt = document.createElement('option');
                 opt.value = String(idx);
-                opt.textContent = `#${idx + 1} ${p.title || '未命名'}`;
+                opt.textContent = `#${idx + 1} ${p.title || 'Untitled'}`;
                 select.appendChild(opt);
             });
             const btnFocus = document.createElement('button');
             btnFocus.className = 'btn btn-outline btn-small';
-            btnFocus.textContent = '定位';
+            btnFocus.textContent = 'Locate';
             btnFocus.onclick = () => {
                 const val = document.getElementById('resultSelector').value;
                 focusResultCard(parseInt(val, 10) || 0);
             };
             const btnOnly = document.createElement('button');
             btnOnly.className = 'btn btn-outline btn-small';
-            btnOnly.textContent = '仅显示';
+            btnOnly.textContent = 'Show Only';
             btnOnly.onclick = () => {
                 const val = document.getElementById('resultSelector').value;
                 showOnlyResult(parseInt(val, 10) || 0);
             };
             const btnShowAll = document.createElement('button');
             btnShowAll.className = 'btn btn-outline btn-small';
-            btnShowAll.textContent = '显示全部';
+            btnShowAll.textContent = 'Show All';
             btnShowAll.onclick = () => showAllResults();
             wrap.appendChild(select);
             wrap.appendChild(btnFocus);
@@ -781,7 +782,7 @@ async function updatePapersList(papers, searchType = null) {
             // 作者
             const authorsHtml = paper.authors && paper.authors.length > 0
                 ? `<div class="paper-authors">
-                    <i class="fas fa-user"></i> ${paper.authors.join(', ')}${paper.authors.length > 3 ? '等' : ''}
+                    <i class="fas fa-user"></i> ${paper.authors.join(', ')}${paper.authors.length > 3 ? ' et al.' : ''}
                    </div>`
                 : '';
             // 统一的报告要点展示（完整显示"方法/技术"和"创新点/贡献"）
@@ -801,23 +802,23 @@ async function updatePapersList(papers, searchType = null) {
                 <div class="paper-actions">
                     ${pdfButton}
                     <button class="btn btn-outline" onclick="openPaper('${paper.url}')">
-                        <i class="fas fa-external-link-alt"></i> 查看详情
+                        <i class="fas fa-external-link-alt"></i> View Details
                     </button>
                 </div>
             </div>
             <div class="paper-meta">
                 ${authorsHtml}
                 <div class="paper-date">
-                    <i class="fas fa-calendar"></i> ${paper.published_date || '未知'}
+                    <i class="fas fa-calendar"></i> ${paper.published_date || 'Unknown'}
                 </div>
                 <div class="paper-venue">
-                    <i class="fas fa-book"></i> ${paper.venue || '未知来源'}
+                    <i class="fas fa-book"></i> ${paper.venue || 'Unknown source'}
                 </div>
             </div>
             ${summaryBlock}
             ${paper.key_contributions && paper.key_contributions.length > 0 ? `
                 <div class="paper-contributions">
-                    <h4>关键贡献</h4>
+                    <h4>Key Contributions</h4>
                     <ul>
                         ${paper.key_contributions.map(contribution => `<li>${contribution}</li>`).join('')}
                     </ul>
@@ -831,21 +832,21 @@ async function updatePapersList(papers, searchType = null) {
             // 数据集下载按钮
             const datasetButtons = paper.pdf_filename
                 ? `<button class="btn btn-outline" onclick="downloadDataset('${paper.pdf_filename}')">
-                <i class="fas fa-download"></i> 下载
+                <i class="fas fa-download"></i> Download
                </button>`
                 : '';
             const datasetDownloadNotice = paper.auto_download_skipped
                 ? `<div class="dataset-warning" style="color:#d97706;font-size:13px;margin-top:6px;display:flex;align-items:center;gap:6px;">
                         <i class="fas fa-info-circle"></i>
-                        该数据集超过100MB，已为您保留官方下载链接。
+                        This dataset exceeds 100MB. Official download link has been preserved for you.
                    </div>`
                 : '';
 
-            // 数据源信息
+            // Data source information
             const sourceInfo = paper.source
                 ? `<div class="dataset-source">
-                 <i class="fas fa-database"></i> 数据源: ${paper.source}
-                 ${paper.size ? `<span style="margin-left: 10px;"><i class="fas fa-hdd"></i> 大小: ${paper.size}</span>` : ''}
+                 <i class="fas fa-database"></i> Data Source: ${paper.source}
+                 ${paper.size ? `<span style="margin-left: 10px;"><i class="fas fa-hdd"></i> Size: ${paper.size}</span>` : ''}
                </div>`
                 : '';
 
@@ -859,7 +860,7 @@ async function updatePapersList(papers, searchType = null) {
                 <div class="paper-actions">
                     ${datasetButtons}
                     <button class="btn btn-outline" onclick="openItem('${paper.url || (paper.download_urls && paper.download_urls[0]) || ''}')">
-                        <i class="fas fa-external-link-alt"></i> 查看详情
+                        <i class="fas fa-external-link-alt"></i> View Details
                     </button>
                 </div>
             </div>
@@ -878,7 +879,7 @@ function openItem(url) {
     if (url) {
         window.open(url, '_blank');
     } else {
-        showNotification('暂无可用链接', 'info');
+        showNotification('No available links', 'info');
     }
 }
 
@@ -887,7 +888,7 @@ function openPaper(url) {
     if (url) {
         window.open(url, '_blank');
     } else {
-        showNotification('暂无可用论文链接', 'info');
+        showNotification('No available paper links', 'info');
     }
 }
 
@@ -1031,7 +1032,7 @@ function buildReportDownloadName(reportPath) {
     const time = now.getHours().toString().padStart(2, '0') +
         now.getMinutes().toString().padStart(2, '0') +
         now.getSeconds().toString().padStart(2, '0');
-    return `${prefix || ''}研究报告_${date}_${time}.md`;
+    return `${prefix || ''}ResearchReport_${date}_${time}.md`;
 }
 
 // 下载报告
@@ -1067,7 +1068,7 @@ async function downloadReport(reportPath = null) {
         try {
             const errData = await response.json().catch(() => ({}));
             if (errData && errData.error) {
-                console.warn('下载报告失败(首次):', errData.error);
+                console.warn('Download report failed (first attempt):', errData.error);
             }
         } catch {}
         window.currentReportPath = '';
@@ -1088,10 +1089,10 @@ async function downloadReport(reportPath = null) {
             window.URL.revokeObjectURL(url);
         } else {
             const err = await retry.json().catch(() => ({}));
-            showError(err.error || '报告未生成或下载失败');
+            showError(err.error || 'Report not generated or download failed');
         }
     } catch (error) {
-        showError('下载报告失败: ' + error.message);
+        showError('Failed to download report: ' + error.message);
     }
 }
 
@@ -1121,7 +1122,7 @@ async function previewReport(reportPath = null) {
         try {
             const errData = await response.json().catch(() => ({}));
             if (errData && errData.error) {
-                console.warn('预览报告失败(首次):', errData.error);
+                console.warn('Preview report failed (first attempt):', errData.error);
             }
         } catch {}
         window.currentReportPath = '';
@@ -1136,10 +1137,10 @@ async function previewReport(reportPath = null) {
             showReport();
         } else {
             const err = await retry.json().catch(() => ({}));
-            showError(err.error || '报告未生成');
+            showError(err.error || 'Report not generated');
         }
     } catch (error) {
-        showError('加载报告失败: ' + error.message);
+        showError('Failed to load report: ' + error.message);
     }
 }
 
@@ -1306,12 +1307,12 @@ async function saveConfig() {
         
         if (response.ok) {
             hideConfig();
-            showNotification('配置已保存', 'success');
+            showNotification('Configuration saved', 'success');
         } else {
-            showError('保存配置失败');
+            showError('Failed to save configuration');
         }
     } catch (error) {
-        showError('保存配置失败: ' + error.message);
+            showError('Failed to save configuration: ' + error.message);
     }
 }
 
@@ -1420,14 +1421,14 @@ async function updateFilesConversationFilter() {
             const currentValue = filterSelect.value;
             
             // 清空并重新填充选项
-            filterSelect.innerHTML = '<option value="">全部文件</option>';
+            filterSelect.innerHTML = '<option value="">All Files</option>';
             
             // 添加对话选项（显示固定编号）
             conversations.forEach((conv, index) => {
                 const conversationNumber = (conv && conv.number) ? conv.number : (conversations.length - index);
                 const option = document.createElement('option');
                 option.value = conv.id;
-                option.textContent = `#${conversationNumber} ${conv.title || '未命名对话'}`;
+                option.textContent = `#${conversationNumber} ${conv.title || 'Unnamed Conversation'}`;
                 if (conv.id === currentValue) {
                     option.selected = true;
                 }
@@ -1450,6 +1451,9 @@ function syncFilesFilterControls() {
     }
     const dateInput = document.getElementById('filesDateFilter');
     if (dateInput) {
+        if (dateInput.getAttribute('lang') !== 'en-CA') {
+            dateInput.setAttribute('lang', 'en-CA');
+        }
         const value = filesFilters.date || '';
         if (dateInput.value !== value) {
             dateInput.value = value;
@@ -1503,16 +1507,16 @@ async function deleteFile(filename) {
         });
         
         if (response.ok) {
-            showNotification('文件已删除', 'success');
+            showNotification('File deleted', 'success');
             // 重新加载文件列表（保持当前筛选状态）
             loadFiles(currentFilesConversationId);
         } else {
             const error = await response.json();
-            showNotification(error.error || '删除文件失败', 'error');
+            showNotification(error.error || 'Failed to delete file', 'error');
         }
     } catch (error) {
         console.error('删除文件失败:', error);
-        showNotification('删除文件失败: ' + error.message, 'error');
+        showNotification('Failed to delete file: ' + error.message, 'error');
     }
 }
 
@@ -1521,7 +1525,7 @@ function updateFilesList(files) {
     const filesList = document.getElementById('filesList');
     
     if (files.length === 0) {
-        filesList.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">暂无文件</p>';
+        filesList.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">No files available</p>';
         return;
     }
     
@@ -1531,19 +1535,19 @@ function updateFilesList(files) {
         const safeNameAttr = escapeHtml(rawName);
         const safeNameJs = rawName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         const docType = getFileDocType(file);
-        const docLabel = docType === 'paper' ? '论文' : docType === 'report' ? '报告' : docType === 'dataset' ? '数据集' : '';
+        const docLabel = docType === 'paper' ? 'Paper' : docType === 'report' ? 'Report' : docType === 'dataset' ? 'Dataset' : '';
         const docBadge = docLabel ? `<span class="file-doc-label">${docLabel}</span>` : '';
         const fileSizeText = formatFileSize(file.size || 0);
-        const modifiedText = file.modified ? new Date(file.modified).toLocaleString() : '';
+        const modifiedText = file.modified ? new Date(file.modified).toLocaleString('en-US', {year: 'numeric', month: '2-digit', day: '2-digit'}) : '';
         const typeIcon = docType === 'paper' ? 'file-pdf' : docType === 'report' ? 'file-lines' : 'file-archive';
         const conversationBadges = Array.isArray(file.conversations) && file.conversations.length
             ? file.conversations.map(conv => {
                 if (!conv || typeof conv !== 'object') return '';
                 const numberLabel = conv.number ? `#${escapeHtml(conv.number)}` : '#?';
-                const localLabel = conv.conversation_local_id ? `·搜索${escapeHtml(conv.conversation_local_id)}` : '';
+                const localLabel = conv.conversation_local_id ? `·Search${escapeHtml(conv.conversation_local_id)}` : '';
                 return `<span class="file-conv-badge">${numberLabel}${localLabel}</span>`;
             }).join('')
-            : '<span class="file-conv-empty">未关联对话</span>';
+            : '<span class="file-conv-empty">Not associated with conversation</span>';
         return `
             <div class="file-item">
                 <div class="file-info">
@@ -1604,7 +1608,7 @@ function toggleSelectAllFiles(checked) {
 // 批量下载
 async function batchDownloadSelected() {
     if (selectedFilesSet.size === 0) {
-        showNotification('请先选择要下载的文件', 'info');
+        showNotification('Please select files to download first', 'info');
         return;
     }
     try {
@@ -1615,7 +1619,7 @@ async function batchDownloadSelected() {
         });
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
-            showNotification(err.error || '批量下载失败', 'error');
+            showNotification(err.error || 'Batch download failed', 'error');
             return;
         }
         const blob = await response.blob();
@@ -1627,20 +1631,20 @@ async function batchDownloadSelected() {
         a.click();
         a.remove();
         window.URL.revokeObjectURL(url);
-        showNotification('开始下载打包文件', 'success');
+        showNotification('Starting download of packed files', 'success');
     } catch (e) {
         console.error('批量下载失败:', e);
-        showNotification('批量下载失败: ' + e.message, 'error');
+        showNotification('Batch download failed: ' + e.message, 'error');
     }
 }
 
 // 批量删除
 async function batchDeleteSelected() {
     if (selectedFilesSet.size === 0) {
-        showNotification('请先选择要删除的文件', 'info');
+        showNotification('Please select files to delete first', 'info');
         return;
     }
-    if (!confirm(`确定要删除选中的 ${selectedFilesSet.size} 个文件吗？删除后无法恢复。`)) return;
+    if (!confirm(`Are you sure you want to delete ${selectedFilesSet.size} selected file(s)? This action cannot be undone.`)) return;
     try {
         const response = await fetch('/api/files/batch', {
             method: 'POST',
@@ -1649,18 +1653,18 @@ async function batchDeleteSelected() {
         });
         const data = await response.json();
         if (response.ok) {
-            showNotification(`已删除 ${data.deleted || 0} 个文件`, 'success');
+            showNotification(`Deleted ${data.deleted || 0} file(s)`, 'success');
             // 重新加载并清空选择
             selectedFilesSet = new Set();
             const selectAll = document.getElementById('filesSelectAll');
             if (selectAll) selectAll.checked = false;
             loadFiles(currentFilesConversationId);
         } else {
-            showNotification(data.error || '批量删除失败', 'error');
+            showNotification(data.error || 'Failed to delete files', 'error');
         }
     } catch (e) {
         console.error('批量删除失败:', e);
-        showNotification('批量删除失败: ' + e.message, 'error');
+        showNotification('Failed to delete files: ' + e.message, 'error');
     }
 }
 
@@ -1707,7 +1711,7 @@ function updateConversationsList(conversations) {
         conversationsList.innerHTML = `
             <div class="conversation-empty">
                 <i class="fas fa-comments"></i>
-                <p>暂无对话</p>
+                <p>No conversations</p>
             </div>
         `;
         return;
@@ -1720,15 +1724,15 @@ function updateConversationsList(conversations) {
             <div class="conversation-item ${isCurrent ? 'active' : ''}" onclick="switchConversation('${conv.id}')">
                 <div class="conversation-item-header">
                     <div class="conversation-title">
-                        <span class="conversation-number">#${conversationNumber}</span> ${conv.title || '未命名对话'}
+                        <span class="conversation-number">#${conversationNumber}</span> ${conv.title || 'Unnamed Conversation'}
                     </div>
-                    ${isCurrent ? '<span class="conversation-badge">当前</span>' : ''}
+                    ${isCurrent ? '<span class="conversation-badge">Current</span>' : ''}
                 </div>
                 <div class="conversation-item-info">
-                    <span class="conversation-search-count"><i class="fas fa-search"></i> ${conv.search_count || 0} 次搜索</span>
+                    <span class="conversation-search-count"><i class="fas fa-search"></i> ${conv.search_count || 0} searches</span>
                     <span class="conversation-time">${formatTime(conv.updated_at)}</span>
                 </div>
-                <button class="conversation-delete" onclick="event.stopPropagation(); deleteConversation('${conv.id}')" title="删除对话"><i class="fas fa-trash"></i></button>
+                <button class="conversation-delete" onclick="event.stopPropagation(); deleteConversation('${conv.id}')" title="Delete Conversation"><i class="fas fa-trash"></i></button>
             </div>
         `;
     }).join('');
@@ -1751,7 +1755,7 @@ async function switchConversation(conversationId) {
         if (response.ok) {
             const data = await response.json();
             currentConversationId = conversationId;
-            showNotification('已切换对话', 'success');
+            showNotification('Conversation switched', 'success');
             
             // 重新加载对话列表和搜索历史（这些是核心功能，必须成功）
             loadConversations();
@@ -1786,13 +1790,13 @@ async function switchConversation(conversationId) {
                     return;
                 }
             } catch (e) {
-                errorMessage = `网络错误: HTTP ${response.status}`;
+                errorMessage = `Network error: HTTP ${response.status}`;
             }
             showNotification(errorMessage, 'error');
         }
     } catch (error) {
         console.error('切换对话请求失败:', error);
-        showNotification('切换对话失败: ' + (error.message || '无法连接到服务器'), 'error');
+        showNotification('Failed to switch conversation: ' + (error.message || 'Unable to connect to server'), 'error');
     }
 }
 
@@ -1820,7 +1824,7 @@ async function createNewConversation() {
         if (response.ok) {
             const data = await response.json();
             currentConversationId = data.conversation_id;
-            showNotification('对话已创建', 'success');
+            showNotification('Conversation created', 'success');
             
             // 重新加载对话列表和搜索历史
             loadConversations();
@@ -1838,17 +1842,17 @@ async function createNewConversation() {
             }
         } else {
             const error = await response.json();
-            showNotification(error.error || '创建对话失败', 'error');
+            showNotification(error.error || 'Failed to create conversation', 'error');
         }
     } catch (error) {
         console.error('创建对话失败:', error);
-        showNotification('创建对话失败: ' + error.message, 'error');
+        showNotification('Failed to create conversation: ' + error.message, 'error');
     }
 }
 
 // 删除对话
 async function deleteConversation(conversationId) {
-    if (!confirm('确定要删除这个对话吗？删除后无法恢复，对话中的文件将被删除，但搜索历史会保留。')) {
+    if (!confirm('Are you sure you want to delete this conversation? This action cannot be undone. Files in the conversation will be deleted, but search history will be preserved.')) {
         return;
     }
     
@@ -1867,8 +1871,8 @@ async function deleteConversation(conversationId) {
             const data = await response.json();
             const deletedCount = data.deleted_files_count || 0;
             const message = deletedCount > 0 
-                ? `对话已删除，已删除 ${deletedCount} 个文件` 
-                : '对话已删除';
+                ? `Conversation deleted, ${deletedCount} file(s) deleted` 
+                : 'Conversation deleted';
             showNotification(message, 'success');
             
             // 重新加载对话列表、搜索历史和文件列表
@@ -1881,11 +1885,11 @@ async function deleteConversation(conversationId) {
             }
         } else {
             const error = await response.json();
-            showNotification(error.error || '删除对话失败', 'error');
+            showNotification(error.error || 'Failed to delete conversation', 'error');
         }
     } catch (error) {
         console.error('删除对话失败:', error);
-        showNotification('删除对话失败: ' + error.message, 'error');
+        showNotification('Failed to delete conversation: ' + error.message, 'error');
     }
 }
 
@@ -1901,15 +1905,15 @@ function formatTime(timeStr) {
         const hours = Math.floor(diff / (1000 * 60 * 60));
         if (hours === 0) {
             const minutes = Math.floor(diff / (1000 * 60));
-            return minutes <= 0 ? '刚刚' : `${minutes}分钟前`;
+            return minutes <= 0 ? 'Just now' : `${minutes} minutes ago`;
         }
-        return `${hours}小时前`;
+        return `${hours} hours ago`;
     } else if (days === 1) {
-        return '昨天';
+        return 'Yesterday';
     } else if (days < 7) {
-        return `${days}天前`;
+        return `${days} days ago`;
     } else {
-        return date.toLocaleDateString('zh-CN');
+        return date.toLocaleDateString('en-US');
     }
 }
 
@@ -1958,9 +1962,9 @@ function updateHistoryList(history) {
     // 如果没有记录，显示空状态（确保 history 是数组）
     if (!history || !Array.isArray(history) || history.length === 0) {
         const filterValue = document.getElementById('historyFilter')?.value || 'all';
-        const filterText = filterValue === 'all' ? '暂无搜索历史' : 
-                          filterValue === 'papers' ? '暂无论文搜索历史' : 
-                          '暂无数据集搜索历史';
+        const filterText = filterValue === 'all' ? 'No search history' : 
+                          filterValue === 'papers' ? 'No paper search history' : 
+                          'No dataset search history';
         
         historyList.innerHTML = `
             <div class="history-empty">
@@ -1972,34 +1976,34 @@ function updateHistoryList(history) {
     }
     
     const typeNames = {
-        'papers': '论文',
-        'datasets': '数据集'
+        'papers': 'Paper',
+        'datasets': 'Dataset'
     };
     
-    // 使用DocumentFragment提高性能
+    // Use DocumentFragment for better performance
     historyList.innerHTML = '';
     
     history.forEach(item => {
-        const typeName = typeNames[item.search_type] || '论文';
+        const typeName = typeNames[item.search_type] || 'Paper';
         const typeClass = item.search_type || 'papers';
         const resultCount = item.result_count || 0;
         const hasResults = resultCount > 0 || item.results;
         const timeRangeLabels = {
-            '1d': '一天内',
-            '3d': '三天内',
-            '7d': '一周内',
-            '30d': '一月内',
-            '365d': '一年内'
+            '1d': 'Within 1 Day',
+            '3d': 'Within 3 Days',
+            '7d': 'Within 1 Week',
+            '30d': 'Within 1 Month',
+            '365d': 'Within 1 Year'
         };
         const sortLabels = {
-            'smart': '综合排序',
-            'time': '最新优先',
-            'clicks': '点击次数',
-            'citations': '引用次数'
+            'smart': 'Smart Sort',
+            'time': 'Latest First',
+            'clicks': 'Most Clicks',
+            'citations': 'Most Citations'
         };
         const historyTimeKey = item.time_range || item.detected_time_range || '';
         const historySortKey = (item.sort_by || 'smart').toLowerCase();
-        const historyTimeLabel = historyTimeKey ? (timeRangeLabels[historyTimeKey] || historyTimeKey) : '不限';
+        const historyTimeLabel = historyTimeKey ? (timeRangeLabels[historyTimeKey] || historyTimeKey) : 'No Limit';
         const historySortLabel = sortLabels[historySortKey] || sortLabels.smart;
         
         const itemDiv = document.createElement('div');
@@ -2033,9 +2037,9 @@ function updateHistoryList(history) {
             <span class="history-item-id" style="color: #999; font-size: 11px; margin-right: 8px;">${displayId}</span>
             <span class="history-item-time">${item.time_str || ''}</span>
             <span class="history-item-filter" style="color:#666;font-size:11px;margin-left:6px;">
-                时间：${historyTimeLabel} · 排序：${historySortLabel}
+                Time: ${historyTimeLabel} · Sort: ${historySortLabel}
             </span>
-            ${hasResults ? `<span class="history-item-count" style="color: #667eea; font-weight: 500;">${resultCount}个结果</span>` : ''}
+            ${hasResults ? `<span class="history-item-count" style="color: #667eea; font-weight: 500;">${resultCount} results</span>` : ''}
         `;
         
         const keywordsDiv = document.createElement('div');
@@ -2050,7 +2054,7 @@ function updateHistoryList(history) {
         const searchBtn = document.createElement('button');
         searchBtn.className = 'btn btn-outline btn-small';
         searchBtn.style.cssText = 'flex: 1; padding: 6px 12px; font-size: 12px;';
-        searchBtn.innerHTML = '<i class="fas fa-redo"></i> 重新搜索';
+        searchBtn.innerHTML = '<i class="fas fa-redo"></i> Re-search';
         searchBtn.onclick = (e) => {
             e.stopPropagation();
             useHistory(item.id, e);
@@ -2059,7 +2063,7 @@ function updateHistoryList(history) {
         const viewBtn = document.createElement('button');
         viewBtn.className = 'btn btn-primary btn-small';
         viewBtn.style.cssText = 'flex: 1; padding: 6px 12px; font-size: 12px;';
-        viewBtn.innerHTML = '<i class="fas fa-eye"></i> 查看结果';
+        viewBtn.innerHTML = '<i class="fas fa-eye"></i> View Results';
         viewBtn.disabled = !hasResults;
         if (!hasResults) {
             viewBtn.style.opacity = '0.5';
@@ -2173,9 +2177,9 @@ async function deleteHistory(historyId) {
         if (response.ok) {
             const data = await response.json();
             const deletedCount = data.deleted_files_count || 0;
-            let message = '已删除历史记录';
+            let message = 'History record deleted';
             if (deletedCount > 0) {
-                message += `，已删除 ${deletedCount} 个文件`;
+                message += `, ${deletedCount} file(s) deleted`;
             }
             // 从本地数组中移除
             allHistoryRecords = allHistoryRecords.filter(item => item.id !== historyId);
@@ -2184,14 +2188,14 @@ async function deleteHistory(historyId) {
             showNotification(message, 'success');
         }
     } catch (error) {
-        console.error('删除历史记录失败:', error);
-        showError('删除失败: ' + error.message);
+        console.error('Failed to delete history record:', error);
+        showError('Failed to delete: ' + error.message);
     }
 }
 
 // 清空所有历史
 async function clearHistory() {
-    if (!confirm('确定要清空所有搜索历史吗？')) {
+    if (!confirm('Are you sure you want to clear all search history?')) {
         return;
     }
     
@@ -2207,9 +2211,9 @@ async function clearHistory() {
         if (response.ok) {
             const data = await response.json();
             const deletedCount = data.deleted_files_count || 0;
-            let message = data.message || '已清空所有历史记录';
-            if (deletedCount > 0 && !message.includes('已删除')) {
-                message += `，已删除 ${deletedCount} 个文件`;
+            let message = data.message || 'All history cleared';
+            if (deletedCount > 0 && !message.includes('deleted')) {
+                message += `, ${deletedCount} file(s) deleted`;
             }
             // 清空本地数组
             allHistoryRecords = [];
@@ -2218,8 +2222,8 @@ async function clearHistory() {
             showNotification(message, 'success');
         }
     } catch (error) {
-        console.error('清空历史失败:', error);
-        showError('清空失败: ' + error.message);
+        console.error('Failed to clear history:', error);
+        showError('Failed to clear: ' + error.message);
     }
 }
 
@@ -2353,7 +2357,7 @@ async function doLogin() {
         if (response.ok) {
             updateUserInterface(data.username);
             hideLogin();
-            showNotification('登录成功', 'success');
+            showNotification('Login successful', 'success');
             
             // 如果选择了"记住我"，保存用户名和密码到localStorage
             if (rememberMe) {
@@ -2380,14 +2384,14 @@ async function doLogin() {
             try {
                 errorMessage = data.error || errorMessage;
             } catch (e) {
-                errorMessage = `网络错误: HTTP ${response.status}`;
+                errorMessage = `Network error: HTTP ${response.status}`;
             }
             errorDiv.textContent = errorMessage;
             errorDiv.style.display = 'block';
         }
     } catch (error) {
         console.error('登录请求失败:', error);
-        errorDiv.textContent = '网络错误: ' + (error.message || '无法连接到服务器');
+        errorDiv.textContent = 'Network error: ' + (error.message || 'Unable to connect to server');
         errorDiv.style.display = 'block';
     }
 }
@@ -2422,13 +2426,13 @@ async function doRegister() {
     
     // 验证输入
     if (!username || username.length < 3 || username.length > 20) {
-        errorDiv.textContent = '用户名长度必须在3-20个字符之间';
+        errorDiv.textContent = 'Username must be between 3-20 characters';
         errorDiv.style.display = 'block';
         return;
     }
     
     if (!password || password.length < 6) {
-        errorDiv.textContent = '密码长度至少为6个字符';
+        errorDiv.textContent = 'Password must be at least 6 characters';
         errorDiv.style.display = 'block';
         return;
     }
@@ -2457,14 +2461,14 @@ async function doRegister() {
         if (response.ok) {
             hideRegister();
             showLogin();
-            showNotification('注册成功，请登录', 'success');
+            showNotification('Registration successful, please login', 'success');
             document.getElementById('loginUsername').value = username;
         } else {
-            errorDiv.textContent = data.error || '注册失败';
+            errorDiv.textContent = data.error || 'Registration failed';
             errorDiv.style.display = 'block';
         }
     } catch (error) {
-        errorDiv.textContent = '网络错误: ' + error.message;
+        errorDiv.textContent = 'Network error: ' + error.message;
         errorDiv.style.display = 'block';
     }
 }
@@ -2490,7 +2494,7 @@ async function viewHistoryResults(historyId) {
             const history = data.history || {};
             
             if (results.length === 0) {
-                showNotification('该搜索没有保存结果', 'info');
+                showNotification('This search has no saved results', 'info');
                 return;
             }
             
@@ -2518,14 +2522,14 @@ async function viewHistoryResults(historyId) {
             resultsPanel.scrollIntoView({ behavior: 'smooth' });
             
             const displayId = history.conversation_local_id ? `#${history.conversation_local_id}` : (history.id ? `#${history.id}` : '');
-            showNotification(`已加载 ${results.length} 个搜索结果${displayId ? ` (搜索记录 ${displayId})` : ''}`, 'success');
+            showNotification(`Loaded ${results.length} search result(s)${displayId ? ` (Search record ${displayId})` : ''}`, 'success');
         } else {
             const error = await response.json();
-            showError(error.error || '加载搜索结果失败');
+            showError(error.error || 'Failed to load search results');
         }
     } catch (error) {
-        console.error('查看历史结果失败:', error);
-        showError('加载失败: ' + error.message);
+        console.error('Failed to view history results:', error);
+        showError('Failed to load: ' + error.message);
     }
 }
 
@@ -2542,7 +2546,7 @@ async function logout() {
         
         if (response.ok) {
             updateUserInterface(null);
-            showNotification('已退出登录', 'success');
+            showNotification('Logged out', 'success');
             // 清空搜索历史显示（因为历史已与用户绑定）
             allHistoryRecords = [];
             filterHistory();
@@ -2601,7 +2605,7 @@ function refreshPersonalFileFilterOptions() {
     const conversationSelect = document.getElementById('personalFileConversationFilter');
     if (conversationSelect) {
         const currentValue = personalFileFilters.conversationId || '';
-        conversationSelect.innerHTML = '<option value="">全部对话</option>';
+        conversationSelect.innerHTML = '<option value="">All Conversations</option>';
         const conversationMap = new Map();
         (personalFilesCache || []).forEach(file => {
             const convsRaw = file && file.conversations;
@@ -2648,6 +2652,9 @@ function syncPersonalFileFilterControls() {
     }
     const dateInput = document.getElementById('personalFileDateFilter');
     if (dateInput) {
+        if (dateInput.getAttribute('lang') !== 'en-CA') {
+            dateInput.setAttribute('lang', 'en-CA');
+        }
         dateInput.value = personalFileFilters.date || '';
     }
 }
@@ -2755,7 +2762,7 @@ function renderSelectedPersonalFiles() {
     const summary = document.getElementById('personalSelectedFiles');
     if (!summary) return;
     if (!personalSelectedFiles.length) {
-        summary.innerHTML = '<span style="font-size: 12px; color: #999;">暂未选择文件</span>';
+        summary.innerHTML = '<span style="font-size: 12px; color: #999;">No files selected</span>';
         return;
     }
     summary.innerHTML = personalSelectedFiles.map(name => {
@@ -2778,13 +2785,13 @@ function renderPersonalFilePicker() {
     syncPersonalFileFilterControls();
 
     if (!personalFilesCache.length) {
-        container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">暂无文件可供选择</div>';
+        container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">No files available for selection</div>';
         return;
     }
 
     const files = getFilteredPersonalFiles();
     if (!files.length) {
-        container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">未找到符合当前筛选条件的文件</div>';
+        container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">No files found matching current filter criteria</div>';
         return;
     }
 
@@ -2795,15 +2802,15 @@ function renderPersonalFilePicker() {
         const sizeMB = f.size ? (f.size / 1024 / 1024).toFixed(1) : '0';
         const checked = personalSelectedFiles.includes(rawName) ? 'checked' : '';
         const docType = getFileDocType(f);
-        const docLabel = docType === 'paper' ? '论文' : docType === 'report' ? '报告' : '数据集';
+        const docLabel = docType === 'paper' ? 'Paper' : docType === 'report' ? 'Report' : 'Dataset';
         const modifiedDate = f.modified_date || (f.modified ? f.modified.slice(0, 10) : '');
         const convsRaw = Array.isArray(f.conversations) ? f.conversations : [];
         const conversationBadges = convsRaw.length ? convsRaw.map(conv => {
             if (!conv || typeof conv !== 'object') return '';
             const numberLabel = conv.number ? `#${conv.number}` : '#?';
-            const localLabel = conv.conversation_local_id ? `·搜索${conv.conversation_local_id}` : '';
+            const localLabel = conv.conversation_local_id ? `·Search${conv.conversation_local_id}` : '';
             return `<span style="display:inline-flex; align-items:center; padding:2px 6px; border-radius:6px; background:rgba(102,126,234,0.12); color:#5865f2; font-size:11px;">${numberLabel}${localLabel}</span>`;
-        }).join('') : '<span style="font-size:11px; color:#bbb;">未关联对话</span>';
+        }).join('') : '<span style="font-size:11px; color:#bbb;">Not associated with conversation</span>';
         const metaItems = [
             docLabel ? `<span>${docLabel}</span>` : '',
             sizeMB ? `<span>${sizeMB}MB</span>` : '',
@@ -2945,7 +2952,7 @@ async function sendPersonalMessage() {
     input.value = '';
 
     try {
-        // 插入"正在思考..."占位气泡，并在返回后替换
+        // Insert "Thinking..." placeholder bubble, will be replaced after response
         const list = document.getElementById('personalChatMessages');
         let placeholder = null;
         if (list) {
@@ -2958,7 +2965,7 @@ async function sendPersonalMessage() {
             bubble.className = 'chat-bubble assistant';
             const contentWrap = document.createElement('div');
             contentWrap.className = 'chat-content';
-            contentWrap.textContent = '正在思考…';
+            contentWrap.textContent = 'Thinking...';
             bubble.appendChild(contentWrap);
             const meta = document.createElement('div');
             meta.className = 'chat-meta';
@@ -3013,24 +3020,24 @@ async function sendPersonalMessage() {
         };
 
         if (resp.status === 401) {
-            replacePlaceholder('请先登录再使用个性化助手。', false);
+            replacePlaceholder('Please login first to use the personal assistant.', false);
             if (typeof showLogin === 'function') showLogin();
             return;
         }
         if (resp.status === 400) {
-            replacePlaceholder(data.error || '请求不完整，请检查输入。', false);
+            replacePlaceholder(data.error || 'Request incomplete, please check your input.', false);
             return;
         }
         if (resp.ok) {
-            const reply = data.reply || '（无回复）';
+            const reply = data.reply || '(No reply)';
             replacePlaceholder(reply, true);
         } else {
-            replacePlaceholder(data.error || '对话失败，请稍后重试。', false);
+            replacePlaceholder(data.error || 'Conversation failed, please try again later.', false);
         }
     } catch (e) {
-        console.error('个性化对话失败:', e);
+        console.error('Personalized conversation failed:', e);
         const isTimeout = (e && (e.name === 'AbortError' || e === 'timeout'));
-        const msg = isTimeout ? '响应超时（>60秒）。请精简输入或减少附件后重试。' : '网络异常，发送失败。';
+        const msg = isTimeout ? 'Response timeout (>60s). Please simplify input or reduce attachments and try again.' : 'Network error, send failed.';
         appendPersonalMessage('assistant', msg);
     }
 }
@@ -3051,19 +3058,19 @@ async function reindexRag() {
         if (resp.ok && data.ok !== false) {
             const files = (data.files || []).length;
             const chunks = data.chunks || 0;
-            showNotification(`索引完成：文件 ${files} 个，片段 ${chunks} 条`, 'success');
+            showNotification(`Indexing completed: ${files} file(s), ${chunks} chunk(s)`, 'success');
         } else {
-            showNotification(data.error || '重建索引失败，请检查依赖是否安装（sentence-transformers、faiss-cpu）', 'error');
+            showNotification(data.error || 'Failed to rebuild index, please check if dependencies are installed (sentence-transformers, faiss-cpu)', 'error');
         }
     } catch (e) {
-        console.error('重建索引失败:', e);
-        showNotification('重建索引失败：' + e.message, 'error');
+        console.error('Failed to rebuild index:', e);
+        showNotification('Failed to rebuild index: ' + e.message, 'error');
     }
 }
 
 // 刷新用户个性化记忆（清空自定义回复前缀、问答历史等）
 async function refreshUserMemory() {
-    if (!confirm('确定要刷新个性化记忆吗？这将清空所有自定义回复前缀和问答历史，此操作不可恢复。')) {
+    if (!confirm('Are you sure you want to refresh personal memory? This will clear all custom reply prefixes and Q&A history. This action cannot be undone.')) {
         return;
     }
     
@@ -3075,16 +3082,16 @@ async function refreshUserMemory() {
         const data = await resp.json().catch(() => ({}));
         
         if (resp.ok) {
-            showNotification('个性化记忆已刷新', 'success');
+            showNotification('Personal memory refreshed', 'success');
         } else if (resp.status === 401) {
-            showNotification('请先登录', 'error');
+            showNotification('Please login first', 'error');
             if (typeof showLogin === 'function') showLogin();
         } else {
-            showNotification(data.error || '刷新记忆失败', 'error');
+            showNotification(data.error || 'Failed to refresh memory', 'error');
         }
     } catch (e) {
-        console.error('刷新记忆失败:', e);
-        showNotification('刷新记忆失败：' + e.message, 'error');
+        console.error('Failed to refresh memory:', e);
+        showNotification('Failed to refresh memory: ' + e.message, 'error');
     }
 }
 
@@ -3106,12 +3113,12 @@ function displayRecommendations(data) {
     let html = '';
     
     if (historySummary.total_searches === 0) {
-        html = '<div style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-info-circle"></i> 暂无搜索历史，无法生成推荐。请先进行一些搜索。</div>';
+        html = '<div style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-info-circle"></i> No search history available. Please perform some searches first.</div>';
     } else {
         // 研究方向
         if (recommendations.research_directions && recommendations.research_directions.length > 0) {
             html += '<div class="recommendation-item">';
-            html += '<h4><i class="fas fa-compass"></i> 推荐研究方向</h4>';
+            html += '<h4><i class="fas fa-compass"></i> Recommended Research Directions</h4>';
             recommendations.research_directions.forEach(dir => {
                 html += `<p><i class="fas fa-arrow-right" style="color: #667eea; margin-right: 8px;"></i>${dir}</p>`;
             });
@@ -3121,7 +3128,7 @@ function displayRecommendations(data) {
         // 新兴技术
         if (recommendations.emerging_technologies && recommendations.emerging_technologies.length > 0) {
             html += '<div class="recommendation-item">';
-            html += '<h4><i class="fas fa-rocket"></i> 值得关注的新兴技术</h4>';
+            html += '<h4><i class="fas fa-rocket"></i> Emerging Technologies to Watch</h4>';
             recommendations.emerging_technologies.forEach(tech => {
                 html += `<p><i class="fas fa-lightbulb" style="color: #ffa94d; margin-right: 8px;"></i>${tech}</p>`;
             });
@@ -3131,7 +3138,7 @@ function displayRecommendations(data) {
         // 推荐关键词
         if (recommendations.recommended_keywords && recommendations.recommended_keywords.length > 0) {
             html += '<div class="recommendation-item">';
-            html += '<h4><i class="fas fa-tags"></i> 推荐搜索关键词</h4>';
+            html += '<h4><i class="fas fa-tags"></i> Recommended Search Keywords</h4>';
             html += '<div class="keyword-tags">';
             recommendations.recommended_keywords.forEach(keyword => {
                 html += `<span class="keyword-tag" onclick="searchKeyword('${keyword.replace(/'/g, "\\'")}')">${keyword}</span>`;
@@ -3143,7 +3150,7 @@ function displayRecommendations(data) {
         // 推荐理由
         if (recommendations.reasoning) {
             html += '<div class="reasoning-box">';
-            html += '<strong><i class="fas fa-comment-dots"></i> 推荐理由</strong>';
+            html += '<strong><i class="fas fa-comment-dots"></i> Recommendation Reasoning</strong>';
             html += `<p>${recommendations.reasoning}</p>`;
             html += '</div>';
         }
@@ -3175,15 +3182,16 @@ function displayTrends(data) {
     let html = '';
     
     if (analysisBasis.searches_count === 0) {
-        html = '<div style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-info-circle"></i> 暂无搜索历史，无法分析趋势。请先进行一些搜索。</div>';
+        html = '<div style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-info-circle"></i> No search history available. Please perform some searches first.</div>';
     } else {
         // 当前研究趋势
         if (trendAnalysis.current_trends && trendAnalysis.current_trends.length > 0) {
             html += '<div class="trend-item">';
-            html += '<h4><i class="fas fa-chart-line"></i> 当前研究趋势</h4>';
+            html += '<h4><i class="fas fa-chart-line"></i> Current Research Trends</h4>';
             trendAnalysis.current_trends.forEach(trend => {
-                const impactClass = (trend.impact || '中').toLowerCase();
-                html += `<p><strong>${trend.trend}</strong> <span class="trend-badge ${impactClass}">${trend.impact || '中'}</span></p>`;
+                const impactClass = (trend.impact || 'Medium').toLowerCase();
+                const impactText = trend.impact || 'Medium';
+                html += `<p><strong>${trend.trend}</strong> <span class="trend-badge ${impactClass}">${impactText}</span></p>`;
                 html += `<p style="font-size: 13px; color: #666; margin-top: 5px;">${trend.description || ''}</p>`;
             });
             html += '</div>';
@@ -3192,7 +3200,7 @@ function displayTrends(data) {
         // 未来研究热点
         if (trendAnalysis.future_hotspots && trendAnalysis.future_hotspots.length > 0) {
             html += '<div class="trend-item">';
-            html += '<h4><i class="fas fa-fire"></i> 未来研究热点预测</h4>';
+            html += '<h4><i class="fas fa-fire"></i> Future Research Hotspot Predictions</h4>';
             trendAnalysis.future_hotspots.forEach(hotspot => {
                 html += `<p><strong>${hotspot.hotspot}</strong> <span style="color: #667eea; font-size: 12px; margin-left: 10px;">${hotspot.timeline || ''}</span></p>`;
                 html += `<p style="font-size: 13px; color: #666; margin-top: 5px;">${hotspot.description || ''}</p>`;
@@ -3203,10 +3211,11 @@ function displayTrends(data) {
         // 研究机会
         if (trendAnalysis.research_opportunities && trendAnalysis.research_opportunities.length > 0) {
             html += '<div class="trend-item">';
-            html += '<h4><i class="fas fa-bullseye"></i> 可能的研究机会</h4>';
+            html += '<h4><i class="fas fa-bullseye"></i> Potential Research Opportunities</h4>';
             trendAnalysis.research_opportunities.forEach(opp => {
-                const potentialClass = (opp.potential || '中').toLowerCase();
-                html += `<p><strong>${opp.opportunity}</strong> <span class="trend-badge ${potentialClass}">${opp.potential || '中'}</span></p>`;
+                const potentialClass = (opp.potential || 'Medium').toLowerCase();
+                const potentialText = opp.potential || 'Medium';
+                html += `<p><strong>${opp.opportunity}</strong> <span class="trend-badge ${potentialClass}">${potentialText}</span></p>`;
                 html += `<p style="font-size: 13px; color: #666; margin-top: 5px;">${opp.description || ''}</p>`;
             });
             html += '</div>';
@@ -3215,7 +3224,7 @@ function displayTrends(data) {
         // 总体总结
         if (trendAnalysis.summary) {
             html += '<div class="summary-box">';
-            html += '<h4><i class="fas fa-clipboard-list"></i> 趋势总结</h4>';
+            html += '<h4><i class="fas fa-clipboard-list"></i> Trend Summary</h4>';
             html += `<p>${trendAnalysis.summary}</p>`;
             html += '</div>';
         }
@@ -3234,7 +3243,7 @@ function searchKeyword(keyword) {
     const keywordsInput = document.getElementById('keywords');
     if (keywordsInput) {
         keywordsInput.value = keyword;
-        showNotification(`已填入关键词: ${keyword}`, 'success');
+        showNotification(`Keyword filled: ${keyword}`, 'success');
     }
 }
 

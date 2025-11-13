@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-LLM-学术资料搜索智能体
-使用DeepSeek API进行学术资料搜索、下载和摘要生成
+LLM Academic Resource Search Agent
+Uses DeepSeek API for academic resource search, download, and summary generation
 """
 
 import os
@@ -84,7 +84,7 @@ class Dataset:
 
 
 class LLMPaperAgent:
-    """LLM-学术资料搜索智能体"""
+    """LLM Academic Resource Search Agent"""
 
     # 时间范围映射配置
     TIME_RANGE_KEYWORDS = {
@@ -871,12 +871,12 @@ class LLMPaperAgent:
 
         def download_single_paper(paper: Paper, index: int) -> Optional[str]:
             """下载单个论文（带重试机制）"""
-            # 生成文件名（格式：用户名-对话(对话编号)-搜索(搜索编号)-paper_序号_标题.pdf）
+            # Generate filename (format: username-Conversation(conversation_number)-Search(search_number)-paper_index_title.pdf)
             prefix = ""
             if self.username and self.conversation_number:
-                prefix = f"{self.username}-对话{self.conversation_number}-"
+                prefix = f"{self.username}-Conversation{self.conversation_number}-"
             if self.conversation_local_id:
-                prefix = f"{prefix}搜索{self.conversation_local_id}-"
+                prefix = f"{prefix}Search{self.conversation_local_id}-"
             filename = f"{prefix}paper_{index + 1}_{self._sanitize_filename(paper.title)}.pdf"
             filepath = self.output_dir / filename
 
@@ -1617,6 +1617,60 @@ class LLMPaperAgent:
 
     # ==================== 工具方法 ====================
 
+    def _contains_chinese(self, text: str) -> bool:
+        """判断文本是否包含中文字符"""
+        if not text:
+            return False
+        return any('\u4e00' <= ch <= '\u9fff' for ch in str(text))
+
+    def _force_translate_to_english(self, text: str, context: str = "") -> str:
+        """Force translate Chinese content to English"""
+        try:
+            prompt = f"""
+CRITICAL: You MUST translate the following content into fluent English ONLY. Never output Chinese, Japanese, Korean, or any other non-English language.
+
+Context: {context}
+
+Content to translate:
+{text}
+
+IMPORTANT: 
+- Translate all Chinese text to English
+- Preserve the original format and structure
+- Keep technical terms accurate
+- Output ONLY the translated English text, no explanations or notes
+"""
+            response = self.client.chat.completions.create(
+                model="deepseek-chat",
+                messages=[
+                    {"role": "system", "content": "You are a professional translator. CRITICAL REQUIREMENT: You MUST ALWAYS output English ONLY. Never use Chinese, Japanese, Korean, or any other non-English language. Translate all non-English content to English while preserving format and technical accuracy."},
+                    {"role": "user", "content": prompt}
+                ],
+                max_tokens=2000,
+                temperature=0.2
+            )
+            translated = response.choices[0].message.content.strip()
+            # Remove any potential Chinese that might still be in the response
+            if self._contains_chinese(translated):
+                logger.warning(f"Translation still contains Chinese, attempting second pass")
+                # Try one more time with even stricter prompt
+                prompt2 = f"Translate this to English ONLY. Remove all Chinese characters: {translated[:500]}"
+                response2 = self.client.chat.completions.create(
+                    model="deepseek-chat",
+                    messages=[
+                        {"role": "system", "content": "You are a translator. Output English ONLY. No Chinese allowed."},
+                        {"role": "user", "content": prompt2}
+                    ],
+                    max_tokens=1000,
+                    temperature=0.1
+                )
+                translated = response2.choices[0].message.content.strip()
+            return translated
+        except Exception as e:
+            logger.error(f"English translation failed: {e}")
+            # Return a placeholder if translation fails
+            return f"[Translation failed: {context}]"
+
     def _extract_pdf_url_from_page(self, url: str) -> Optional[str]:
         """从论文页面URL中提取PDF下载链接（支持NeurIPS、OpenReview等常见会议网站）"""
         try:
@@ -1734,12 +1788,12 @@ class LLMPaperAgent:
         return filename.strip()
 
     def _get_filename_prefix(self) -> str:
-        """获取文件名前缀"""
+        """Get filename prefix"""
         prefix = ""
         if self.username and self.conversation_number:
-            prefix = f"{self.username}-对话{self.conversation_number}-"
+            prefix = f"{self.username}-Conversation{self.conversation_number}-"
         if self.conversation_local_id:
-            prefix = f"{prefix}搜索{self.conversation_local_id}-"
+            prefix = f"{prefix}Search{self.conversation_local_id}-"
         return prefix
 
     def _normalize_published_date(self, text: str) -> str:
@@ -1916,141 +1970,187 @@ class LLMPaperAgent:
                     # 如果是其他对象，转换为字符串
                     safe_tags.append(str(tag))
 
-            tags_str = ', '.join(safe_tags) if safe_tags else '无'
+            tags_str = ', '.join(safe_tags) if safe_tags else 'None'
 
             prompt = f"""
-    请为以下数据集生成详细的中文描述：
+CRITICAL: You MUST respond in English ONLY. Never use Chinese, Japanese, Korean, or any other non-English language.
 
-    数据集名称: {name}
-    数据源: {source}
-    原始描述: {description}
-    数据格式: {format}
-    数据大小: {size}
-    标签: {tags_str}
-    许可证: {license}
+Please generate a detailed English description for the following dataset:
 
-    请生成包含以下部分的详细描述：
-    1. 数据集概述和主要用途
-    2. 数据内容和结构
-    3. 数据质量和特点
-    4. 适用场景和研究领域
-    5. 使用注意事项
+Dataset Name: {name}
+Data Source: {source}
+Original Description: {description}
+Data Format: {format}
+Data Size: {size}
+Tags: {tags_str}
+License: {license}
 
-    描述应该详细、准确，帮助研究者了解该数据集的价值和适用性。
-    """
+Please generate a detailed description including the following sections:
+1. Dataset Overview and Main Purpose
+2. Data Content and Structure
+3. Data Quality and Characteristics
+4. Applicable Scenarios and Research Areas
+5. Usage Notes
+
+The description should be detailed and accurate, helping researchers understand the value and applicability of this dataset.
+
+IMPORTANT: If the original description contains Chinese or other non-English text, translate it to English. All output must be in English only.
+"""
 
             response = self.client.chat.completions.create(
                 model="deepseek-chat",
                 messages=[
-                    {"role": "system", "content": "你是一个专业的数据集分析助手，擅长分析和介绍学术数据集。"},
+                    {"role": "system", "content": "You are a professional dataset analysis assistant. CRITICAL REQUIREMENT: You MUST ALWAYS respond in English ONLY. Never use Chinese, Japanese, Korean, or any other non-English language. Even if the input contains other languages, you must translate and respond in English only."},
                     {"role": "user", "content": prompt}
                 ],
                 max_tokens=2000,
                 temperature=0.3
             )
 
-            return response.choices[0].message.content.strip()
+            result = response.choices[0].message.content.strip()
+            # Force translation if Chinese detected (double check)
+            if self._contains_chinese(result):
+                logger.warning(f"Dataset description contains Chinese, forcing translation: {name}")
+                result = self._force_translate_to_english(result, f"Dataset {name} description")
+            # Final check - if still contains Chinese, return error message
+            if self._contains_chinese(result):
+                logger.error(f"Translation failed for dataset {name}, returning English placeholder")
+                return f"English description generation failed for dataset: {name}. Please refer to the original dataset page for details."
+            return result
 
         except Exception as e:
-            logger.error(f"数据集描述生成失败: {e}")
-            return description
+            logger.error(f"Dataset description generation failed: {e}")
+            # If original description contains Chinese, try to translate it
+            if self._contains_chinese(description):
+                try:
+                    return self._force_translate_to_english(description, f"Dataset {name} description")
+                except:
+                    return f"English description generation failed for dataset: {name}. Please refer to the original dataset page for details."
+            # If no Chinese, return as is (might be empty or English)
+            return description if description else f"Description not available for dataset: {name}."
 
     def _generate_summary_with_llm(self, title: str, abstract: str, pdf_text: str) -> str:
         """使用DeepSeek API生成论文摘要"""
         try:
             prompt = f"""
-请为以下学术论文生成详细的中文摘要：
+CRITICAL: You MUST respond in English ONLY. Never use Chinese, Japanese, Korean, or any other non-English language.
 
-论文标题: {title}
+Please generate a detailed English summary for the following academic paper:
 
-原始摘要: {abstract}
+Paper Title: {title}
 
-论文内容片段: {pdf_text[:2000]}
+Original Abstract: {abstract}
 
-请生成包含以下部分的中文摘要：
-1. 研究背景和动机
-2. 主要方法和技术
-3. 实验结果和性能
-4. 创新点和贡献
-5. 实际应用价值
+Paper Content Snippet: {pdf_text[:2000]}
 
-摘要应该详细、准确，突出论文的核心贡献。
+Please generate an English summary including the following sections:
+1. Research Background and Motivation
+2. Main Methods and Technologies
+3. Experimental Results and Performance
+4. Innovations and Contributions
+5. Practical Application Value
+
+The summary should be detailed and accurate, highlighting the core contributions of the paper.
+
+IMPORTANT: If the paper title, abstract, or content contains Chinese or other non-English text, translate it to English. All output must be in English only.
 """
 
             response = self.client.chat.completions.create(
                 model="deepseek-chat",
                 messages=[
-                    {"role": "system", "content": "你是一个专业的AI研究助手，擅长分析和总结学术论文。"},
+                    {"role": "system", "content": "You are a professional AI research assistant. CRITICAL REQUIREMENT: You MUST ALWAYS respond in English ONLY. Never use Chinese, Japanese, Korean, or any other non-English language. Even if the input contains other languages, you must translate and respond in English only."},
                     {"role": "user", "content": prompt}
                 ],
                 max_tokens=2000,
                 temperature=0.3
             )
 
-            return response.choices[0].message.content.strip()
+            summary = response.choices[0].message.content.strip()
+            # Force translation if Chinese detected (double check)
+            if self._contains_chinese(summary):
+                logger.warning(f"Paper summary contains Chinese, forcing translation: {title[:50]}")
+                summary = self._force_translate_to_english(summary, f"Paper {title} summary")
+            # Final check - if still contains Chinese, return error message
+            if self._contains_chinese(summary):
+                logger.error(f"Translation failed for paper {title[:50]}, returning English placeholder")
+                return f"English summary generation failed for paper: {title}. Please refer to the original paper for details."
+            return summary
 
         except Exception as e:
-            logger.error(f"LLM摘要生成失败: {e}")
-            return "摘要生成失败"
+            logger.error(f"LLM summary generation failed: {e}")
+            return "Summary generation failed"
     def _extract_contributions_with_llm(self, title: str, pdf_text: str) -> List[str]:
-        """使用LLM提取关键贡献点"""
+        """Use LLM to extract key contributions"""
         try:
             prompt = f"""
-请从以下论文中提取3-5个关键贡献点：
+CRITICAL: You MUST respond in English ONLY. Never use Chinese, Japanese, Korean, or any other non-English language.
 
-论文标题: {title}
-论文内容: {pdf_text[:1500]}
+Please extract 3-5 key contributions from the following paper:
 
-请以简洁的要点形式列出该论文的主要贡献，每个贡献点不超过50字。
+Paper Title: {title}
+Paper Content: {pdf_text[:1500]}
+
+Please list the main contributions of this paper in concise bullet points, each contribution not exceeding 50 words.
+
+IMPORTANT: If the paper title or content contains Chinese or other non-English text, translate it to English. All output must be in English only.
 """
 
             response = self.client.chat.completions.create(
                 model="deepseek-chat",
                 messages=[
-                    {"role": "system", "content": "你是一个专业的学术论文分析助手。"},
+                    {"role": "system", "content": "You are a professional academic paper analysis assistant. CRITICAL REQUIREMENT: You MUST ALWAYS respond in English ONLY. Never use Chinese, Japanese, Korean, or any other non-English language. Even if the input contains other languages, you must translate and respond in English only."},
                     {"role": "user", "content": prompt}
                 ],
                 max_tokens=800,
                 temperature=0.3
             )
 
-            # 解析贡献点
+            # Parse contributions
             content = response.choices[0].message.content.strip()
             contributions = [line.strip() for line in content.split('\n') if line.strip()]
-            return contributions[:5]  # 最多5个贡献点
+            # Force translation if Chinese detected
+            if any(self._contains_chinese(line) for line in contributions):
+                logger.warning(f"Paper contributions contain Chinese, forcing translation: {title[:50]}")
+                translated = self._force_translate_to_english(content, f"Paper {title} contributions")
+                contributions = [line.strip() for line in translated.split('\n') if line.strip()]
+            # Final check - filter out any remaining Chinese contributions
+            contributions = [c for c in contributions if not self._contains_chinese(c)]
+            if not contributions:
+                return ["Contribution extraction completed (translated to English)"]
+            return contributions[:5]  # Max 5 contributions
 
         except Exception as e:
-            logger.error(f"贡献点提取失败: {e}")
-            return ["贡献点提取失败"]
+            logger.error(f"Contribution extraction failed: {e}")
+            return ["Contribution extraction failed"]
 
 
     # ==================== 报告生成方法 ====================
 
     def generate_report(self, search_type: str = 'papers', conversation_local_id: int = None) -> str:
         """生成结构化报告"""
-        # 根据搜索类型生成不同的报告标题
+        # Generate different report titles based on search type
         type_names = {
-            'papers': '论文',
-            'datasets': '数据集'
+            'papers': 'Paper',
+            'datasets': 'Dataset'
         }
-        type_name = type_names.get(search_type, '论文')
+        type_name = type_names.get(search_type, 'Paper')
 
-        # 生成报告文件名
+        # Generate report filename
         prefix = self._get_filename_prefix()
-        report_path = self.output_dir / f"{prefix}{type_name}研究报告_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+        report_path = self.output_dir / f"{prefix}{type_name}ResearchReport_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
 
         # 根据类型生成不同的报告内容
         if search_type == 'papers':
-            report_content = f"""## 学术论文研究报告
+            report_content = f"""## Academic Paper Research Report
 
-生成时间: {datetime.now().strftime('%Y年%m月%d日 %H:%M:%S')}
-论文数量: {len(self.papers)}
+Generated Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+Number of Papers: {len(self.papers)}
 
-### 执行摘要
+### Executive Summary
 
-本报告收集并分析了{len(self.papers)}篇相关学术论文，涵盖了多个研究领域的最新进展。
+This report collects and analyzes {len(self.papers)} relevant academic papers, covering the latest developments in multiple research fields.
 
-### 论文详细分析
+### Detailed Paper Analysis
 
 """
 
@@ -2058,24 +2158,24 @@ class LLMPaperAgent:
                 report_content += f"""
 #### {i}. {paper.title}
 
-**作者**: {', '.join(paper.authors[:3]) if paper.authors else '未知'}{'等' if len(paper.authors) > 3 else ''}
+**Authors**: {', '.join(paper.authors[:3]) if paper.authors else 'Unknown'}{' et al.' if len(paper.authors) > 3 else ''}
 
-**发表时间**: {paper.published_date}
+**Published Date**: {paper.published_date}
 
-**发表期刊/会议**: {paper.venue}
+**Venue**: {paper.venue}
 
-**引用量**: {paper.citations}
+**Citations**: {paper.citations}
 
-**论文链接**: {paper.url}
+**Paper Link**: {paper.url}
 
-**PDF下载**: {paper.pdf_url}
+**PDF Download**: {paper.pdf_url}
 
-##### 摘要
+##### Abstract
 {paper.summary if paper.summary else paper.abstract}
 
 """
                 if paper.key_contributions:
-                    report_content += """##### 关键贡献
+                    report_content += """##### Key Contributions
 """
                     for j, contribution in enumerate(paper.key_contributions, 1):
                         report_content += f"{j}. {contribution}\n"
@@ -2083,32 +2183,32 @@ class LLMPaperAgent:
                 report_content += "\n---\n"
 
             report_content += """
-### 总结与建议
+### Summary and Recommendations
 
-基于对以上论文的分析，以下是一些关键发现和研究趋势：
+Based on the analysis of the above papers, here are some key findings and research trends:
 
-1. **技术发展**: 关注最新的技术突破和方法创新
-2. **研究热点**: 识别当前领域的研究热点和趋势
-3. **应用价值**: 评估研究成果的实际应用潜力
-4. **研究方向**: 为后续研究提供方向建议
+1. **Technical Development**: Focus on the latest technological breakthroughs and methodological innovations
+2. **Research Hotspots**: Identify current research hotspots and trends in the field
+3. **Application Value**: Evaluate the practical application potential of research results
+4. **Research Directions**: Provide direction recommendations for subsequent research
 
-建议深入研究相关论文，结合实际需求选择适合的研究方向。
+It is recommended to conduct in-depth research on relevant papers and select appropriate research directions based on actual needs.
 """
 
 
         elif search_type == 'datasets':
 
             report_content = textwrap.dedent(f"""\
-                ## 数据集研究报告
+                ## Dataset Research Report
 
-                生成时间: {datetime.now().strftime('%Y年%m月%d日 %H:%M:%S')}
-                数据集数量: {len(self.datasets)}
+                Generated Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+                Number of Datasets: {len(self.datasets)}
 
-                ### 执行摘要
+                ### Executive Summary
 
-                本报告收集并分析了{len(self.datasets)}个相关数据集，涵盖了多个领域的数据资源。
+                This report collects and analyzes {len(self.datasets)} relevant datasets, covering data resources in multiple fields.
 
-                ### 数据集详细分析
+                ### Detailed Dataset Analysis
 
                 """)
 
@@ -2135,26 +2235,26 @@ class LLMPaperAgent:
 
                         safe_tags.append(str(tag))
 
-                tags_str = ', '.join(safe_tags) if safe_tags else '无'
+                tags_str = ', '.join(safe_tags) if safe_tags else 'None'
 
                 block = (
                     f"#### {i}. {dataset.name}\n\n"
-                    f"**数据源**: {dataset.source or '未提供'}\n\n"
-                    f"**标签**: {tags_str}\n\n"
-                    f"**数据集ID**: {dataset.dataset_id or dataset_name_clean}\n\n"
-                    "**下载链接**:\n"
+                    f"**Data Source**: {dataset.source or 'Not provided'}\n\n"
+                    f"**Tags**: {tags_str}\n\n"
+                    f"**Dataset ID**: {dataset.dataset_id or dataset_name_clean}\n\n"
+                    "**Download Links**:\n"
                 )
                 report_content += block
 
                 download_urls = dataset.download_urls or []
                 for j, url in enumerate(download_urls[:3]):
-                    report_content += f"- [文件{j + 1}]({url})\n"
+                    report_content += f"- [File {j + 1}]({url})\n"
                 if download_urls:
                     report_content += "\n"
 
                 description_raw = dataset.description or ""
                 description_clean = textwrap.dedent(str(description_raw)).strip()
-                description = description_clean if description_clean else "暂无介绍。"
+                description = description_clean if description_clean else "No description available."
 
                 contribution_raw = ""
                 if hasattr(dataset, 'summary') and dataset.summary:
@@ -2163,19 +2263,19 @@ class LLMPaperAgent:
                 contribution = contribution_clean if contribution_clean else ""
 
                 detail_block = (
-                    "##### 数据集概述与主要用途\n\n"
+                    "##### Dataset Overview and Main Purpose\n\n"
                     f"{description}\n"
                 )
 
                 report_content += detail_block + "\n"
 
                 report_content += "---\n"
-        # 保存报告
+        # Save report
         try:
             with open(report_path, 'w', encoding='utf-8') as f:
                 f.write(report_content)
         except Exception as e:
-            logger.error(f"保存报告失败: {e}")
+            logger.error(f"Failed to save report: {e}")
             raise
 
         return str(report_path)
@@ -2185,60 +2285,60 @@ class LLMPaperAgent:
 
 def run(self, keywords: str = "LLM reasoning optimization inference acceleration",
         search_type: str = 'papers') -> str:
-    """运行完整的搜索和分析流程"""
-    logger.info(f"开始执行LLM-学术资料搜索智能体，搜索类型: {search_type}")
+    """Run the complete search and analysis workflow"""
+    logger.info(f"Starting LLM Academic Resource Search Agent, search type: {search_type}")
 
     try:
         if search_type == 'papers':
-            # 1. 搜索论文
+            # 1. Search papers
             self.search_papers(keywords, max_papers=3)
-            logger.info(f"论文搜索完成: 找到{len(self.papers)}篇论文")
+            logger.info(f"Paper search completed: found {len(self.papers)} papers")
 
             if not self.papers:
-                logger.error("未找到相关论文")
-                return "未找到相关论文"
+                logger.error("No relevant papers found")
+                return "No relevant papers found"
 
-            # 2. 下载PDF
+            # 2. Download PDFs
             downloaded_files = self.download_papers()
-            logger.info(f"成功下载 {len(downloaded_files)} 个PDF文件")
+            logger.info(f"Successfully downloaded {len(downloaded_files)} PDF files")
 
-            # 3. 提取摘要
+            # 3. Extract summaries
             self.extract_summaries('papers')
-            logger.info(f"摘要提取完成: 剩余{len(self.papers)}篇论文")
+            logger.info(f"Summary extraction completed: {len(self.papers)} papers remaining")
 
-            # 4. 生成报告
+            # 4. Generate report
             report_path = self.generate_report('papers')
 
         elif search_type == 'datasets':
-            # 1. 搜索数据集
+            # 1. Search datasets
             self.search_datasets(keywords, max_datasets=3)
-            logger.info(f"数据集搜索完成: 找到{len(self.datasets)}个数据集")
+            logger.info(f"Dataset search completed: found {len(self.datasets)} datasets")
 
             if not self.datasets:
-                logger.error("未找到相关数据集")
-                return "未找到相关数据集"
+                logger.error("No relevant datasets found")
+                return "No relevant datasets found"
 
-            # 2. 下载数据集
+            # 2. Download datasets
             downloaded_files = self.download_datasets()
-            logger.info(f"成功下载 {len(downloaded_files)} 个数据集文件")
+            logger.info(f"Successfully downloaded {len(downloaded_files)} dataset files")
 
-            # 3. 提取介绍
+            # 3. Extract descriptions
             self.extract_summaries('datasets')
-            logger.info(f"数据集介绍提取完成: 剩余{len(self.datasets)}个数据集")
+            logger.info(f"Dataset description extraction completed: {len(self.datasets)} datasets remaining")
 
-            # 4. 生成报告
+            # 4. Generate report
             report_path = self.generate_report('datasets')
 
         else:
-            logger.error(f"不支持的搜索类型: {search_type}")
-            return f"不支持的搜索类型: {search_type}"
+            logger.error(f"Unsupported search type: {search_type}")
+            return f"Unsupported search type: {search_type}"
 
-        logger.info("智能体执行完成")
+        logger.info("Agent execution completed")
         return report_path
 
     except Exception as e:
-        logger.error(f"智能体执行失败: {e}")
-        return f"执行失败: {e}"
+        logger.error(f"Agent execution failed: {e}")
+        return f"Execution failed: {e}"
 
 def main():
     """主函数"""
@@ -2270,7 +2370,7 @@ def main():
 
     # 运行智能体
     result = agent.run("LLM reasoning optimization inference acceleration")
-    print(f"\n执行结果: {result}")
+    print(f"\nExecution result: {result}")
 
 
 if __name__ == "__main__":

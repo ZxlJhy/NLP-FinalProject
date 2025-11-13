@@ -499,10 +499,10 @@ MAX_QA_HISTORY = 50
 MAX_CUSTOM_INSTRUCTIONS = 20
 
 _MEMORY_SET_PATTERN = re.compile(
-    r'(?:以后|今后|往后|之后|请你以后)[^，。；;]*?(?:回答|回复)[^，。；;]*?(?:输出|说|带上|包含)(?P<content>.+)',
+    r'(?:(?:以后|今后|往后|之后|请你以后)|(?:every\s+time|always|in\s+the\s+future|from\s+now\s+on|whenever|each\s+time))[^，。；;.]*?(?:(?:回答|回复)|(?:you\s+(?:are\s+asked\s+to|respond|reply|answer|say|summarize|asked))|(?:please\s+)?(?:tell|say|inform|mention|include))\.*?[^，。；;.]*?(?:(?:输出|说|带上|包含|告诉|告知)|(?:please\s+)?(?:include|say|tell|output|provide|add|inform|mention|me|the))(?P<content>.+)',
     re.IGNORECASE
 )
-_MEMORY_CLEAR_PATTERN = re.compile(r'(?:取消|清除|删除)(?:[^，。；;]*)(?:记忆|指令)', re.IGNORECASE)
+_MEMORY_CLEAR_PATTERN = re.compile(r'(?:(?:取消|清除|删除)(?:[^，。；;]*)(?:记忆|指令))|(?:cancel|clear|delete|remove|forget)(?:\s+(?:memory|instruction|custom\s+instruction))?', re.IGNORECASE)
 
 def _load_all_user_memory() -> Dict[str, Any]:
     """加载全部用户记忆数据。"""
@@ -612,8 +612,107 @@ def reset_user_memory(username: Optional[str]) -> Dict[str, Any]:
     return update_user_memory(username, _reset)
 
 
+def parse_memory_instruction_with_ai(message: str) -> Optional[Dict[str, str]]:
+    """Parse personalized instructions using AI, capable of understanding complex natural language expressions."""
+    if not message or len(message.strip()) < 10:
+        return None
+    
+    # First try rule-based method (fast path)
+    rule_based_result = parse_memory_instruction(message)
+    if rule_based_result:
+        return rule_based_result
+    
+    # If rule-based method fails, use AI to understand
+    try:
+        api_key = os.environ.get('DEEPSEEK_API_KEY') or os.environ.get('DEEPSEEK_APIKEY')
+        if not api_key:
+            config_path = Path('config.json')
+            if config_path.exists():
+                try:
+                    with open(config_path, 'r', encoding='utf-8') as f:
+                        config = json.load(f)
+                        api_key = config.get('deepseek_api_key') or api_key
+                except Exception:
+                    pass
+        api_key = api_key or 'sk-b408ee37d1a344bb8d3398c25a9664d0'
+        
+        from openai import OpenAI
+        client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com")
+        
+        ai_prompt = f"""Analyze the following user message and determine if it contains a personalized instruction (such as "以后每次...时，请..." or "In the future, every time...please..." etc.).
+
+User message: {message}
+
+Please determine if this is a personalized instruction. If yes, return JSON format:
+{{
+    "is_instruction": true/false,
+    "action": "set_summary_wordcount" | "clear_summary_wordcount" | "set_any_reply_wordcount" | "clear_any_reply_wordcount" | "set_response_prefix" | "clear_response_prefix" | null,
+    "value": "Instruction content (only needed when action is set_response_prefix)" | null,
+    "condition": "Trigger condition description (e.g., 'summarize report', 'select summary report', etc.)" | null
+}}
+
+Possible action values:
+- set_summary_wordcount: User requests to display word count when summarizing/summarizing reports
+- clear_summary_wordcount: User requests to cancel word count display when summarizing
+- set_any_reply_wordcount: User requests to display word count when answering using files
+- clear_any_reply_wordcount: User requests to cancel word count display in replies
+- set_response_prefix: User requests to include specific content in future replies
+- clear_response_prefix: User requests to clear previous response prefix
+
+If this is not a personalized instruction, return: {{"is_instruction": false}}
+
+Return only JSON, no other text."""
+
+        resp = client.chat.completions.create(
+            model="deepseek-chat",
+            messages=[
+                {"role": "system", "content": "You are an instruction parsing assistant capable of accurately understanding users' personalized needs. Return only JSON format results."},
+                {"role": "user", "content": ai_prompt}
+            ],
+            temperature=0.1,
+            max_tokens=300
+        )
+        
+        result_text = resp.choices[0].message.content.strip()
+        # Try to extract JSON
+        import json as json_lib
+        try:
+            # Remove possible markdown code block markers
+            if result_text.startswith('```'):
+                result_text = result_text.split('```')[1]
+                if result_text.startswith('json'):
+                    result_text = result_text[4:]
+            result_text = result_text.strip()
+            result = json_lib.loads(result_text)
+            
+            if result.get('is_instruction') and result.get('action'):
+                action = result.get('action')
+                instruction = {'action': action}
+                
+                if action == 'set_response_prefix' and result.get('value'):
+                    value = result.get('value', '').strip()
+                    if value and len(value) <= 100:
+                        instruction['value'] = value
+                    else:
+                        return None
+                
+                # Store condition information (for subsequent matching)
+                if result.get('condition'):
+                    instruction['condition'] = result.get('condition')
+                
+                return instruction
+        except (json_lib.JSONDecodeError, KeyError, ValueError) as e:
+            logger.warning(f"AI instruction parsing failed: {e}, raw response: {result_text}")
+            return None
+    except Exception as e:
+        logger.warning(f"Error using AI to parse instruction: {e}")
+        return None
+    
+    return None
+
+
 def parse_memory_instruction(message: str) -> Optional[Dict[str, str]]:
-    """从输入消息中解析记忆指令。"""
+    """Parse memory instructions from input message (rule-based method as fast path)."""
     if not message:
         return None
     text = message.strip()
@@ -627,7 +726,7 @@ def parse_memory_instruction(message: str) -> Optional[Dict[str, str]]:
     def has_negative() -> bool:
         return any(word in text for word in ['不用', '不必', '不要', '无需', '不需', '不再', '取消', '停止', '别'])
 
-    # 特殊指令：概括/总结时报告字数
+    # Special instruction: report word count when summarizing
     if has_any(['概括', '总结', '摘要']) and has_any(['报告', '内容', '总结']):
         if has_any(['字数', '字符数', '字数统计']):
             if has_negative():
@@ -635,13 +734,38 @@ def parse_memory_instruction(message: str) -> Optional[Dict[str, str]]:
             if has_any(['告诉', '告知', '提供', '展示', '说明', '先告知']):
                 return {'action': 'set_summary_wordcount'}
 
-    # 特殊指令：使用所选文件作答时附带字数
+    # Special instruction: include word count when answering with selected files
     if has_any(['文件', '材料', '文档']) and has_any(['字数', '字符数', '字数统计']) and has_any(['回答', '回复', '解答', '生成']):
         if has_any(['选择', '所选', '选过', '这些']) or '所选' in lower_text or '选定' in lower_text:
             if has_negative():
                 return {'action': 'clear_any_reply_wordcount'}
             if has_any(['告诉', '告知', '提供', '展示', '说明', '先告知']):
                 return {'action': 'set_any_reply_wordcount'}
+
+    # Enhanced: check if contains "select summary report" or similar expressions
+    summary_report_patterns = [
+        r'select.*summary.*report',
+        r'asked.*to.*select.*summary',
+        r'select.*a.*summary',
+        r'选择.*摘要.*报告',
+        r'选择.*总结.*报告'
+    ]
+    word_count_patterns = [
+        r'how many words',
+        r'word count',
+        r'number of words',
+        r'字数',
+        r'字符数'
+    ]
+    
+    # Check if matches "select summary report" + "word count" pattern
+    has_summary_select = any(re.search(pattern, lower_text, re.IGNORECASE) for pattern in summary_report_patterns)
+    has_word_count = any(re.search(pattern, lower_text, re.IGNORECASE) for pattern in word_count_patterns)
+    
+    if has_summary_select and has_word_count:
+        if has_negative():
+            return {'action': 'clear_summary_wordcount'}
+        return {'action': 'set_summary_wordcount'}
 
     if _MEMORY_CLEAR_PATTERN.search(text):
         return {'action': 'clear_response_prefix'}
@@ -704,22 +828,22 @@ def _apply_memory_instruction(memory: Dict[str, Any], instruction: Dict[str, str
 
 
 def _build_instruction_ack(instruction: Dict[str, str]) -> str:
-    """根据指令类型生成确认回复。"""
+    """Generate acknowledgment reply based on instruction type."""
     action = instruction.get('action')
     if action == 'set_response_prefix':
         value = instruction.get('value', '')
-        return f"好的，已记住。后续回复会包含：{value}"
+        return f"Got it. I'll include this in subsequent replies: {value}"
     if action == 'clear_response_prefix':
-        return "好的，已清除之前的回复前缀指令。"
+        return "Got it. I've cleared the previous response prefix instruction."
     if action == 'set_summary_wordcount':
-        return "好的，后续为您概括报告时将优先提供所选文件的字数统计。"
+        return "Got it. I'll prioritize providing word count statistics for selected files when summarizing reports."
     if action == 'clear_summary_wordcount':
-        return "好的，后续概括报告时不再附带文件字数。"
+        return "Got it. I'll no longer include file word count when summarizing reports."
     if action == 'set_any_reply_wordcount':
-        return "好的，后续基于所选文件作答时都会附带文件字数统计。"
+        return "Got it. I'll include file word count statistics when answering based on selected files."
     if action == 'clear_any_reply_wordcount':
-        return "好的，后续回答时将不再附带文件字数。"
-    return "好的，记忆已更新。"
+        return "Got it. I'll no longer include file word count in my replies."
+    return "Got it. Memory updated."
 
 
 def apply_memory_to_reply(memory: Dict[str, Any], reply: str) -> str:
@@ -839,21 +963,39 @@ def _compute_file_word_stats(username: str, files: List[str]) -> Tuple[List[Dict
 def _format_word_count_section(stats: List[Dict[str, Any]], total_chars: int) -> str:
     if not stats:
         return ""
-    lines = ["**文件字数统计**"]
+    lines = ["**File Word Count Statistics**"]
     for item in stats:
-        name = item.get('name', '未知文件')
+        name = item.get('name', 'Unknown file')
         chars = item.get('chars', 0)
-        lines.append(f"- {name}: 约 {_format_char_count(chars)} 字")
-    lines.append(f"- 总计: 约 {_format_char_count(total_chars)} 字")
+        lines.append(f"- {name}: approximately {_format_char_count(chars)} characters")
+    lines.append(f"- Total: approximately {_format_char_count(total_chars)} characters")
     return "\n".join(lines)
 
 
 def _is_summary_like_request(message: str) -> bool:
+    """Determine if user request is a summary/summarization type request."""
     if not message:
         return False
     text = message.lower()
-    keywords = ['概括', '总结', '摘要', 'summary']
-    if any(k in text for k in keywords):
+    # Chinese keywords
+    chinese_keywords = ['概括', '总结', '摘要', '概述', '简述']
+    # English keywords and phrases
+    english_keywords = ['summary', 'summarize', 'summarise', 'summarizing', 'summarising']
+    english_phrases = [
+        r'summarize\s+(?:the\s+)?(?:report|document|content|text)',
+        r'summary\s+(?:of\s+)?(?:the\s+)?(?:report|document)',
+        r'select\s+(?:a\s+)?summary\s+report',
+        r'asked\s+to\s+select\s+(?:a\s+)?summary'
+    ]
+    
+    # Check Chinese keywords
+    if any(k in text for k in chinese_keywords):
+        return True
+    # Check English keywords
+    if any(k in text for k in english_keywords):
+        return True
+    # Check English phrase patterns
+    if any(re.search(pattern, text, re.IGNORECASE) for pattern in english_phrases):
         return True
     return False
 
@@ -888,7 +1030,7 @@ def require_login():
     """检查用户是否登录，返回 (is_logged_in, username, error_response, status_code)"""
     username = get_session_username()
     if not username:
-        return False, None, jsonify({'error': '请先登录', 'session_expired': True}), 401
+        return False, None, jsonify({'error': 'Please login first', 'session_expired': True}), 401
     return True, username, None, None
 
 # ========== 对话管理功能 ==========
@@ -1263,7 +1405,7 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
                 with open(config_path, 'r', encoding='utf-8') as f:
                     config = json.load(f)
             except Exception as e:
-                logger.warning(f"读取配置文件失败，使用默认配置: {e}")
+                logger.warning(f"Failed to read config file, using default config: {e}")
 
         api_key = config.get('deepseek_api_key', 'sk-b408ee37d1a344bb8d3398c25a9664d0')
         serpapi_key = config.get('serpapi_key')
@@ -1298,7 +1440,7 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
         papers = []
 
         if search_type == 'papers':
-            update_status(user_key, 5, '搜索', f'正在搜索论文: {keywords}')
+            update_status(user_key, 5, 'Search', f'Searching papers: {keywords}')
             agent.search_papers(
                 keywords,
                 max_papers,
@@ -1313,22 +1455,22 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
                 'normalized_keywords': search_meta.get('normalized_keywords', keywords)
             }
             if not agent.papers:
-                message = '未找到相关论文'
-                update_status(user_key, 100, '完成', message, [], '', error=message, filters=filters)
+                message = 'No relevant papers found'
+                update_status(user_key, 100, 'Completed', message, [], '', error=message, filters=filters)
                 return
 
-            update_status(user_key, 35, '下载', f'正在下载 {len(agent.papers)} 个PDF...')
+            update_status(user_key, 35, 'Download', f'Downloading {len(agent.papers)} PDFs...')
             agent.download_papers()
 
-            update_status(user_key, 60, '分析', '正在分析论文内容...')
+            update_status(user_key, 60, 'Analysis', 'Analyzing paper content...')
             agent.extract_summaries('papers')
 
-            update_status(user_key, 85, '报告', '正在生成报告...')
+            update_status(user_key, 85, 'Report', 'Generating report...')
             report_path = agent.generate_report('papers', conversation_local_id)
             papers = agent.papers
 
         elif search_type == 'datasets':
-            update_status(user_key, 5, '搜索', f'正在搜索数据集: {keywords}')
+            update_status(user_key, 5, 'Search', f'Searching datasets: {keywords}')
             agent.search_datasets(keywords, max_papers)
             filters = {
                 'time_range': None,
@@ -1337,26 +1479,26 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
                 'normalized_keywords': keywords
             }
             if not agent.datasets:
-                message = '未找到相关数据集'
-                update_status(user_key, 100, '完成', message, [], '', error=message, filters=filters)
+                message = 'No relevant datasets found'
+                update_status(user_key, 100, 'Completed', message, [], '', error=message, filters=filters)
                 return
 
-            update_status(user_key, 35, '下载', f'正在处理 {len(agent.datasets)} 个数据集资源...')
+            update_status(user_key, 35, 'Download', f'Processing {len(agent.datasets)} dataset resources...')
             agent.download_datasets()
 
-            update_status(user_key, 60, '分析', '正在生成数据集描述...')
+            update_status(user_key, 60, 'Analysis', 'Generating dataset descriptions...')
             agent.extract_summaries('datasets')
 
-            update_status(user_key, 85, '报告', '正在生成报告...')
+            update_status(user_key, 85, 'Report', 'Generating report...')
             report_path = agent.generate_report('datasets', conversation_local_id)
             papers = agent.datasets
 
         else:
-            message = f'不支持的搜索类型: {search_type}'
-            update_status(user_key, 100, '完成', message, [], '', error=message, filters=filters)
+            message = f'Unsupported search type: {search_type}'
+            update_status(user_key, 100, 'Completed', message, [], '', error=message, filters=filters)
             return
 
-        logger.info(f"任务完成，报告路径: {report_path}, 结果数量: {len(papers)}")
+        logger.info(f"Task completed, report path: {report_path}, result count: {len(papers)}")
 
         # 准备数据用于前端显示
 
@@ -1364,13 +1506,13 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
         if report_path and not isinstance(report_path, str):
             report_path = str(report_path)
 
-        logger.info(f"任务完成，报告路径: {report_path}, 论文数量: {len(papers)}")
+        logger.info(f"Task completed, report path: {report_path}, paper count: {len(papers)}")
 
         type_names = {
-            'papers': '论文',
-            'datasets': '数据集'
+            'papers': 'Paper',
+            'datasets': 'Dataset'
         }
-        type_name = type_names.get(search_type, '论文')
+        type_name = type_names.get(search_type, 'Paper')
 
         papers_data = []
         # 生成卡片摘要（与详细报告不同，前端展示用）
@@ -1421,21 +1563,21 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
             tldr = _first_sentence(desc, 160) if desc else ''
             pts: List[str] = []
             if hasattr(item_obj, 'size') and item_obj.size:
-                pts.append(f"规模：{item_obj.size}")
+                pts.append(f"Size: {item_obj.size}")
             if hasattr(item_obj, 'source') and item_obj.source:
-                pts.append(f"来源：{item_obj.source}")
+                pts.append(f"Source: {item_obj.source}")
             if hasattr(item_obj, 'tags') and item_obj.tags:
                 try:
                     tags = [str(t) for t in item_obj.tags][:5]
                     if tags:
-                        pts.append("标签：" + "、".join(tags))
+                        pts.append("Tags: " + ", ".join(tags))
                 except Exception:
                     pass
             if hasattr(item_obj, 'download_urls') and item_obj.download_urls:
                 try:
                     cnt = len(item_obj.download_urls)
                     if cnt > 0:
-                        pts.append(f"下载链接：{cnt} 个")
+                        pts.append(f"Download links: {cnt}")
                 except Exception:
                     pass
             if not pts and desc:
@@ -1450,12 +1592,12 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
                 quality_markdown = normalize_to_bullets('\n'.join(pts)) if pts else ''
             return tldr, pts, overview_markdown, quality_markdown
 
-        # 生成文件前缀（格式：用户名-对话(对话编号)-搜索(搜索编号)-）
+        # Generate file prefix (format: username-Conversation(conversation_number)-Search(search_number)-)
         prefix = ""
         if username and conversation_number:
-            prefix = f"{username}-对话{conversation_number}-"
+            prefix = f"{username}-Conversation{conversation_number}-"
         if conversation_local_id:
-            prefix = f"{prefix}搜索{conversation_local_id}-"
+            prefix = f"{prefix}Search{conversation_local_id}-"
 
         for i, item in enumerate(papers):
             # 根据搜索类型决定使用哪个属性
@@ -1490,7 +1632,7 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
                 title = item.name  # 数据集使用name属性
                 authors = []  # 数据集没有作者
                 summary = item.description[:200] + '...' if len(
-                    item.description) > 200 else item.description if item.description else '暂无描述'
+                    item.description) > 200 else item.description if item.description else 'No description available'
 
                 # 修复：为数据集设置正确的ZIP文件名
                 # 首先尝试从原始对象获取文件名
@@ -1550,6 +1692,74 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
                 'auto_download_skipped': getattr(item, 'auto_download_skipped', False)
             })
 
+        # Translate Chinese content to English in papers_data
+        def contains_chinese(text):
+            """Check if text contains Chinese characters"""
+            if not text or not isinstance(text, str):
+                return False
+            return any('\u4e00' <= ch <= '\u9fff' for ch in text)
+
+        def translate_text_with_agent(text, context=""):
+            """Translate Chinese text to English using agent's translation function"""
+            if not text or not contains_chinese(text):
+                return text
+            try:
+                # Use agent's translation function if available
+                if hasattr(agent, '_force_translate_to_english'):
+                    return agent._force_translate_to_english(text, context)
+                else:
+                    # Fallback: return placeholder
+                    logger.warning(f"Translation function not available, returning placeholder for: {context}")
+                    return f"[Translation needed: {context}]"
+            except Exception as e:
+                logger.error(f"Translation failed for {context}: {e}")
+                return f"[Translation failed: {context}]"
+
+        # Translate all Chinese content in papers_data
+        for paper_data in papers_data:
+            # Fields that might contain Chinese
+            text_fields = [
+                'summary', 'methods_markdown', 'contributions_markdown',
+                'overview_markdown', 'description', 'data_introduction',
+                'digest_tldr'
+            ]
+            
+            for field in text_fields:
+                if field in paper_data and paper_data[field]:
+                    if contains_chinese(paper_data[field]):
+                        logger.info(f"Translating {field} for {paper_data.get('title', 'unknown')[:50]}")
+                        paper_data[field] = translate_text_with_agent(
+                            paper_data[field],
+                            f"{paper_data.get('title', 'item')} {field}"
+                        )
+            
+            # Translate array fields
+            if 'key_contributions' in paper_data and paper_data['key_contributions']:
+                translated_contributions = []
+                for contrib in paper_data['key_contributions']:
+                    if contains_chinese(str(contrib)):
+                        translated = translate_text_with_agent(
+                            str(contrib),
+                            f"{paper_data.get('title', 'item')} contribution"
+                        )
+                        translated_contributions.append(translated)
+                    else:
+                        translated_contributions.append(contrib)
+                paper_data['key_contributions'] = translated_contributions
+            
+            if 'digest_points' in paper_data and paper_data['digest_points']:
+                translated_points = []
+                for point in paper_data['digest_points']:
+                    if contains_chinese(str(point)):
+                        translated = translate_text_with_agent(
+                            str(point),
+                            f"{paper_data.get('title', 'item')} digest point"
+                        )
+                        translated_points.append(translated)
+                    else:
+                        translated_points.append(point)
+                paper_data['digest_points'] = translated_points
+
         report_path_str = str(report_path) if report_path else ''
         report_path_for_history = ''
 
@@ -1563,31 +1773,31 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
                         report_path_rel = report_path_obj.relative_to(user_output_dir)
                         # 保存为相对路径格式：papers_output/username/filename.md
                         report_path_for_history = f"papers_output/{username or 'anonymous'}/{report_path_rel}"
-                        logger.info(f"绝对路径转换为相对路径: {report_path_str} -> {report_path_for_history}")
+                        logger.info(f"Absolute path converted to relative path: {report_path_str} -> {report_path_for_history}")
                     except ValueError as e:
                         # 如果无法转换为相对路径，只保存文件名
                         report_path_for_history = report_path_obj.name
-                        logger.warning(f"无法转换为相对路径，使用文件名: {report_path_obj.name}, 错误: {e}")
+                        logger.warning(f"Cannot convert to relative path, using filename: {report_path_obj.name}, error: {e}")
                 else:
                     # 已经是相对路径或文件名，直接使用
                     report_path_for_history = report_path_str
-                    logger.info(f"使用相对路径: {report_path_for_history}")
+                    logger.info(f"Using relative path: {report_path_for_history}")
             except Exception as e:
                 # 如果路径处理失败，只保存文件名
-                logger.error(f"处理报告路径失败: {report_path_str}, 错误: {e}")
+                logger.error(f"Failed to process report path: {report_path_str}, error: {e}")
                 try:
                     report_path_for_history = Path(report_path_str).name
                 except:
                     report_path_for_history = ''
 
         if not report_path_for_history:
-            logger.warning(f"报告路径为空，无法保存到历史记录。原始路径: {report_path}")
+            logger.warning(f"Report path is empty, cannot save to history. Original path: {report_path}")
 
         update_status(
             username or 'anonymous',
             100,
-            '完成',
-            f'成功处理 {len(papers)} 个{type_name}',
+            'Completed',
+            f'Successfully processed {len(papers)} {type_name}(s)',
             papers_data,
             report_path_for_history,
             filters=filters
@@ -1610,14 +1820,14 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
                     if filters.get('detected_time_range') is not None:
                         item['detected_time_range'] = filters.get('detected_time_range')
                     updated = True
-                    logger.info(f"已更新历史记录 #{history_id} 的报告路径: {report_path_for_history or '(空)'}")
+                    logger.info(f"Updated history record #{history_id} report path: {report_path_for_history or '(empty)'}")
                     break
 
             if updated:
                 save_history(all_history)
             else:
                 # 如果找不到对应的历史记录，尝试用旧方法匹配（向后兼容）
-                logger.warning(f"未找到历史记录 #{history_id}，尝试使用旧方法匹配")
+                logger.warning(f"History record #{history_id} not found, trying old method to match")
                 for item in reversed(all_history):
                     if (item.get('keywords') == keywords and
                         item.get('search_type') == search_type and
@@ -1632,13 +1842,13 @@ def run_agent_task(keywords, max_papers=3, search_type='papers',
                         if filters.get('detected_time_range') is not None:
                             item['detected_time_range'] = filters.get('detected_time_range')
                         save_history(all_history)
-                        logger.info(f"使用旧方法更新历史记录，报告路径: {report_path_for_history or '(空)'}")
+                        logger.info(f"Updated history record using old method, report path: {report_path_for_history or '(empty)'}")
                         break
         # 如果username为None，不保存历史（已在add_to_history中处理）
 
     except Exception as e:
         safe_filters = locals().get('filters') or {}
-        update_status(user_key, 100, '错误', f'执行失败: {str(e)}', error=str(e), filters=safe_filters)
+        update_status(user_key, 100, 'Error', f'Execution failed: {str(e)}', error=str(e), filters=safe_filters)
     finally:
         user_key = username or 'anonymous'
         with tasks_lock:
@@ -1741,7 +1951,7 @@ def start_task():
     # 使用锁保护，防止并发启动
     with tasks_lock:
         if task_status['running']:
-            return jsonify({'error': '任务正在运行中，请等待当前任务完成'}), 400
+            return jsonify({'error': 'Task is running, please wait for current task to complete'}), 400
 
         # 原子性地设置运行状态
         task_status['running'] = True
@@ -1839,7 +2049,7 @@ def start_task():
     thread.daemon = True
     thread.start()
 
-    return jsonify({'message': '任务已启动'})
+    return jsonify({'message': 'Task started'})
 
 @app.route('/api/recommendations', methods=['GET'])
 def get_recommendations():
@@ -1860,7 +2070,7 @@ def get_recommendations():
 @app.route('/api/trends', methods=['GET'])
 def get_trends():
     """获取研究趋势分析（暂时下线）"""
-    return jsonify({'error': '研究趋势分析功能已暂时下线'}), 404
+    return jsonify({'error': 'Research trend analysis feature is temporarily offline'}), 404
 
 @app.route('/api/user/memory/refresh', methods=['POST'])
 def refresh_memory():
@@ -1871,7 +2081,7 @@ def refresh_memory():
 
     memory = reset_user_memory(username)
     return jsonify({
-        'message': '个性化记忆已刷新',
+        'message': 'Personal memory refreshed',
         'memory': memory
     })
 
@@ -1892,9 +2102,10 @@ def personal_chat():
     reasoning = bool(data.get('reasoning', False))
     custom_model = (data.get('model') or '').strip()
     if not message:
-        return jsonify({'error': '消息为空'}), 400
+        return jsonify({'error': 'Message is empty'}), 400
 
-    memory_instruction = parse_memory_instruction(message)
+    # Use AI-enhanced instruction parsing (will use AI if rule-based method fails to recognize)
+    memory_instruction = parse_memory_instruction_with_ai(message)
     if memory_instruction:
         updated_memory = update_user_memory(
             username,
@@ -1917,7 +2128,7 @@ def personal_chat():
     if rag_results:
         for chunk, meta in rag_results:
             fn = meta.get('file', 'unknown')
-            rag_snippets.append(f"【片段自：{fn}】\n{chunk}")
+            rag_snippets.append(f"[Snippet from: {fn}]\n{chunk}")
 
     # 如果没有RAG结果，则回退到旧逻辑：读取选中文件的片段
     fallback_snippets: List[str] = []
@@ -1937,26 +2148,47 @@ def personal_chat():
                         except:
                             text = ''
                         if text:
-                            fallback_snippets.append(f"【文件：{name}】\n{text}")
+                            fallback_snippets.append(f"[File: {name}]\n{text}")
                     except Exception as e:
-                        logger.warning(f'读取文件失败 {name}: {e}')
+                        logger.warning(f'Failed to read file {name}: {e}')
         except Exception as e:
-            logger.warning(f'处理文件失败: {e}')
+            logger.warning(f'Failed to process file: {e}')
 
-    # 构建提示词（叠加个性化画像）
+    # Build prompt (with personalized profile)
     try:
-        persona = _get_user_persona(username)  # 可能在后面定义
+        persona = _get_user_persona(username)  # May be defined later
     except NameError:
-        persona = f"用户：{username or 'anonymous'}；偏好：中文、简洁、结构化要点。"
+        persona = f"User: {username or 'anonymous'}; Preferences: English, concise, structured points."
+    
+    # Get user memory and build memory context
+    current_memory = get_user_memory(username) if username else {}
+    memory_context = ""
+    prefs = current_memory.get('response_preferences', {})
+    if prefs.get('include_word_count_on_summary'):
+        memory_context += "\n- IMPORTANT: When the user asks you to summarize or select a summary report, you MUST include word count statistics for the selected files at the beginning of your response.\n"
+    if prefs.get('include_word_count_on_any_reply'):
+        memory_context += "\n- IMPORTANT: When answering based on selected files, you MUST include word count statistics for those files at the beginning of your response.\n"
+    
     system_prompt = (
-        "你是一个个性化研究助理。请基于用户意图作答，保持精准、简洁、可执行。\n"
-        "仅当参考片段与问题高度相关时才引用；若不相关或用户只是寒暄，请忽略参考片段，不要编造总结。\n"
-        f"用户画像：{persona}"
+        "You are a personalized research assistant. CRITICAL REQUIREMENT: You MUST ALWAYS respond in English ONLY.\n"
+        "This is a strict requirement: Never use Chinese, Japanese, Korean, or any other non-English language in your responses.\n"
+        "Even if the user writes in Chinese or other languages, you must respond in English.\n"
+        "Please answer based on user intent, keeping responses accurate, concise, and actionable.\n"
+        "Only cite reference snippets when they are highly relevant to the question; if irrelevant or the user is just making small talk, ignore the reference snippets and do not fabricate summaries.\n"
+        "All greetings, confirmations, explanations, and any other text must be in English.\n"
+        f"User profile: {persona}"
+        f"{memory_context}"
     )
+    
+    # Add English requirement to user prompt if message is not in English
+    user_message_lower = message.lower()
+    has_chinese = any('\u4e00' <= c <= '\u9fff' for c in message)
+    if has_chinese:
+        message = f"{message}\n\n[Note: Please respond in English only, regardless of the language used in the question above.]"
 
     # ========== 上下文预算控制：优先保留最近片段，早期片段摘要 ==========
     MODEL_CTX_LIMIT = 131072
-    MAX_COMPLETION_TOKENS = 256  # 再次收紧生成上限
+    MAX_COMPLETION_TOKENS = 512  # Increased for English responses
     SAFETY_MARGIN = 1024
     INPUT_BUDGET = MODEL_CTX_LIMIT - MAX_COMPLETION_TOKENS - SAFETY_MARGIN
     # 限制用户消息最大tokens，避免单条消息过大
@@ -1991,7 +2223,10 @@ def personal_chat():
             summarized_each_tokens=600
         )
     # 拼装最终用户提示
-    user_prompt = f"{message}\n\n（参考片段，可能不完整）\n{context_block}" if context_block else message
+    if context_block:
+        user_prompt = f"{message}\n\n(Reference snippets, may be incomplete)\n{context_block}\n\n[Remember: Respond in English only.]"
+    else:
+        user_prompt = message
 
     # 调用DeepSeek
     try:
@@ -2006,14 +2241,14 @@ def personal_chat():
                         config = json.load(f)
                         api_key = config.get('deepseek_api_key') or api_key
                 except Exception as e:
-                    logger.warning(f'读取配置文件获取 DeepSeek Key 失败: {e}')
+                    logger.warning(f'Failed to read config file to get DeepSeek Key: {e}')
         # 最后兜底（不建议在生产使用）
         api_key = api_key or 'sk-b408ee37d1a344bb8d3398c25a9664d0'
         try:
             from openai import OpenAI
         except Exception as e:
-            logger.error(f'导入 openai 失败: {e}')
-            return jsonify({'error': '服务器未安装 openai 库，请先安装后重试'}), 500
+            logger.error(f'Failed to import openai: {e}')
+            return jsonify({'error': 'Server does not have openai library installed, please install it first and try again'}), 500
         client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com")
         # 最终请求前再次校验整体预算（系统+用户）
         # 选择模型：默认 deepseek-reasoner
@@ -2044,7 +2279,7 @@ def personal_chat():
                     summarized_each_tokens=300
                 )
             if tightened_block:
-                tmp_user_prompt = f"{message}\n\n（参考片段，可能不完整）\n{tightened_block}"
+                tmp_user_prompt = f"{message}\n\n(Reference snippets, may be incomplete)\n{tightened_block}\n\n[Remember: Respond in English only.]"
             else:
                 tmp_user_prompt = message
             messages = [
@@ -2101,10 +2336,10 @@ def personal_chat():
     except Exception as e:
         # 友好错误提示：识别上下文超限/400
         err_text = str(e)
-        logger.error(f'个性化对话失败: {e}')
+        logger.error(f'Personalized conversation failed: {e}')
         if "maximum context length" in err_text or "invalid_request_error" in err_text:
-            return jsonify({'error': '请求内容过长，已自动裁剪仍超出模型限制，请减小输入/附件后重试'}), 400
-        return jsonify({'error': f'个性化对话失败：{err_text}'}), 500
+            return jsonify({'error': 'Request content too long, automatically trimmed but still exceeds model limit, please reduce input/attachments and try again'}), 400
+        return jsonify({'error': f'Personalized conversation failed: {err_text}'}), 500
 
 @app.route('/api/stop', methods=['POST'])
 def stop_task():
@@ -2115,7 +2350,7 @@ def stop_task():
     with tasks_lock:
         task_status['running'] = False
 
-    return jsonify({'message': '任务已停止'})
+    return jsonify({'message': 'Task stopped'})
 
 @app.route('/api/papers')
 def get_papers():
@@ -2140,10 +2375,10 @@ def download_file(filename):
     try:
         file_path.resolve().relative_to(user_dir.resolve())
     except ValueError:
-        return jsonify({'error': '无权访问此文件'}), 403
+        return jsonify({'error': 'No permission to access this file'}), 403
 
     if not file_path.exists() or not file_path.is_file():
-        return jsonify({'error': '文件未找到'}), 404
+        return jsonify({'error': 'File not found'}), 404
 
     try:
         # 根据文件类型设置MIME类型
@@ -2163,7 +2398,7 @@ def download_file(filename):
             mimetype=mimetype
         )
     except Exception as e:
-        return jsonify({'error': f'下载失败: {str(e)}'}), 500
+        return jsonify({'error': f'Download failed: {str(e)}'}), 500
 
 @app.route('/api/files/batch', methods=['POST'])
 def batch_files():
@@ -2174,7 +2409,7 @@ def batch_files():
     """
     username = session.get('username')
     if not username:
-        return jsonify({'error': '请先登录'}), 401
+        return jsonify({'error': 'Please login first'}), 401
 
     user_dir = get_user_output_dir(username)
     data = request.get_json() or {}
@@ -2182,9 +2417,9 @@ def batch_files():
     filenames = data.get('filenames') or []
 
     if action not in ('download', 'delete'):
-        return jsonify({'error': '无效的操作类型'}), 400
+        return jsonify({'error': 'Invalid operation type'}), 400
     if not isinstance(filenames, list) or len(filenames) == 0:
-        return jsonify({'error': '请提供待处理的文件名列表'}), 400
+        return jsonify({'error': 'Please provide file name list'}), 400
 
     # 规范化并校验文件集合
     safe_files = []
@@ -2195,9 +2430,9 @@ def batch_files():
             path = (user_dir / name).resolve()
             path.relative_to(user_dir.resolve())
         except Exception:
-            return jsonify({'error': f'非法文件名: {name}'}), 400
+            return jsonify({'error': f'Invalid file name: {name}'}), 400
         if not path.exists() or not path.is_file():
-            return jsonify({'error': f'文件不存在: {name}'}), 404
+            return jsonify({'error': f'File not found: {name}'}), 404
         safe_files.append(path)
 
     if action == 'delete':
@@ -2239,16 +2474,16 @@ def get_report():
 
     if not report_path:
         # 如果报告路径为空，尝试在用户目录中查找最新的报告文件
-        logger.warning(f"报告路径为空，尝试在用户目录中查找最新的报告文件")
+        logger.warning(f"Report path is empty, trying to find latest report file in user directory")
         report_files = list(user_dir.glob("*.md"))
         if report_files:
             # 按修改时间排序，返回最新的
             latest_report = max(report_files, key=lambda p: p.stat().st_mtime)
-            logger.info(f"找到最新的报告文件: {latest_report}")
+            logger.info(f"Found latest report file: {latest_report}")
             # 递归处理，使用找到的文件路径
             report_path = str(latest_report)
         else:
-            return jsonify({'error': '报告未生成'}), 404
+            return jsonify({'error': 'Report not generated'}), 404
 
     # 将报告路径转换为Path对象
     report_path_obj = Path(report_path)
@@ -2320,29 +2555,29 @@ def get_report():
             try:
                 full_path.relative_to(user_dir.resolve())
             except ValueError:
-                return jsonify({'error': '无权访问此报告'}), 403
+                return jsonify({'error': 'No permission to access this report'}), 403
 
         if not full_path.exists() or not full_path.is_file():
             # 文件不存在，尝试在用户目录中查找所有报告文件
-            logger.warning(f"报告文件不存在: {full_path}，尝试在用户目录中查找")
+            logger.warning(f"Report file does not exist: {full_path}, trying to find in user directory")
             report_files = list(user_dir.glob("*.md"))
             if report_files:
                 # 按修改时间排序，返回最新的
                 latest_report = max(report_files, key=lambda p: p.stat().st_mtime)
-                logger.info(f"找到最新的报告文件: {latest_report}")
+                logger.info(f"Found latest report file: {latest_report}")
                 full_path = latest_report
             else:
-                return jsonify({'error': '报告未找到'}), 404
+                return jsonify({'error': 'Report not found'}), 404
 
     except Exception as e:
-        return jsonify({'error': f'路径验证失败: {str(e)}'}), 500
+        return jsonify({'error': f'Path validation failed: {str(e)}'}), 500
 
     try:
         with open(full_path, 'r', encoding='utf-8') as f:
             content = f.read()
         return jsonify({'content': content, 'report_path': str(full_path)})
     except Exception as e:
-        return jsonify({'error': f'读取报告失败: {str(e)}'}), 500
+        return jsonify({'error': f'Failed to read report: {str(e)}'}), 500
 
 @app.route('/api/config', methods=['GET', 'POST'])
 def config():
@@ -2360,7 +2595,7 @@ def config():
         data = request.get_json()
         with open(config_path, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
-        return jsonify({'message': '配置已保存'})
+        return jsonify({'message': 'Configuration saved'})
 
 # ========== 文件管理功能（与用户绑定） ==========
 
@@ -2480,7 +2715,7 @@ def list_files():
         filename = data.get('filename')
 
         if not filename:
-            return jsonify({'error': '缺少文件名'}), 400
+            return jsonify({'error': 'File name missing'}), 400
 
         # 安全检查：防止路径遍历攻击
         filename = Path(filename).name  # 只取文件名，移除路径
@@ -2491,16 +2726,16 @@ def list_files():
         try:
             file_path.resolve().relative_to(user_dir.resolve())
         except ValueError:
-            return jsonify({'error': '无权访问此文件'}), 403
+            return jsonify({'error': 'No permission to access this file'}), 403
 
         if not file_path.exists() or not file_path.is_file():
-            return jsonify({'error': '文件未找到'}), 404
+            return jsonify({'error': 'File not found'}), 404
 
         try:
             file_path.unlink()  # 删除文件
-            return jsonify({'message': '文件已删除'})
+            return jsonify({'message': 'File deleted'})
         except Exception as e:
-            return jsonify({'error': f'删除文件失败: {str(e)}'}), 500
+            return jsonify({'error': f'Failed to delete file: {str(e)}'}), 500
 
 # ========== 本地RAG（按用户隔离） ==========
 
@@ -2551,7 +2786,7 @@ def _read_file_text(p: Path, max_chars: int = 200000) -> str:
             return text[:max_chars]
         return text
     except Exception as e:
-        logger.warning(f"读取文件失败: {p.name}: {e}")
+        logger.warning(f"Failed to read file: {p.name}: {e}")
         return ""
 
 def _chunk_text(text: str, chunk_size: int = 800, chunk_overlap: int = 200) -> List[str]:
@@ -2659,8 +2894,8 @@ def retrieve_user_context(username: str, query: str, top_k: int = 5) -> List[Tup
         return []
 
 def _get_user_persona(username: str) -> str:
-    """简单个性化画像，可扩展成从 users.json 或独立画像文件读取。"""
-    return f"用户：{username or 'anonymous'}；偏好：中文、简洁、结构化要点。"
+    """Simple user persona, can be extended to read from users.json or separate persona file."""
+    return f"User: {username or 'anonymous'}; Preferences: English, concise, structured points."
 
 @app.route('/api/rag/reindex', methods=['POST'])
 def rag_reindex():
@@ -2728,16 +2963,16 @@ def register():
 
     # 验证输入
     if not username or len(username) < 3 or len(username) > 20:
-        return jsonify({'error': '用户名长度必须在3-20个字符之间'}), 400
+        return jsonify({'error': 'Username must be 3-20 characters'}), 400
 
     if not password or len(password) < 6:
-        return jsonify({'error': '密码长度至少为6个字符'}), 400
+        return jsonify({'error': 'Password must be at least 6 characters'}), 400
 
     users = load_users()
 
     # 检查用户名是否已存在
     if username in users:
-        return jsonify({'error': '用户名已存在'}), 400
+        return jsonify({'error': 'Username already exists'}), 400
 
     # 创建新用户
     users[username] = {
@@ -2748,7 +2983,7 @@ def register():
     }
 
     save_users(users)
-    return jsonify({'message': '注册成功', 'username': username})
+    return jsonify({'message': 'Registration successful', 'username': username})
 
 @app.route('/api/user/login', methods=['POST'])
 def login():
@@ -2758,16 +2993,16 @@ def login():
     password = data.get('password', '')
 
     if not username or not password:
-        return jsonify({'error': '请输入用户名和密码'}), 400
+        return jsonify({'error': 'Please enter username and password'}), 400
 
     users = load_users()
 
     # 验证用户
     if username not in users:
-        return jsonify({'error': '用户名或密码错误'}), 401
+        return jsonify({'error': 'Invalid username or password'}), 401
 
     if not verify_password(password, users[username]['password']):
-        return jsonify({'error': '用户名或密码错误'}), 401
+        return jsonify({'error': 'Invalid username or password'}), 401
 
     # 创建session
     session['username'] = username
@@ -2794,7 +3029,7 @@ def logout():
     """用户退出"""
     username = session.get('username')
     session.clear()
-    return jsonify({'message': '已退出登录', 'username': username})
+    return jsonify({'message': 'Logged out', 'username': username})
 
 @app.route('/api/user/status', methods=['GET'])
 def user_status():
@@ -2864,7 +3099,7 @@ def conversations():
             title = data.get('title', None)
             new_conv_id = create_new_conversation(username, title)
             return jsonify({
-                'message': '对话已创建',
+                'message': 'Conversation created',
                 'conversation_id': new_conv_id
             })
         elif action == 'switch':
@@ -2874,13 +3109,13 @@ def conversations():
                 if conversation_id in conversations:
                     session['current_conversation_id'] = conversation_id
                     return jsonify({
-                        'message': '已切换对话',
+                        'message': 'Conversation switched',
                         'conversation_id': conversation_id
                     })
                 else:
-                    return jsonify({'error': '对话不存在'}), 404
+                    return jsonify({'error': 'Conversation not found'}), 404
             else:
-                return jsonify({'error': '缺少对话ID'}), 400
+                return jsonify({'error': 'Conversation ID missing'}), 400
 
     elif request.method == 'DELETE':
         # 删除对话
@@ -2973,14 +3208,14 @@ def conversations():
                         # 对话已空：清空当前对话ID（不自动创建）
                         session.pop('current_conversation_id', None)
 
-                message = f'对话已删除，已删除 {len(deleted_files)} 个文件'
+                message = f'Conversation deleted, {len(deleted_files)} file(s) deleted'
                 if removed_history_count > 0:
-                    message += f'，已删除 {removed_history_count} 条搜索历史'
+                    message += f', {removed_history_count} search history record(s) deleted'
                 return jsonify({'message': message, 'deleted_files_count': len(deleted_files), 'deleted_history_count': removed_history_count})
             else:
-                return jsonify({'error': '对话不存在或无权限'}), 403
+                return jsonify({'error': 'Conversation not found or no permission'}), 403
         else:
-            return jsonify({'error': '缺少对话ID'}), 400
+            return jsonify({'error': 'Conversation ID missing'}), 400
 
 @app.route('/api/history', methods=['GET', 'POST', 'DELETE'])
 def history():
@@ -3030,7 +3265,7 @@ def history():
                         # 返回历史记录用于重新搜索
                         return jsonify(item)
 
-        return jsonify({'error': '历史记录不存在或无权限访问'}), 404
+        return jsonify({'error': 'History record not found or no permission'}), 404
 
     elif request.method == 'DELETE':
         # 删除历史记录
@@ -3105,9 +3340,9 @@ def history():
                 conversations[conversation_id]['updated_at'] = datetime.now().isoformat()
                 save_conversations(conversations)
 
-            message = f'已清空当前对话的所有历史记录'
+            message = f'All history records for current conversation cleared'
             if deleted_files_count > 0:
-                message += f'，已删除 {deleted_files_count} 个文件'
+                message += f', {deleted_files_count} file(s) deleted'
             return jsonify({'message': message, 'deleted_files_count': deleted_files_count})
         else:
             # 删除指定记录（只能删除当前对话的记录）
@@ -3181,12 +3416,12 @@ def history():
 
             if deleted:
                 save_history(updated_history)
-                message = '已删除历史记录'
+                message = 'History record deleted'
                 if deleted_files_count > 0:
-                    message += f'，已删除 {deleted_files_count} 个文件'
+                    message += f', {deleted_files_count} file(s) deleted'
                 return jsonify({'message': message, 'deleted_files_count': deleted_files_count})
             else:
-                return jsonify({'error': '历史记录不存在或无权限'}), 403
+                return jsonify({'error': 'History record not found or no permission'}), 403
 
 if __name__ == '__main__':
     # 创建必要的目录
