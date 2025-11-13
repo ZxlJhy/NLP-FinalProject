@@ -18,6 +18,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
 import zipfile
+import textwrap
 
 # 第三方库导入
 import arxiv
@@ -51,10 +52,16 @@ class Paper:
     summary: str = ""
     key_contributions: List[str] = None
     data_introduction: str = ""  # 数据介绍（用于数据集）
+    clicks: int = 0                   # 点击次数（部分数据源可提供，缺省为0）
+    quality_score: float = 0.0        # 论文质量评分（综合指标，运行时计算）
 
     def __post_init__(self):
         if self.key_contributions is None:
             self.key_contributions = []
+        if self.clicks is None:
+            self.clicks = 0
+        if self.quality_score is None:
+            self.quality_score = 0.0
 
 
 @dataclass
@@ -69,6 +76,7 @@ class Dataset:
     license: str = ""
     tags: List[str] = None
     dataset_id: str = ""  # 数据集唯一标识
+    total_bytes: int = 0  # 数据集总大小（字节，用于下载策略）
 
     def __post_init__(self):
         if self.tags is None:
@@ -78,17 +86,55 @@ class Dataset:
 class LLMPaperAgent:
     """LLM-学术资料搜索智能体"""
 
+    # 时间范围映射配置
+    TIME_RANGE_KEYWORDS = {
+        '1d': ['1d', '1 day', '24h', '24小时内', '一天内', '近一天', '最近一天', '最近24小时', '1天内', '一天之内'],
+        '3d': ['3d', '3 days', '72h', '72小时内', '三天内', '近三天', '最近三天', '最近72小时', '3天内', '三日内'],
+        '7d': ['7d', '7 days', '一周内', '七天内', '7天内', '近一周', '最近一周', '最近7天', '近七天'],
+        '30d': ['30d', '30 days', '一月内', '一个月内', '30天内', '近一月', '最近一个月', '最近30天'],
+        '365d': ['365d', '365 days', '一年内', '近一年', '最近一年', '12个月内', '十二个月内', '最近12个月', '最近365天']
+    }
+    TIME_RANGE_ALIASES = {
+        alias.strip().lower(): key
+        for key, aliases in TIME_RANGE_KEYWORDS.items()
+        for alias in aliases
+    }
+    # 额外保留中文别名（lower不会生效的情况）
+    EXTRA_TIME_RANGE_ALIASES = {
+        alias: key
+        for key, aliases in TIME_RANGE_KEYWORDS.items()
+        for alias in aliases
+    }
+    TIME_RANGE_ORDER = ['1d', '3d', '7d', '30d', '365d']
+    TIME_RANGE_DELTAS = {
+        '1d': timedelta(days=1),
+        '3d': timedelta(days=3),
+        '7d': timedelta(days=7),
+        '30d': timedelta(days=30),
+        '365d': timedelta(days=365)
+    }
+    TIME_RANGE_SUFFIX_PAIRS = sorted(
+        [
+            (alias, key)
+            for key, aliases in TIME_RANGE_KEYWORDS.items()
+            for alias in aliases
+        ],
+        key=lambda x: len(x[0]),
+        reverse=True
+    )
+
     def __init__(self, deepseek_api_key: str, serpapi_key: str = None,
                  huggingface_token: str = None, kaggle_username: str = None,
                  kaggle_key: str = None, max_workers_download: int = 3,
                  max_workers_analysis: int = 2, output_dir: Path = None,
                  username: str = None, conversation_number: int = None,
-                 conversation_local_id: int = None):
+                 conversation_local_id: int = None, enable_kaggle: bool = True):
         self.deepseek_api_key = deepseek_api_key
         self.serpapi_key = serpapi_key
         self.huggingface_token = huggingface_token
         self.kaggle_username = kaggle_username
         self.kaggle_key = kaggle_key
+        self.enable_kaggle = enable_kaggle
 
         self.client = OpenAI(
             api_key=deepseek_api_key,
@@ -109,6 +155,9 @@ class LLMPaperAgent:
         self.conversation_number = conversation_number  # 对话编号（用于文件前缀）
         self.conversation_local_id = conversation_local_id  # 对话内搜索编号（用于文件前缀）
 
+        # 最近一次搜索的元数据
+        self.last_search_metadata: Dict[str, Optional[str]] = {}
+
         # 初始化API客户端
         self._init_api_clients()
 
@@ -120,7 +169,8 @@ class LLMPaperAgent:
             self.hf_headers["Authorization"] = f"Bearer {self.huggingface_token}"
 
         # Kaggle API配置
-        self._setup_kaggle_config()
+        if self.enable_kaggle:
+            self._setup_kaggle_config()
 
     def _setup_kaggle_config(self):
         """设置Kaggle配置"""
@@ -154,17 +204,166 @@ class LLMPaperAgent:
 
     # ==================== 论文搜索方法 ====================
 
-    def search_papers(self, keywords: str, max_papers: int = 5) -> List[Paper]:
+    def _normalize_time_range(self, value: Optional[str]) -> Optional[str]:
+        """归一化时间范围字符串，返回标准key或None"""
+        if value is None:
+            return None
+        s = str(value).strip()
+        if not s:
+            return None
+        # 处理常见的“不限”/自动等
+        if s in ('不限', '全部', '无', '默认'):
+            return None
+        lower = s.lower()
+        if lower in ('auto', 'all', 'any', 'none', 'default'):
+            return None
+        if lower in self.TIME_RANGE_ALIASES:
+            return self.TIME_RANGE_ALIASES[lower]
+        if s in self.EXTRA_TIME_RANGE_ALIASES:
+            return self.EXTRA_TIME_RANGE_ALIASES[s]
+        # 去掉括号尝试
+        stripped = s.strip('()（）').strip()
+        lower_stripped = stripped.lower()
+        if lower_stripped in self.TIME_RANGE_ALIASES:
+            return self.TIME_RANGE_ALIASES[lower_stripped]
+        if stripped in self.EXTRA_TIME_RANGE_ALIASES:
+            return self.EXTRA_TIME_RANGE_ALIASES[stripped]
+        return None
+
+    def _extract_time_range_from_keywords(self, keywords: str) -> Tuple[str, Optional[str]]:
+        """从关键词末尾解析出时间范围标记，返回(净化后的关键词, 解析到的范围)"""
+        if not keywords:
+            return keywords, None
+        base = str(keywords).strip()
+        detected = None
+
+        # 先尝试直接匹配长尾别名（优先长度长的，避免“天内”误匹配）
+        for alias, key in self.TIME_RANGE_SUFFIX_PAIRS:
+            if alias and base.endswith(alias):
+                candidate = base[:-len(alias)].strip()
+                if candidate:
+                    detected = key
+                    base = candidate
+                    return base, detected
+
+        # 尝试以空格分词（兼容英文关键词）
+        tokens = base.split()
+        if tokens:
+            tail = tokens[-1]
+            normalized = self._normalize_time_range(tail)
+            if not normalized:
+                normalized = self._normalize_time_range(tail.strip('()（）'))
+            if normalized:
+                detected = normalized
+                base = " ".join(tokens[:-1]).strip()
+                return base, detected
+
+        # 最后再次检查（防止中文无空格且尾部包含别名）
+        for alias, key in self.TIME_RANGE_SUFFIX_PAIRS:
+            if alias and base.endswith(alias):
+                candidate = base[:-len(alias)].strip()
+                if candidate:
+                    detected = key
+                    base = candidate
+                    break
+
+        return base, detected
+
+    def _safe_parse_date(self, value: str) -> Optional[datetime]:
+        """将字符串转换为datetime，失败返回None"""
+        if not value:
+            return None
+        try:
+            return datetime.strptime(value, "%Y-%m-%d")
+        except Exception:
+            pass
+        try:
+            return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S")
+        except Exception:
+            return None
+
+    def _filter_by_time_range(self, papers: List[Paper], time_range: Optional[str]) -> List[Paper]:
+        """根据时间范围过滤论文"""
+        normalized = self._normalize_time_range(time_range)
+        if not normalized or normalized not in self.TIME_RANGE_DELTAS:
+            return papers
+
+        threshold = datetime.utcnow() - self.TIME_RANGE_DELTAS[normalized]
+        filtered: List[Paper] = []
+        for paper in papers:
+            dt = self._safe_parse_date(getattr(paper, 'published_date', ''))
+            if dt and dt >= threshold:
+                filtered.append(paper)
+        return filtered
+
+    def _extract_int_from_text(self, text: Optional[str]) -> int:
+        """从文本中提取第一个整数"""
+        if not text:
+            return 0
+        import re
+        match = re.search(r'(\d+)', str(text))
+        if match:
+            try:
+                return int(match.group(1))
+            except Exception:
+                return 0
+        return 0
+
+    def _enrich_paper_metrics(self, papers: List[Paper]) -> List[Paper]:
+        """计算点击量（若可能）与论文质量评分"""
+        now = datetime.utcnow()
+        for paper in papers:
+            # 标准化引用数与点击数
+            try:
+                paper.citations = int(paper.citations or 0)
+            except Exception:
+                paper.citations = 0
+            try:
+                paper.clicks = int(paper.clicks or 0)
+            except Exception:
+                paper.clicks = 0
+
+            if paper.clicks <= 0 and paper.citations > 0:
+                # 若未提供点击量，以引用量作为近似
+                paper.clicks = paper.citations
+
+            published_dt = self._safe_parse_date(getattr(paper, 'published_date', ''))
+            age_days = (now - published_dt).days if published_dt else None
+            if age_days is not None and age_days < 0:
+                age_days = 0
+
+            # 计算质量分：考虑新颖性（时间）、影响力（引用）、权威性（venue）
+            recency_score = 0.0
+            if age_days is not None:
+                recency_score = max(0.0, 1.0 - min(age_days, 365) / 365.0)
+
+            citation_score = min(1.0, paper.citations / 200.0) if paper.citations else 0.0
+            venue_bonus = 0.1 if paper.venue and paper.venue.lower() not in ('arxiv', 'google scholar') else 0.0
+
+            paper.quality_score = round(0.5 * recency_score + 0.4 * citation_score + venue_bonus, 4)
+        return papers
+    def search_papers(self, keywords: str, max_papers: int = 5,
+                      time_range: Optional[str] = None, sort_by: str = 'smart') -> List[Paper]:
         """并行搜索论文"""
-        logger.info(f"开始搜索关键词: {keywords}")
+        logger.info(f"开始搜索关键词: {keywords}, time_range={time_range}, sort_by={sort_by}")
+
+        normalized_keywords, detected_range = self._extract_time_range_from_keywords(keywords)
+        query_keywords = normalized_keywords or keywords
+        normalized_time_range = self._normalize_time_range(time_range) or detected_range
+
+        # 归一化排序方式
+        sort_by_normalized = (sort_by or 'smart').strip().lower()
+        allowed_sorting = {'smart', 'time', 'citations', 'clicks'}
+        if sort_by_normalized not in allowed_sorting:
+            sort_by_normalized = 'smart'
 
         arxiv_papers = []
         scholar_papers = []
 
         # 并行搜索ArXiv和Google Scholar
         with ThreadPoolExecutor(max_workers=2) as executor:
-            arxiv_future = executor.submit(self._search_arxiv, keywords, max_papers)
-            scholar_future = executor.submit(self._search_google_scholar, keywords, max_papers)
+            arxiv_future = executor.submit(self._search_arxiv, query_keywords, max_papers)
+            scholar_future = executor.submit(self._search_google_scholar, query_keywords, max_papers)
 
             try:
                 arxiv_papers = arxiv_future.result(timeout=30)
@@ -180,13 +379,43 @@ class LLMPaperAgent:
         all_papers = arxiv_papers + scholar_papers
         unique_papers = self._deduplicate_papers(all_papers)
 
-        # 按时间和引用量排序
-        sorted_papers = sorted(unique_papers,
-                               key=lambda x: (x.published_date, x.citations),
-                               reverse=True)
+        # 按时间范围过滤
+        filtered_papers = self._filter_by_time_range(unique_papers, normalized_time_range)
+        if normalized_time_range and not filtered_papers:
+            logger.info("时间范围过滤后无结果，回退为不筛选时间")
+            filtered_papers = unique_papers
+            normalized_time_range = None
+
+        # 丰富指标
+        enriched_papers = self._enrich_paper_metrics(filtered_papers)
+
+        def _paper_dt(p: Paper):
+            return self._safe_parse_date(getattr(p, 'published_date', '')) or datetime(1970, 1, 1)
+
+        if sort_by_normalized == 'citations':
+            sorted_papers = sorted(enriched_papers, key=lambda x: (x.citations, _paper_dt(x)), reverse=True)
+        elif sort_by_normalized == 'clicks':
+            sorted_papers = sorted(enriched_papers, key=lambda x: (x.clicks, x.citations, _paper_dt(x)), reverse=True)
+        elif sort_by_normalized == 'time':
+            sorted_papers = sorted(enriched_papers,
+                                   key=lambda x: (_paper_dt(x), x.citations, x.quality_score),
+                                   reverse=True)
+        else:
+            # 默认：综合排序（时间 -> 质量 -> 引用 -> 点击）
+            sorted_papers = sorted(
+                enriched_papers,
+                key=lambda x: (_paper_dt(x), x.quality_score, x.citations, x.clicks),
+                reverse=True
+            )
 
         self.papers = sorted_papers[:max_papers]
-        logger.info(f"找到 {len(self.papers)} 篇论文")
+        self.last_search_metadata = {
+            'time_range': normalized_time_range,
+            'detected_time_range': detected_range,
+            'sort_by': sort_by_normalized,
+            'normalized_keywords': query_keywords
+        }
+        logger.info(f"找到 {len(self.papers)} 篇论文，实际排序方式：{sort_by_normalized}，时间过滤：{normalized_time_range}")
         return self.papers
 
     def _search_arxiv(self, keywords: str, max_papers: int) -> List[Paper]:
@@ -274,16 +503,12 @@ class LLMPaperAgent:
                     if "resources" in result and result["resources"]:
                         pdf_url = result["resources"][0].get("link", "")
 
-                    # 提取发表日期
+                    # 提取发表日期（使用规范化方法，避免“2410-01-01”等错误）
                     published_date = ""
                     if "publication_info" in result:
                         pub_info = result["publication_info"]
                         summary = pub_info.get("summary", "")
-                        # 尝试从summary中提取日期
-                        import re
-                        date_match = re.search(r'\d{4}', summary)
-                        if date_match:
-                            published_date = date_match.group(0) + "-01-01"
+                        published_date = self._normalize_published_date(summary)
 
                     # 提取引用量
                     citations = 0
@@ -292,6 +517,34 @@ class LLMPaperAgent:
                         if "cited_by" in inline_links:
                             cited_by = inline_links["cited_by"]
                             citations = cited_by.get("total", 0)
+
+                    # 提取点击量（部分字段可能提供）
+                    clicks = 0
+                    inline_links = result.get("inline_links", {})
+                    if isinstance(inline_links, dict):
+                        for link_meta in inline_links.values():
+                            if isinstance(link_meta, dict):
+                                total_val = link_meta.get("total")
+                                text_val = link_meta.get("text")
+                                if isinstance(total_val, int):
+                                    clicks = max(clicks, total_val)
+                                elif isinstance(total_val, str):
+                                    clicks = max(clicks, self._extract_int_from_text(total_val))
+                                if text_val:
+                                    clicks = max(clicks, self._extract_int_from_text(text_val))
+                            elif isinstance(link_meta, list):
+                                for item in link_meta:
+                                    if isinstance(item, dict):
+                                        total_val = item.get("total")
+                                        text_val = item.get("text")
+                                        if isinstance(total_val, int):
+                                            clicks = max(clicks, total_val)
+                                        elif isinstance(total_val, str):
+                                            clicks = max(clicks, self._extract_int_from_text(total_val))
+                                        if text_val:
+                                            clicks = max(clicks, self._extract_int_from_text(text_val))
+                    if clicks <= 0 and citations > 0:
+                        clicks = citations
 
                     # 提取发表期刊/会议
                     venue = ""
@@ -302,9 +555,10 @@ class LLMPaperAgent:
                         if "arXiv" not in summary:
                             venue = summary.split("-")[0].strip() if "-" in summary else summary
 
-                    # 如果没有发布日期，使用当前日期作为默认值
+                    # 如果没有可解析的发布日期，则留空（前端显示“未知”）
+                    # 注意：排序已在上游用默认最早时间处理空值
                     if not published_date:
-                        published_date = datetime.now().strftime("%Y-%m-%d")
+                        published_date = ""
 
                     # 创建Paper对象
                     paper = Paper(
@@ -315,7 +569,8 @@ class LLMPaperAgent:
                         pdf_url=pdf_url if pdf_url else url,  # 如果没有PDF链接，使用原链接
                         published_date=published_date,
                         citations=citations,
-                        venue=venue or "Google Scholar"
+                        venue=venue or "Google Scholar",
+                        clicks=clicks
                     )
                     papers.append(paper)
 
@@ -348,26 +603,16 @@ class LLMPaperAgent:
     # ==================== 数据集搜索方法 ====================
 
     def search_datasets(self, keywords: str, max_datasets: int = 5) -> List[Dataset]:
-        """搜索数据集 - 使用Kaggle和HuggingFace"""
+        """搜索数据集 - 仅使用Kaggle"""
         logger.info(f"开始搜索数据集: {keywords}")
         datasets = []
 
-        # 并行搜索多个数据源
-        with ThreadPoolExecutor(max_workers=2) as executor:
-            hf_future = executor.submit(self._search_huggingface_datasets, keywords, max_datasets)
-            kaggle_future = executor.submit(self._search_kaggle_datasets, keywords, max_datasets)
-
-            try:
-                hf_datasets = hf_future.result(timeout=30)
-                datasets.extend(hf_datasets)
-            except Exception as e:
-                logger.error(f"HuggingFace数据集搜索失败: {e}")
-
-            try:
-                kaggle_datasets = kaggle_future.result(timeout=30)
-                datasets.extend(kaggle_datasets)
-            except Exception as e:
-                logger.error(f"Kaggle数据集搜索失败: {e}")
+        # 只搜索Kaggle数据源
+        try:
+            kaggle_datasets = self._search_kaggle_datasets(keywords, max_datasets)
+            datasets.extend(kaggle_datasets)
+        except Exception as e:
+            logger.error(f"Kaggle数据集搜索失败: {e}")
 
         # 去重并限制数量
         unique_datasets = self._deduplicate_datasets(datasets)
@@ -529,6 +774,10 @@ class LLMPaperAgent:
                         else:
                             safe_tags.append(str(tag))
 
+                    dataset_size_bytes = getattr(kaggle_dataset, 'total_bytes', None)
+                    if dataset_size_bytes is None:
+                        dataset_size_bytes = getattr(kaggle_dataset, '_total_bytes', 0) or 0
+
                     dataset = Dataset(
                         name=dataset_title,
                         description=description[:500],
@@ -537,7 +786,8 @@ class LLMPaperAgent:
                         size=size,
                         tags=safe_tags[:5],
                         license=license_info,
-                        dataset_id=dataset_ref
+                        dataset_id=dataset_ref,
+                        total_bytes=int(dataset_size_bytes or 0)
                     )
                     datasets.append(dataset)
                     logger.info(f"成功处理Kaggle数据集: {dataset_title}")
@@ -583,7 +833,8 @@ class LLMPaperAgent:
                                 size=str(item.get('totalBytes', 0)),
                                 tags=item.get('tags', [])[:5],
                                 license=item.get('licenseName', ''),
-                                dataset_id=dataset_ref
+                                dataset_id=dataset_ref,
+                                total_bytes=int(item.get('totalBytes', 0) or 0)
                             )
                             datasets.append(dataset)
 
@@ -679,11 +930,22 @@ class LLMPaperAgent:
 
         downloaded_files = []
         lock = Lock()
+        MAX_AUTO_DOWNLOAD_SIZE = 100 * 1024 * 1024  # 100MB 自动下载阈值
 
         def download_single_dataset(dataset: Dataset, index: int) -> List[str]:
             """下载单个数据集"""
             try:
                 logger.info(f"下载数据集 {index + 1}/{len(self.datasets)}: {dataset.name}")
+
+                dataset_total_bytes = getattr(dataset, 'total_bytes', 0) or 0
+                if dataset_total_bytes > MAX_AUTO_DOWNLOAD_SIZE:
+                    logger.info(
+                        f"数据集 {dataset.name} 大小约 {dataset_total_bytes / (1024 * 1024):.2f}MB，超过100MB，跳过自动下载，仅提供下载链接。")
+                    if hasattr(dataset, '__dict__'):
+                        dataset.__dict__['auto_download_skipped'] = True
+                    elif isinstance(dataset, dict):
+                        dataset['auto_download_skipped'] = True
+                    return []
 
                 dataset_files = []
 
@@ -693,12 +955,11 @@ class LLMPaperAgent:
                 dataset_folder = self.output_dir / f"{prefix}dataset_{index + 1}_{dataset_name_clean}"
                 dataset_folder.mkdir(exist_ok=True)
 
-                # 根据数据源使用不同的下载方法
-                if dataset.source == "HuggingFace":
-                    dataset_files = self._download_huggingface_dataset(dataset, dataset_folder)
-                elif dataset.source == "Kaggle":
+                # 根据数据源使用不同的下载方法（仅支持Kaggle）
+                if dataset.source == "Kaggle":
                     dataset_files = self._download_kaggle_dataset(dataset, dataset_folder)
                 else:
+                    # 对于非Kaggle数据源，使用通用下载方法
                     dataset_files = self._download_generic_dataset(dataset, dataset_folder)
 
                 # 关键修改：创建ZIP文件
@@ -733,20 +994,26 @@ class LLMPaperAgent:
                 logger.error(f"下载数据集失败 {dataset.name}: {e}")
                 return []
 
-        # 使用线程池并行下载
+        # 使用线程池并行下载（添加超时保护）
         all_downloaded_files = []
         with ThreadPoolExecutor(max_workers=min(self.max_workers_download, len(self.datasets))) as executor:
-            futures = [
-                executor.submit(download_single_dataset, dataset, i)
+            futures = {
+                executor.submit(download_single_dataset, dataset, i): (i, dataset.name)
                 for i, dataset in enumerate(self.datasets)
-            ]
+            }
 
-            for future in as_completed(futures):
+            for future in as_completed(futures, timeout=180):  # 总超时3分钟（3个数据集 * 30秒 + 缓冲）
                 try:
-                    files = future.result()
+                    files = future.result(timeout=35)  # 单个任务超时35秒（略大于30秒，给一些缓冲）
                     all_downloaded_files.extend(files)
+                    idx, name = futures[future]
+                    logger.info(f"数据集 {idx + 1}/{len(self.datasets)} ({name}) 下载完成")
+                except TimeoutError as e:
+                    idx, name = futures[future]
+                    logger.error(f"数据集 {idx + 1}/{len(self.datasets)} ({name}) 下载超时: {e}")
                 except Exception as e:
-                    logger.error(f"数据集下载任务异常: {e}")
+                    idx, name = futures[future]
+                    logger.error(f"数据集 {idx + 1}/{len(self.datasets)} ({name}) 下载任务异常: {e}")
 
         logger.info(f"成功下载 {len(all_downloaded_files)} 个数据集文件")
         return all_downloaded_files
@@ -754,10 +1021,15 @@ class LLMPaperAgent:
     def _download_huggingface_dataset(self, dataset: Dataset, dataset_folder: Path) -> List[str]:
         """下载HuggingFace数据集（优化版：只下载必要文件，限制大小）"""
         dataset_files = []
-        # 文件大小限制：单个文件最大500MB，总大小最大2GB
-        MAX_SINGLE_FILE_SIZE = 500 * 1024 * 1024  # 500MB
-        MAX_TOTAL_SIZE = 2 * 1024 * 1024 * 1024  # 2GB
+        # 文件大小限制：单个文件最大100MB，总大小最大100MB
+        MAX_SINGLE_FILE_SIZE = 100 * 1024 * 1024  # 100MB
+        MAX_TOTAL_SIZE = 100 * 1024 * 1024  # 100MB
         total_downloaded = 0
+        
+        # 检查 dataset_id 是否有效
+        if not dataset.dataset_id or not dataset.dataset_id.strip():
+            logger.warning(f"数据集 {dataset.name} 的 dataset_id 为空，使用备用下载方法")
+            return self._download_huggingface_fallback(dataset, dataset_folder)
         
         try:
             # 使用huggingface_hub库下载
@@ -912,9 +1184,14 @@ class LLMPaperAgent:
     def _download_huggingface_fallback(self, dataset: Dataset, dataset_folder: Path) -> List[str]:
         """HuggingFace数据集下载备用方案（带大小限制）"""
         dataset_files = []
-        MAX_SINGLE_FILE_SIZE = 500 * 1024 * 1024  # 500MB
-        MAX_TOTAL_SIZE = 2 * 1024 * 1024 * 1024  # 2GB
+        MAX_SINGLE_FILE_SIZE = 100 * 1024 * 1024  # 100MB
+        MAX_TOTAL_SIZE = 100 * 1024 * 1024  # 100MB
         total_downloaded = 0
+        
+        # 检查 download_urls 是否有效
+        if not dataset.download_urls or len(dataset.download_urls) == 0:
+            logger.error(f"数据集 {dataset.name} 没有可用的下载链接")
+            return []
         
         for i, url in enumerate(dataset.download_urls[:3]):  # 最多下载3个文件
             if total_downloaded >= MAX_TOTAL_SIZE:
@@ -991,9 +1268,14 @@ class LLMPaperAgent:
     def _download_kaggle_dataset(self, dataset: Dataset, dataset_folder: Path) -> List[str]:
         """下载Kaggle数据集（带大小限制）"""
         dataset_files = []
-        MAX_SINGLE_FILE_SIZE = 500 * 1024 * 1024  # 500MB
-        MAX_TOTAL_SIZE = 2 * 1024 * 1024 * 1024  # 2GB
+        MAX_SINGLE_FILE_SIZE = 100 * 1024 * 1024  # 100MB
+        MAX_TOTAL_SIZE = 100 * 1024 * 1024  # 100MB
         total_downloaded = 0
+        
+        # 检查 dataset_id 是否有效
+        if not dataset.dataset_id or not dataset.dataset_id.strip():
+            logger.warning(f"数据集 {dataset.name} 的 dataset_id 为空，使用备用下载方法")
+            return self._download_kaggle_fallback(dataset, dataset_folder)
         
         try:
             # 使用Kaggle官方API下载
@@ -1005,13 +1287,43 @@ class LLMPaperAgent:
 
                 logger.info(f"使用Kaggle API下载数据集: {dataset.dataset_id}")
 
-                # 下载数据集
-                api.dataset_download_files(
-                    dataset.dataset_id,
-                    path=dataset_folder,
-                    unzip=True,  # 自动解压
-                    quiet=False
-                )
+                # 下载数据集（使用线程超时保护）
+                from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
+                import threading
+                
+                download_result = [None]
+                download_exception = [None]
+                
+                def download_task():
+                    try:
+                        api.dataset_download_files(
+                            dataset.dataset_id,
+                            path=dataset_folder,
+                            unzip=True,  # 自动解压
+                            quiet=False
+                        )
+                        download_result[0] = True
+                    except Exception as e:
+                        download_exception[0] = e
+                
+                # 在单独线程中执行下载，设置30秒超时
+                with ThreadPoolExecutor(max_workers=1) as executor:
+                    future = executor.submit(download_task)
+                    try:
+                        future.result(timeout=30)  # 30秒超时
+                    except FutureTimeoutError:
+                        logger.warning(f"Kaggle API下载超时: {dataset.dataset_id}，使用备用下载方法")
+                        return self._download_kaggle_fallback(dataset, dataset_folder)
+                    except Exception as e:
+                        if download_exception[0]:
+                            logger.warning(f"Kaggle API下载失败: {download_exception[0]}，使用备用下载方法")
+                        else:
+                            logger.warning(f"Kaggle API下载失败: {e}，使用备用下载方法")
+                        return self._download_kaggle_fallback(dataset, dataset_folder)
+                
+                if not download_result[0]:
+                    logger.warning(f"Kaggle API下载未完成: {dataset.dataset_id}，使用备用下载方法")
+                    return self._download_kaggle_fallback(dataset, dataset_folder)
 
                 # 记录所有下载的文件，并检查大小
                 for file_path in dataset_folder.rglob("*"):
@@ -1046,9 +1358,14 @@ class LLMPaperAgent:
     def _download_kaggle_fallback(self, dataset: Dataset, dataset_folder: Path) -> List[str]:
         """Kaggle数据集下载备用方案（带大小限制）"""
         dataset_files = []
-        MAX_SINGLE_FILE_SIZE = 500 * 1024 * 1024  # 500MB
-        MAX_TOTAL_SIZE = 2 * 1024 * 1024 * 1024  # 2GB
+        MAX_SINGLE_FILE_SIZE = 100 * 1024 * 1024  # 100MB
+        MAX_TOTAL_SIZE = 100 * 1024 * 1024  # 100MB
         total_downloaded = 0
+        
+        # 检查 download_urls 是否有效
+        if not dataset.download_urls or len(dataset.download_urls) == 0:
+            logger.error(f"数据集 {dataset.name} 没有可用的下载链接")
+            return []
         
         for i, url in enumerate(dataset.download_urls[:3]):
             if total_downloaded >= MAX_TOTAL_SIZE:
@@ -1161,6 +1478,11 @@ class LLMPaperAgent:
         MAX_TOTAL_SIZE = 2 * 1024 * 1024 * 1024  # 2GB
         total_downloaded = 0
         
+        # 检查 download_urls 是否有效
+        if not dataset.download_urls or len(dataset.download_urls) == 0:
+            logger.error(f"数据集 {dataset.name} 没有可用的下载链接")
+            return []
+        
         for i, url in enumerate(dataset.download_urls[:3]):
             if total_downloaded >= MAX_TOTAL_SIZE:
                 logger.warning(f"已达到总大小限制 ({MAX_TOTAL_SIZE / 1024 / 1024:.1f}MB)，停止下载")
@@ -1242,6 +1564,42 @@ class LLMPaperAgent:
         if self.conversation_local_id:
             prefix = f"{prefix}搜索{self.conversation_local_id}-"
         return prefix
+
+    def _normalize_published_date(self, text: str) -> str:
+        """从任意文本中提取并规范化日期为YYYY-MM-DD，避免出现2410-01-01之类错误。
+        处理规则（按优先级）：
+        - 匹配 YYYY[-/]MM[-/]DD
+        - 匹配 YYYY
+        - 匹配 YY[-/]MM[-/]DD -> 20YY
+        - 范围校验：年份必须在[1950, 2100]，否则返回空
+        """
+        try:
+            if not text:
+                return ""
+            import re
+            s = str(text)
+            # 1) YYYY[-/]MM[-/]DD
+            m = re.search(r'(?P<y>\\d{4})[\\-/](?P<m>\\d{1,2})[\\-/](?P<d>\\d{1,2})', s)
+            if m:
+                y = int(m.group('y')); mth = int(m.group('m')); d = int(m.group('d'))
+                if 1950 <= y <= 2100 and 1 <= mth <= 12 and 1 <= d <= 31:
+                    return f"{y:04d}-{mth:02d}-{d:02d}"
+            # 2) YYYY
+            m = re.search(r'(?P<y>\\d{4})', s)
+            if m:
+                y = int(m.group('y'))
+                if 1950 <= y <= 2100:
+                    return f"{y:04d}-01-01"
+            # 3) YY[-/]MM[-/]DD -> 20YY
+            m = re.search(r'(?P<y>\\d{2})[\\-/](?P<m>\\d{1,2})[\\-/](?P<d>\\d{1,2})', s)
+            if m:
+                y = 2000 + int(m.group('y'))
+                mth = int(m.group('m')); d = int(m.group('d'))
+                if 2000 <= y <= 2099 and 1 <= mth <= 12 and 1 <= d <= 31:
+                    return f"{y:04d}-{mth:02d}-{d:02d}"
+        except:
+            pass
+        return ""
 
     def _extract_pdf_text(self, pdf_path: Path) -> str:
         """提取PDF文本内容"""
@@ -1563,24 +1921,19 @@ class LLMPaperAgent:
 
         elif search_type == 'datasets':
 
-            report_content = f"""## 数据集研究报告
+            report_content = textwrap.dedent(f"""\
+                ## 数据集研究报告
 
+                生成时间: {datetime.now().strftime('%Y年%m月%d日 %H:%M:%S')}
+                数据集数量: {len(self.datasets)}
 
-       生成时间: {datetime.now().strftime('%Y年%m月%d日 %H:%M:%S')}
+                ### 执行摘要
 
-       数据集数量: {len(self.datasets)}
+                本报告收集并分析了{len(self.datasets)}个相关数据集，涵盖了多个领域的数据资源。
 
+                ### 数据集详细分析
 
-       ### 执行摘要
-
-
-       本报告收集并分析了{len(self.datasets)}个相关数据集，涵盖了多个领域的数据资源。
-
-
-       ### 数据集详细分析
-
-
-       """
+                """)
 
             for i, dataset in enumerate(self.datasets, 1):
 
@@ -1589,8 +1942,9 @@ class LLMPaperAgent:
                 # 安全处理tags
 
                 safe_tags = []
+                tags = dataset.tags or []
 
-                for tag in dataset.tags:
+                for tag in tags:
 
                     if isinstance(tag, dict):
 
@@ -1606,46 +1960,39 @@ class LLMPaperAgent:
 
                 tags_str = ', '.join(safe_tags) if safe_tags else '无'
 
-                report_content += f"""
+                block = (
+                    f"#### {i}. {dataset.name}\n\n"
+                    f"**数据源**: {dataset.source or '未提供'}\n\n"
+                    f"**标签**: {tags_str}\n\n"
+                    f"**数据集ID**: {dataset.dataset_id or dataset_name_clean}\n\n"
+                    "**下载链接**:\n"
+                )
+                report_content += block
 
-       #### {i}. {dataset.name}
+                download_urls = dataset.download_urls or []
+                for j, url in enumerate(download_urls[:3]):
+                    report_content += f"- [文件{j + 1}]({url})\n"
+                if download_urls:
+                    report_content += "\n"
 
+                description_raw = dataset.description or ""
+                description_clean = textwrap.dedent(str(description_raw)).strip()
+                description = description_clean if description_clean else "暂无介绍。"
 
-       **数据源**: {dataset.source}
+                contribution_raw = ""
+                if hasattr(dataset, 'summary') and dataset.summary:
+                    contribution_raw = dataset.summary
+                contribution_clean = textwrap.dedent(str(contribution_raw)).strip()
+                contribution = contribution_clean if contribution_clean else ""
 
+                detail_block = (
+                    "##### 数据集概述与主要用途\n\n"
+                    f"{description}\n"
+                )
 
-       **数据大小**: {dataset.size}
+                report_content += detail_block + "\n"
 
-
-       **数据格式**: {dataset.format}
-
-
-       **许可证**: {dataset.license if dataset.license else '未指定'}
-
-
-       **标签**: {tags_str}
-
-
-       **数据集ID**: {dataset.dataset_id}
-
-
-       **下载链接**: 
-
-       """
-
-                for j, url in enumerate(dataset.download_urls[:3]):
-                    report_content += f"  - [文件{j + 1}]({url})\n"
-
-                report_content += f"""
-
-       ##### 数据介绍
-
-       {dataset.description}
-
-
-       """
-
-                report_content += "\n---\n"
+                report_content += "---\n"
         # 保存报告
         try:
             with open(report_path, 'w', encoding='utf-8') as f:

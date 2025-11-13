@@ -2,6 +2,7 @@
 
 let statusInterval;
 let isRunning = false;
+let currentFilters = null;
 
 // 页面加载完成后初始化
 document.addEventListener('DOMContentLoaded', function() {
@@ -38,6 +39,25 @@ function convertMarkdownToSimpleHTML(markdown, maxLength = 400) {
     
     let text = markdown.trim();
     let truncated = false;
+    
+    // 预清洗：移除无用标题、孤立编号、行首编号/项目符号
+    {
+        const lines = text.split('\n');
+        const cleaned = [];
+        const titleRegex = /^(#{1,6}\s*)?(数据集(概述与主要用途|概述|描述|详细描述)|数据集描述与主要用途|数据集详细描述)\s*[:：]?\s*$/i;
+        const soloIndexRegex = /^\d+\s*[\.、:：]?\s*$/;
+        for (let line of lines) {
+            let s = (line || '').trim();
+            if (!s) continue;
+            if (titleRegex.test(s)) continue;            // 去除冗余标题行
+            if (soloIndexRegex.test(s)) continue;        // 去除独立的编号行
+            // 去除行首项目符号/编号
+            s = s.replace(/^[\-\*\•\·]\s+/, '');
+            s = s.replace(/^\d+\s*[\.、:：]\s+/, '');
+            cleaned.push(s);
+        }
+        text = cleaned.join('\n');
+    }
     
     // 截断长度（在合适的位置截断，避免截断句子）
     if (text.length > maxLength) {
@@ -98,6 +118,53 @@ function convertMarkdownToSimpleHTML(markdown, maxLength = 400) {
     return text;
 }
 
+// 数据集Markdown渲染：尽量贴近报告，保留列表，标题降级为加粗段落
+function convertDatasetMarkdown(markdown) {
+    if (!markdown) return '<p>未提供。</p>';
+    // 预清洗：去冗余标题、孤立编号
+    const titleRegex = /^(#{1,6}\s*)?(数据集(概述与主要用途|概述|描述|详细描述)|数据集描述与主要用途|数据集详细描述)\s*[:：]?\s*$/i;
+    const soloIndexRegex = /^\d+\s*[\.、:：]?\s*$/;
+    const cleaned = (markdown || '').split('\n').filter(line => {
+        const s = (line || '').trim();
+        if (!s) return false;
+        if (titleRegex.test(s)) return false;
+        if (soloIndexRegex.test(s)) return false;
+        return true;
+    }).join('\n');
+    // 将markdown标题降级为加粗段落
+    const demoted = cleaned.replace(/^#{1,6}\s*(.+)$/gm, '**$1**');
+    try {
+        if (window.marked && window.DOMPurify) {
+            const html = marked.parse(demoted);
+            const adjusted = html.replace(/<h[1-6][^>]*>(.*?)<\/h[1-6]>/g, '<p><strong>$1</strong></p>');
+            return DOMPurify.sanitize(adjusted);
+        }
+    } catch (e) {}
+    // 回退：基本处理，保留列表
+    let text = demoted.trim();
+    text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    const lines = text.split('\n');
+    let html = '';
+    let inList = false;
+    for (let line of lines) {
+        const s = (line || '').trim();
+        if (!s) {
+            if (inList) { html += '</ul>'; inList = false; }
+            continue;
+        }
+        if (/^[-*]\s+/.test(s) || /^\d+\.\s+/.test(s)) {
+            if (!inList) { html += '<ul>'; inList = true; }
+            const li = s.replace(/^[-*]\s+/, '').replace(/^\d+\.\s+/, '');
+            html += `<li>${li}</li>`;
+        } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += `<p>${s}</p>`;
+        }
+    }
+    if (inList) html += '</ul>';
+    return html || '<p>未提供。</p>';
+}
+
 // 搜索类型切换
 function onSearchTypeChange() {
     const searchType = document.getElementById('searchType').value;
@@ -151,6 +218,13 @@ async function startTask() {
     const keywords = document.getElementById('keywords').value.trim();
     const maxPapers = parseInt(document.getElementById('maxPapers').value);
     const searchType = document.getElementById('searchType').value;
+    const timeRange = document.getElementById('timeRange') ? document.getElementById('timeRange').value : 'auto';
+    const sortBy = document.getElementById('sortBy') ? document.getElementById('sortBy').value : 'smart';
+    currentFilters = {
+        time_range: (timeRange && timeRange !== 'auto') ? timeRange : null,
+        detected_time_range: null,
+        sort_by: sortBy || 'smart'
+    };
     
     if (!keywords) {
         showError('请输入搜索关键词');
@@ -166,7 +240,9 @@ async function startTask() {
             body: JSON.stringify({
                 keywords: keywords,
                 max_papers: maxPapers,
-                search_type: searchType
+                search_type: searchType,
+                time_range: timeRange,
+                sort_by: sortBy
             })
         });
         
@@ -228,6 +304,7 @@ async function updateStatus() {
     try {
         const response = await fetch('/api/status');
         const status = await response.json();
+        currentFilters = status.filters || null;
         
         updateProgress(status);
         
@@ -517,7 +594,7 @@ function stopAgentsStatusPolling() {
 
 // 更新论文列表
 // 更新论文列表
-function updatePapersList(papers, searchType = null) {
+async function updatePapersList(papers, searchType = null) {
     const papersList = document.getElementById('papersList');
     const currentSearchType = searchType || document.getElementById('searchType').value;
     console.log('=== DEBUG: updatePapersList called ===');
@@ -536,6 +613,80 @@ function updatePapersList(papers, searchType = null) {
     };
     const typeName = typeNames[currentSearchType] || '论文';
 
+    // 统一的"报告要点展示"生成器：直接渲染后端提供的markdown字段
+    const renderMarkdownSafe = (md) => {
+        const text = (md || '').trim();
+        if (!text) return '<p>未提供。</p>';
+        if (window.DOMPurify && window.marked) {
+            try { return DOMPurify.sanitize(marked.parse(text)); } catch (e) {}
+        }
+        return convertMarkdownToSimpleHTML(text, 100000);
+    };
+
+    function buildCardSections(item, type) {
+        const methodsHTML = renderMarkdownSafe(item.methods_markdown || '');
+        const contribHTML = renderMarkdownSafe(item.contributions_markdown || '');
+
+        // 元信息 chips
+        const chips = [];
+        const source = item.source || item.venue || '';
+        const date = item.published_date || '';
+        const size = item.size || '';
+        const citations = Number(item.citations || 0);
+        const clicks = Number(item.clicks || 0);
+        const qualityRaw = item.quality_score;
+        const qualityValue = qualityRaw === undefined || qualityRaw === null ? NaN : Number(qualityRaw);
+        const chipStyle = 'display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid #e1e5e9;border-radius:12px;font-size:12px;color:#555;background:#fff;';
+        if (source) chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-book"></i> ${escapeHtml(source)}</span>`);
+        if (date) chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-calendar"></i> ${escapeHtml(date)}</span>`);
+        if (type === 'datasets' && size) chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-hdd"></i> ${escapeHtml(size)}</span>`);
+        if (!Number.isNaN(citations) && citations > 0) {
+            chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-chart-line"></i> 引用 ${citations}</span>`);
+        }
+        if (!Number.isNaN(clicks) && clicks > 0) {
+            chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-mouse-pointer"></i> 点击 ${clicks}</span>`);
+        }
+        if (!Number.isNaN(qualityValue) && qualityValue > 0) {
+            chips.push(`<span class="chip" style="${chipStyle}"><i class="fas fa-star"></i> 质量 ${qualityValue.toFixed(2)}</span>`);
+        }
+        const chipsHTML = chips.length ? `<div class="digest-chips" style="display:flex;flex-wrap:wrap;gap:6px;">${chips.join('')}</div>` : '';
+
+        if (type === 'datasets') {
+            const overviewSource = item.overview_markdown || item.description || item.summary || '';
+            const qualitySource = item.methods_markdown || item.description || '';
+            const overviewHTML = renderMarkdownSafe(overviewSource || '未提供。');
+            const qualityHTML = renderMarkdownSafe(qualitySource || '未提供。');
+            return `
+                <div class="card-digest">
+                    <div class="digest-section">
+                        <h4 style="margin:8px 0;">数据集概述和主要用途</h4>
+                        <div class="md-block dataset-overview">${overviewHTML}</div>
+                    </div>
+                    <div class="digest-section" style="margin-top:8px;">
+                        <h4 style="margin:8px 0;">数据质量和特点</h4>
+                        <div class="md-block">${qualityHTML}</div>
+                    </div>
+                    ${chipsHTML}
+                </div>
+            `;
+        } else {
+            // 论文：保持原有标题
+            return `
+                <div class="card-digest">
+                    <div class="digest-section">
+                        <h4 style="margin:8px 0;">主要方法与技术</h4>
+                        <div class="md-block">${methodsHTML}</div>
+                    </div>
+                    <div class="digest-section" style="margin-top:8px;">
+                        <h4 style="margin:8px 0;">创新点与贡献</h4>
+                        <div class="md-block">${contribHTML}</div>
+                    </div>
+                    ${chipsHTML}
+                </div>
+            `;
+        }
+    }
+
     if (!papers || papers.length === 0) {
         papersList.innerHTML = `<p style="text-align: center; color: #666; padding: 20px;">暂无${typeName}数据</p>`;
         return;
@@ -547,26 +698,104 @@ function updatePapersList(papers, searchType = null) {
     if (resultsHeader) {
         resultsHeader.textContent = `搜索结果 (${papers.length} 个${typeName})`;
     }
+    // 在结果标题右侧增加"切换查看论文"的控件（下拉+按钮）
+    try {
+        const headerActions = document.querySelector('.results-header .results-actions');
+        if (headerActions) {
+            const filters = currentFilters || {};
+            const timeRangeLabels = {
+                '1d': '一天内',
+                '3d': '三天内',
+                '7d': '一周内',
+                '30d': '一月内',
+                '365d': '一年内'
+            };
+            const sortLabels = {
+                'smart': '综合排序',
+                'time': '最新优先',
+                'clicks': '点击次数',
+                'citations': '引用次数'
+            };
+            const timeKey = filters.time_range || filters.detected_time_range || '';
+            const sortKey = (filters.sort_by || 'smart').toLowerCase();
+            const timeLabel = timeKey ? (timeRangeLabels[timeKey] || timeKey) : '不限';
+            const sortLabel = sortLabels[sortKey] || sortLabels.smart;
+
+            let filterBadge = document.getElementById('resultsFilterSummary');
+            if (!filterBadge) {
+                filterBadge = document.createElement('span');
+                filterBadge.id = 'resultsFilterSummary';
+                filterBadge.style.cssText = 'font-size:12px;color:#4c51bf;background:#eef2ff;border-radius:12px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px;';
+                headerActions.insertBefore(filterBadge, headerActions.firstChild || null);
+            }
+            filterBadge.innerHTML = `<i class="fas fa-filter"></i> 时间：${timeLabel} · 排序：${sortLabel}`;
+
+            const oldWrap = document.getElementById('resultSwitcherWrap');
+            if (oldWrap) oldWrap.remove();
+            const wrap = document.createElement('div');
+            wrap.id = 'resultSwitcherWrap';
+            wrap.style.display = 'flex';
+            wrap.style.alignItems = 'center';
+            wrap.style.gap = '8px';
+            wrap.style.marginLeft = '8px';
+            const select = document.createElement('select');
+            select.id = 'resultSelector';
+            select.style.cssText = 'max-width:320px;padding:6px 8px;border:2px solid #e1e5e9;border-radius:8px;font-size:12px;color:#333;';
+            papers.forEach((p, idx) => {
+                const opt = document.createElement('option');
+                opt.value = String(idx);
+                opt.textContent = `#${idx + 1} ${p.title || '未命名'}`;
+                select.appendChild(opt);
+            });
+            const btnFocus = document.createElement('button');
+            btnFocus.className = 'btn btn-outline btn-small';
+            btnFocus.textContent = '定位';
+            btnFocus.onclick = () => {
+                const val = document.getElementById('resultSelector').value;
+                focusResultCard(parseInt(val, 10) || 0);
+            };
+            const btnOnly = document.createElement('button');
+            btnOnly.className = 'btn btn-outline btn-small';
+            btnOnly.textContent = '仅显示';
+            btnOnly.onclick = () => {
+                const val = document.getElementById('resultSelector').value;
+                showOnlyResult(parseInt(val, 10) || 0);
+            };
+            const btnShowAll = document.createElement('button');
+            btnShowAll.className = 'btn btn-outline btn-small';
+            btnShowAll.textContent = '显示全部';
+            btnShowAll.onclick = () => showAllResults();
+            wrap.appendChild(select);
+            wrap.appendChild(btnFocus);
+            wrap.appendChild(btnOnly);
+            wrap.appendChild(btnShowAll);
+            headerActions.appendChild(wrap);
+        }
+    } catch (e) {
+        console.warn('添加结果切换控件失败:', e);
+    }
 
     papersList.innerHTML = papers.map((paper, index) => {
         // 论文的显示保持不变
         if (currentSearchType === 'papers') {
-            // 根据类型决定是否显示作者
+            // 作者
             const authorsHtml = paper.authors && paper.authors.length > 0
                 ? `<div class="paper-authors">
-                <i class="fas fa-user"></i> ${paper.authors.join(', ')}${paper.authors.length > 3 ? '等' : ''}
-               </div>`
+                    <i class="fas fa-user"></i> ${paper.authors.join(', ')}${paper.authors.length > 3 ? '等' : ''}
+                   </div>`
                 : '';
+            // 统一的报告要点展示（完整显示"方法/技术"和"创新点/贡献"）
+            const summaryBlock = buildCardSections(paper, 'papers');
 
-            // 根据类型决定是否显示PDF下载按钮
+            // PDF 下载按钮
             const pdfButton = paper.pdf_filename
                 ? `<button class="btn btn-outline" onclick="downloadPDF('${paper.pdf_filename}')">
-                <i class="fas fa-download"></i> PDF
-               </button>`
+                    <i class="fas fa-download"></i> PDF
+                   </button>`
                 : '';
-
+            // 统一顶部操作区域布局，和数据集卡片保持一致
             return `
-        <div class="paper-card">
+        <div class="paper-card" id="result-card-${index}" data-result-index="${index}">
             <div class="paper-header">
                 <div class="paper-title">${paper.title}</div>
                 <div class="paper-actions">
@@ -585,9 +814,7 @@ function updatePapersList(papers, searchType = null) {
                     <i class="fas fa-book"></i> ${paper.venue || '未知来源'}
                 </div>
             </div>
-            <div class="paper-summary">
-                ${paper.summary || '暂无摘要'}
-            </div>
+            ${summaryBlock}
             ${paper.key_contributions && paper.key_contributions.length > 0 ? `
                 <div class="paper-contributions">
                     <h4>关键贡献</h4>
@@ -607,6 +834,12 @@ function updatePapersList(papers, searchType = null) {
                 <i class="fas fa-download"></i> 下载
                </button>`
                 : '';
+            const datasetDownloadNotice = paper.auto_download_skipped
+                ? `<div class="dataset-warning" style="color:#d97706;font-size:13px;margin-top:6px;display:flex;align-items:center;gap:6px;">
+                        <i class="fas fa-info-circle"></i>
+                        该数据集超过100MB，已为您保留官方下载链接。
+                   </div>`
+                : '';
 
             // 数据源信息
             const sourceInfo = paper.source
@@ -616,24 +849,11 @@ function updatePapersList(papers, searchType = null) {
                </div>`
                 : '';
 
-            // 清理摘要文本，移除多余的markdown标记
-            const cleanSummary = paper.summary
-                ? paper.summary
-                    .replace(/^###\s*/gm, '')
-                    .replace(/^##\s*/gm, '')
-                    .replace(/^#\s*/gm, '')
-                    .replace(/\*\*(.*?)\*\*/g, '$1')
-                    .replace(/\*(.*?)\*/g, '$1')
-                    .trim()
-                : '';
-
-            // 生成简洁的摘要
-            const shortSummary = cleanSummary
-                ? (cleanSummary.length > 150 ? cleanSummary.substring(0, 150) + '...' : cleanSummary)
-                : '暂无描述';
+            // 统一的报告要点展示（完整显示"方法/技术"和"创新点/贡献"）
+            const summaryBlock = buildCardSections(paper, 'datasets');
 
             return `
-        <div class="paper-card dataset-card">
+        <div class="paper-card dataset-card" id="result-card-${index}" data-result-index="${index}">
             <div class="paper-header">
                 <div class="paper-title">${paper.title}</div>
                 <div class="paper-actions">
@@ -645,28 +865,9 @@ function updatePapersList(papers, searchType = null) {
             </div>
             <div class="paper-meta">
                 ${sourceInfo}
+                ${datasetDownloadNotice}
             </div>
-            <div class="paper-summary">
-                ${shortSummary}
-            </div>
-            ${paper.data_introduction ? `
-                <div class="paper-data-intro">
-                    <h4>
-                        <i class="fas fa-database"></i> 数据介绍
-                    </h4>
-                    <div>
-                        ${convertMarkdownToSimpleHTML(paper.data_introduction, 400)}
-                    </div>
-                </div>
-            ` : ''}
-            ${paper.key_contributions && paper.key_contributions.length > 0 ? `
-                <div class="paper-contributions">
-                    <h4>关键特点</h4>
-                    <ul>
-                        ${paper.key_contributions.map(contribution => `<li>${contribution}</li>`).join('')}
-                    </ul>
-                </div>
-            ` : ''}
+            ${summaryBlock}
         </div>
         `;
         }
@@ -679,6 +880,45 @@ function openItem(url) {
     } else {
         showNotification('暂无可用链接', 'info');
     }
+}
+
+// 打开论文详情（与 openItem 保持一致，语义区分）
+function openPaper(url) {
+    if (url) {
+        window.open(url, '_blank');
+    } else {
+        showNotification('暂无可用论文链接', 'info');
+    }
+}
+
+// 定位并高亮某条结果
+function focusResultCard(index) {
+    const card = document.getElementById(`result-card-${index}`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    card.classList.add('highlight-card');
+    setTimeout(() => card.classList.remove('highlight-card'), 1500);
+}
+
+// 仅显示选中的结果
+function showOnlyResult(index) {
+    const list = document.getElementById('papersList');
+    if (!list) return;
+    Array.from(list.children).forEach((el) => {
+        if (!(el instanceof HTMLElement)) return;
+        const i = el.getAttribute('data-result-index') || (el.id || '').replace('result-card-', '');
+        el.style.display = String(i) === String(index) ? '' : 'none';
+    });
+    focusResultCard(index);
+}
+
+// 恢复显示全部结果
+function showAllResults() {
+    const list = document.getElementById('papersList');
+    if (!list) return;
+    Array.from(list.children).forEach((el) => {
+        if (el instanceof HTMLElement) el.style.display = '';
+    });
 }
 
 
@@ -773,6 +1013,27 @@ function getFilenamePrefix() {
     return prefix;
 }
 
+// 构建报告下载文件名，尽量与实际生成的文件保持一致
+function buildReportDownloadName(reportPath) {
+    if (reportPath && typeof reportPath === 'string') {
+        const parts = reportPath.split(/[/\\]/).filter(Boolean);
+        const candidate = parts[parts.length - 1];
+        if (candidate) {
+            return candidate.endsWith('.md') ? candidate : `${candidate}.md`;
+        }
+    }
+
+    const prefix = getFilenamePrefix();
+    const now = new Date();
+    const date = now.getFullYear().toString().padStart(4, '0') +
+        (now.getMonth() + 1).toString().padStart(2, '0') +
+        now.getDate().toString().padStart(2, '0');
+    const time = now.getHours().toString().padStart(2, '0') +
+        now.getMinutes().toString().padStart(2, '0') +
+        now.getSeconds().toString().padStart(2, '0');
+    return `${prefix || ''}研究报告_${date}_${time}.md`;
+}
+
 // 下载报告
 async function downloadReport(reportPath = null) {
     try {
@@ -795,7 +1056,7 @@ async function downloadReport(reportPath = null) {
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `LLM论文报告_${new Date().toISOString().slice(0, 10)}.md`;
+            a.download = buildReportDownloadName(data.report_path || window.currentReportPath);
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -820,7 +1081,7 @@ async function downloadReport(reportPath = null) {
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `LLM论文报告_${new Date().toISOString().slice(0, 10)}.md`;
+            a.download = buildReportDownloadName(data.report_path || window.currentReportPath);
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1058,6 +1319,8 @@ async function saveConfig() {
 async function showFiles() {
     const filesModal = document.getElementById('filesModal');
     filesModal.style.display = 'block';
+    initFilesFilterControls();
+    syncFilesFilterControls();
     // 更新对话筛选器选项
     await updateFilesConversationFilter();
     // 加载文件列表（保持当前筛选状态）
@@ -1072,6 +1335,12 @@ function hideFiles() {
 
 // 当前选择的对话ID（用于文件筛选）
 let currentFilesConversationId = '';
+let filesCache = [];
+const filesFilters = {
+    docType: 'all',
+    date: ''
+};
+let filesFilterInitialized = false;
 // 已选文件集合
 let selectedFilesSet = new Set();
 
@@ -1090,11 +1359,42 @@ async function loadFiles(conversationId = '') {
             selectedFilesSet = new Set();
             const selectAll = document.getElementById('filesSelectAll');
             if (selectAll) selectAll.checked = false;
-            updateFilesList(files);
+            filesCache = Array.isArray(files) ? files : [];
+            applyFilesFilters();
         }
     } catch (error) {
         console.error('加载文件列表失败:', error);
     }
+}
+
+function getFileDocType(file) {
+    if (!file || typeof file !== 'object') return 'dataset';
+    const raw = (file.doc_type || '').toLowerCase();
+    if (raw === 'paper' || raw === 'report' || raw === 'dataset') {
+        return raw;
+    }
+    const type = (file.type || '').toLowerCase();
+    if (type === 'pdf') return 'paper';
+    if (type === 'markdown') return 'report';
+    if (type === 'dataset' || type === 'archive') return 'dataset';
+    const name = (file.name || '').toLowerCase();
+    if (name.endsWith('.pdf')) return 'paper';
+    if (name.endsWith('.md') || name.endsWith('.markdown')) return 'report';
+    return 'dataset';
+}
+
+function applyFilesFilters() {
+    let filtered = Array.isArray(filesCache) ? filesCache.slice() : [];
+    if (filesFilters.docType && filesFilters.docType !== 'all') {
+        filtered = filtered.filter(file => getFileDocType(file) === filesFilters.docType);
+    }
+    if (filesFilters.date) {
+        filtered = filtered.filter(file => {
+            const dateStr = file.modified_date || '';
+            return dateStr.startsWith(filesFilters.date);
+        });
+    }
+    updateFilesList(filtered);
 }
 
 // 按对话筛选文件
@@ -1137,6 +1437,52 @@ async function updateFilesConversationFilter() {
     } catch (error) {
         console.error('加载对话列表失败:', error);
     }
+    syncFilesFilterControls();
+}
+
+function syncFilesFilterControls() {
+    const typeSelect = document.getElementById('filesTypeFilter');
+    if (typeSelect) {
+        const value = filesFilters.docType || 'all';
+        if (typeSelect.value !== value) {
+            typeSelect.value = value;
+        }
+    }
+    const dateInput = document.getElementById('filesDateFilter');
+    if (dateInput) {
+        const value = filesFilters.date || '';
+        if (dateInput.value !== value) {
+            dateInput.value = value;
+        }
+    }
+}
+
+function initFilesFilterControls() {
+    if (filesFilterInitialized) return;
+    const typeSelect = document.getElementById('filesTypeFilter');
+    if (typeSelect) {
+        typeSelect.addEventListener('change', () => {
+            filesFilters.docType = typeSelect.value || 'all';
+            applyFilesFilters();
+        });
+    }
+    const dateInput = document.getElementById('filesDateFilter');
+    if (dateInput) {
+        dateInput.addEventListener('change', () => {
+            filesFilters.date = dateInput.value || '';
+            applyFilesFilters();
+        });
+    }
+    const resetBtn = document.getElementById('filesFilterReset');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            filesFilters.docType = 'all';
+            filesFilters.date = '';
+            syncFilesFilterControls();
+            applyFilesFilters();
+        });
+    }
+    filesFilterInitialized = true;
 }
 
 // 删除文件
@@ -1179,33 +1525,58 @@ function updateFilesList(files) {
         return;
     }
     
-    filesList.innerHTML = files.map(file => `
-        <div class="file-item">
-            <div class="file-info">
-                <div class="file-name">
-                    <input type="checkbox" class="file-select" onchange="toggleFileSelect('${file.name}', this.checked)" style="margin-right:10px;">
-                    <i class="fas fa-${file.type === 'pdf' ? 'file-pdf' : 'file-alt'}"></i>
-                    <span>${file.name}</span>
+    filesList.innerHTML = files.map(file => {
+        const rawName = typeof file.name === 'string' ? file.name : '';
+        const safeNameDisplay = escapeHtml(rawName);
+        const safeNameAttr = escapeHtml(rawName);
+        const safeNameJs = rawName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const docType = getFileDocType(file);
+        const docLabel = docType === 'paper' ? '论文' : docType === 'report' ? '报告' : docType === 'dataset' ? '数据集' : '';
+        const docBadge = docLabel ? `<span class="file-doc-label">${docLabel}</span>` : '';
+        const fileSizeText = formatFileSize(file.size || 0);
+        const modifiedText = file.modified ? new Date(file.modified).toLocaleString() : '';
+        const typeIcon = docType === 'paper' ? 'file-pdf' : docType === 'report' ? 'file-lines' : 'file-archive';
+        const conversationBadges = Array.isArray(file.conversations) && file.conversations.length
+            ? file.conversations.map(conv => {
+                if (!conv || typeof conv !== 'object') return '';
+                const numberLabel = conv.number ? `#${escapeHtml(conv.number)}` : '#?';
+                const localLabel = conv.conversation_local_id ? `·搜索${escapeHtml(conv.conversation_local_id)}` : '';
+                return `<span class="file-conv-badge">${numberLabel}${localLabel}</span>`;
+            }).join('')
+            : '<span class="file-conv-empty">未关联对话</span>';
+        return `
+            <div class="file-item">
+                <div class="file-info">
+                    <div class="file-name">
+                        <input type="checkbox" class="file-select" data-filename="${safeNameAttr}" onchange="toggleFileSelect('${safeNameJs}', this.checked)" style="margin-right:10px;">
+                        <i class="fas fa-${typeIcon}"></i>
+                        <span>${safeNameDisplay}</span>
+                    </div>
+                    <div class="file-meta">
+                        ${docBadge}
+                        <span>${fileSizeText}</span>
+                        <span>${escapeHtml(modifiedText)}</span>
+                    </div>
+                    <div class="file-conversations">
+                        ${conversationBadges}
+                    </div>
                 </div>
-                <div class="file-meta">
-                    ${formatFileSize(file.size)} • ${new Date(file.modified).toLocaleString()}
+                <div class="file-actions">
+                    <button class="btn btn-outline" onclick="downloadFile('${safeNameJs}')">
+                        <i class="fas fa-download"></i> 下载
+                    </button>
+                    <button class="btn btn-outline btn-danger" onclick="deleteFile('${safeNameJs}')" title="删除文件">
+                        <i class="fas fa-trash"></i>
+                    </button>
                 </div>
             </div>
-            <div class="file-actions">
-                <button class="btn btn-outline" onclick="downloadFile('${file.name}')">
-                    <i class="fas fa-download"></i> 下载
-                </button>
-                <button class="btn btn-outline btn-danger" onclick="deleteFile('${file.name}')" title="删除文件">
-                    <i class="fas fa-trash"></i>
-                </button>
-            </div>
-        </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 // 下载文件
 function downloadFile(filename) {
-    window.open(`/api/download/${filename}`, '_blank');
+    window.open(`/api/download/${encodeURIComponent(filename)}`, '_blank');
 }
 
 // 选择/取消选择单个文件
@@ -1225,7 +1596,7 @@ function toggleSelectAllFiles(checked) {
     selectedFilesSet = new Set();
     checkboxes.forEach(cb => {
         cb.checked = checked;
-        const name = cb.parentElement && cb.parentElement.querySelector('span') ? cb.parentElement.querySelector('span').textContent : '';
+        const name = cb.dataset.filename || (cb.parentElement && cb.parentElement.querySelector('span') ? cb.parentElement.querySelector('span').textContent : '');
         if (checked && name) selectedFilesSet.add(name);
     });
 }
@@ -1613,6 +1984,23 @@ function updateHistoryList(history) {
         const typeClass = item.search_type || 'papers';
         const resultCount = item.result_count || 0;
         const hasResults = resultCount > 0 || item.results;
+        const timeRangeLabels = {
+            '1d': '一天内',
+            '3d': '三天内',
+            '7d': '一周内',
+            '30d': '一月内',
+            '365d': '一年内'
+        };
+        const sortLabels = {
+            'smart': '综合排序',
+            'time': '最新优先',
+            'clicks': '点击次数',
+            'citations': '引用次数'
+        };
+        const historyTimeKey = item.time_range || item.detected_time_range || '';
+        const historySortKey = (item.sort_by || 'smart').toLowerCase();
+        const historyTimeLabel = historyTimeKey ? (timeRangeLabels[historyTimeKey] || historyTimeKey) : '不限';
+        const historySortLabel = sortLabels[historySortKey] || sortLabels.smart;
         
         const itemDiv = document.createElement('div');
         itemDiv.className = 'history-item';
@@ -1644,6 +2032,9 @@ function updateHistoryList(history) {
             <span class="history-item-type ${typeClass}">${typeName}</span>
             <span class="history-item-id" style="color: #999; font-size: 11px; margin-right: 8px;">${displayId}</span>
             <span class="history-item-time">${item.time_str || ''}</span>
+            <span class="history-item-filter" style="color:#666;font-size:11px;margin-left:6px;">
+                时间：${historyTimeLabel} · 排序：${historySortLabel}
+            </span>
             ${hasResults ? `<span class="history-item-count" style="color: #667eea; font-weight: 500;">${resultCount}个结果</span>` : ''}
         `;
         
@@ -1715,6 +2106,31 @@ async function useHistory(historyId, event) {
             document.getElementById('keywords').value = history.keywords || '';
             document.getElementById('searchType').value = history.search_type || 'papers';
             document.getElementById('maxPapers').value = history.max_papers || 3;
+            const timeRangeSelect = document.getElementById('timeRange');
+            if (timeRangeSelect) {
+                const timeValue = history.time_range || 'auto';
+                const options = Array.from(timeRangeSelect.options || []);
+                if (options.some(opt => opt.value === timeValue)) {
+                    timeRangeSelect.value = timeValue || 'auto';
+                } else {
+                    timeRangeSelect.value = 'auto';
+                }
+            }
+            const sortBySelect = document.getElementById('sortBy');
+            if (sortBySelect) {
+                const sortValue = (history.sort_by || 'smart').toLowerCase();
+                const options = Array.from(sortBySelect.options || []);
+                if (options.some(opt => opt.value === sortValue)) {
+                    sortBySelect.value = sortValue;
+                } else {
+                    sortBySelect.value = 'smart';
+                }
+            }
+            currentFilters = {
+                time_range: history.time_range || null,
+                detected_time_range: history.detected_time_range || null,
+                sort_by: history.sort_by || 'smart'
+            };
             
             // 更新界面
             onSearchTypeChange();
@@ -2078,6 +2494,12 @@ async function viewHistoryResults(historyId) {
                 return;
             }
             
+            currentFilters = {
+                time_range: history.time_range || null,
+                detected_time_range: history.detected_time_range || null,
+                sort_by: history.sort_by || 'smart'
+            };
+
             // 显示搜索结果
             showResults();
             updatePapersList(results, history.search_type || 'papers');
@@ -2141,6 +2563,503 @@ async function logout() {
 }
 
 // ========== 个性化推荐和趋势分析功能 ==========
+let personalFilesCache = [];
+let personalSelectedFiles = [];
+let personalFileFilters = {
+    docType: 'all',
+    conversationId: '',
+    date: ''
+};
+let personalFileFilterInitialized = false;
+
+function getFilteredPersonalFiles() {
+    const files = personalFilesCache || [];
+    return files.filter(file => {
+        if (!file || typeof file !== 'object') return false;
+        if (personalFileFilters.docType && personalFileFilters.docType !== 'all') {
+            const docType = getFileDocType(file);
+            if (docType !== personalFileFilters.docType) {
+                return false;
+            }
+        }
+        if (personalFileFilters.conversationId) {
+            const convs = Array.isArray(file.conversations) ? file.conversations : [];
+            const matched = convs.some(conv => conv && conv.id === personalFileFilters.conversationId);
+            if (!matched) return false;
+        }
+        if (personalFileFilters.date) {
+            const modifiedDate = file.modified_date || (file.modified ? file.modified.slice(0, 10) : '');
+            if (modifiedDate !== personalFileFilters.date) {
+                return false;
+            }
+        }
+        return true;
+    });
+}
+
+function refreshPersonalFileFilterOptions() {
+    const conversationSelect = document.getElementById('personalFileConversationFilter');
+    if (conversationSelect) {
+        const currentValue = personalFileFilters.conversationId || '';
+        conversationSelect.innerHTML = '<option value="">全部对话</option>';
+        const conversationMap = new Map();
+        (personalFilesCache || []).forEach(file => {
+            const convsRaw = file && file.conversations;
+            const convs = Array.isArray(convsRaw) ? convsRaw : [];
+            convs.forEach(conv => {
+                if (!conv || !conv.id) return;
+                if (!conversationMap.has(conv.id)) {
+                    conversationMap.set(conv.id, {
+                        id: conv.id,
+                        number: conv.number || '',
+                        title: conv.title || ''
+                    });
+                }
+            });
+        });
+        const sortedConversations = Array.from(conversationMap.values()).sort((a, b) => {
+            const aKey = a.number || '';
+            const bKey = b.number || '';
+            return bKey.localeCompare(aKey, 'zh-Hans');
+        });
+        sortedConversations.forEach(conv => {
+            const option = document.createElement('option');
+            option.value = conv.id;
+            const numberLabel = conv.number ? `#${conv.number}` : '#?';
+            const titleText = conv.title ? ` ${conv.title}` : '';
+            option.textContent = `${numberLabel}${titleText}`;
+            if (conv.id === currentValue) {
+                option.selected = true;
+            }
+            conversationSelect.appendChild(option);
+        });
+    }
+    syncPersonalFileFilterControls();
+}
+
+function syncPersonalFileFilterControls() {
+    const typeSelect = document.getElementById('personalFileTypeFilter');
+    if (typeSelect) {
+        typeSelect.value = personalFileFilters.docType || 'all';
+    }
+    const conversationSelect = document.getElementById('personalFileConversationFilter');
+    if (conversationSelect) {
+        conversationSelect.value = personalFileFilters.conversationId || '';
+    }
+    const dateInput = document.getElementById('personalFileDateFilter');
+    if (dateInput) {
+        dateInput.value = personalFileFilters.date || '';
+    }
+}
+
+function initPersonalFileFilterControls() {
+    if (personalFileFilterInitialized) return;
+    const typeSelect = document.getElementById('personalFileTypeFilter');
+    if (typeSelect) {
+        typeSelect.addEventListener('change', () => {
+            personalFileFilters.docType = typeSelect.value || 'all';
+            renderPersonalFilePicker();
+        });
+    }
+    const conversationSelect = document.getElementById('personalFileConversationFilter');
+    if (conversationSelect) {
+        conversationSelect.addEventListener('change', () => {
+            personalFileFilters.conversationId = conversationSelect.value || '';
+            renderPersonalFilePicker();
+        });
+    }
+    const dateInput = document.getElementById('personalFileDateFilter');
+    if (dateInput) {
+        dateInput.addEventListener('change', () => {
+            personalFileFilters.date = dateInput.value || '';
+            renderPersonalFilePicker();
+        });
+    }
+    const resetBtn = document.getElementById('personalFileFilterReset');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            personalFileFilters.docType = 'all';
+            personalFileFilters.conversationId = '';
+            personalFileFilters.date = '';
+            syncPersonalFileFilterControls();
+            renderPersonalFilePicker();
+        });
+    }
+    personalFileFilterInitialized = true;
+}
+
+function openPersonalized() {
+    const backBtn = document.getElementById('backBtn');
+    if (backBtn) backBtn.style.display = 'inline-flex';
+    const panel = document.getElementById('personalChatPanel');
+    if (panel) panel.style.display = 'block';
+    // 隐藏其他右侧面板以聚焦
+    const panelIds = ['leftSidePanel', 'searchPanel', 'resultsPanel', 'progressPanel', 'recommendationPanel', 'trendAnalysisPanel'];
+    panelIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.dataset.prevDisplay = el.style.display || '';
+            el.style.display = 'none';
+        }
+    });
+    // 右侧拉伸为全宽
+    const right = document.getElementById('rightSidePanel');
+    if (right) {
+        right.dataset.prevWidth = right.style.width || '';
+        right.style.width = '100%';
+    }
+    // 主栅格改为单列
+    const grid = document.getElementById('mainGrid');
+    if (grid) {
+        grid.dataset.prevCols = grid.style.gridTemplateColumns || '';
+        grid.style.gridTemplateColumns = '1fr';
+    }
+    renderSelectedPersonalFiles();
+}
+
+function backFromPersonalized() {
+    const backBtn = document.getElementById('backBtn');
+    if (backBtn) backBtn.style.display = 'none';
+    const panel = document.getElementById('personalChatPanel');
+    if (panel) panel.style.display = 'none';
+    const panelIds = ['leftSidePanel', 'searchPanel', 'resultsPanel', 'progressPanel', 'recommendationPanel', 'trendAnalysisPanel'];
+    panelIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            const prev = el.dataset.prevDisplay;
+            if (prev !== undefined) {
+                el.style.display = prev;
+                delete el.dataset.prevDisplay;
+            } else {
+                el.style.display = '';
+            }
+        }
+    });
+    // 恢复右侧宽度
+    const right = document.getElementById('rightSidePanel');
+    if (right) {
+        const prev = right.dataset.prevWidth;
+        right.style.width = prev || '';
+        delete right.dataset.prevWidth;
+    }
+    // 恢复主栅格列数
+    const grid = document.getElementById('mainGrid');
+    if (grid) {
+        const prev = grid.dataset.prevCols;
+        grid.style.gridTemplateColumns = prev || '';
+        delete grid.dataset.prevCols;
+    }
+}
+
+function renderSelectedPersonalFiles() {
+    const summary = document.getElementById('personalSelectedFiles');
+    if (!summary) return;
+    if (!personalSelectedFiles.length) {
+        summary.innerHTML = '<span style="font-size: 12px; color: #999;">暂未选择文件</span>';
+        return;
+    }
+    summary.innerHTML = personalSelectedFiles.map(name => {
+        const safe = name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<span style="display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #d6dcff; color:#4c51bf; padding:4px 10px; border-radius:14px; font-size:12px;">
+            <i class="fas fa-file-alt"></i>${safe}
+        </span>`;
+    }).join('');
+}
+
+function closePersonalFilePicker() {
+    const modal = document.getElementById('personalFileModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function renderPersonalFilePicker() {
+    const container = document.getElementById('personalFilesList');
+    if (!container) return;
+
+    syncPersonalFileFilterControls();
+
+    if (!personalFilesCache.length) {
+        container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">暂无文件可供选择</div>';
+        return;
+    }
+
+    const files = getFilteredPersonalFiles();
+    if (!files.length) {
+        container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">未找到符合当前筛选条件的文件</div>';
+        return;
+    }
+
+    container.innerHTML = files.map(f => {
+        const rawName = f.name || '';
+        const encoded = encodeURIComponent(rawName);
+        const display = rawName.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const sizeMB = f.size ? (f.size / 1024 / 1024).toFixed(1) : '0';
+        const checked = personalSelectedFiles.includes(rawName) ? 'checked' : '';
+        const docType = getFileDocType(f);
+        const docLabel = docType === 'paper' ? '论文' : docType === 'report' ? '报告' : '数据集';
+        const modifiedDate = f.modified_date || (f.modified ? f.modified.slice(0, 10) : '');
+        const convsRaw = Array.isArray(f.conversations) ? f.conversations : [];
+        const conversationBadges = convsRaw.length ? convsRaw.map(conv => {
+            if (!conv || typeof conv !== 'object') return '';
+            const numberLabel = conv.number ? `#${conv.number}` : '#?';
+            const localLabel = conv.conversation_local_id ? `·搜索${conv.conversation_local_id}` : '';
+            return `<span style="display:inline-flex; align-items:center; padding:2px 6px; border-radius:6px; background:rgba(102,126,234,0.12); color:#5865f2; font-size:11px;">${numberLabel}${localLabel}</span>`;
+        }).join('') : '<span style="font-size:11px; color:#bbb;">未关联对话</span>';
+        const metaItems = [
+            docLabel ? `<span>${docLabel}</span>` : '',
+            sizeMB ? `<span>${sizeMB}MB</span>` : '',
+            modifiedDate ? `<span>${modifiedDate}</span>` : ''
+        ].filter(Boolean).join(' · ');
+        return `
+            <label style="display:flex; flex-direction:column; gap:8px; border:1px solid #e1e5e9; border-radius:10px; padding:12px 14px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <input type="checkbox" value="${encoded}" ${checked}>
+                    <span style="flex:1; font-size:13px; color:#333; overflow:hidden; text-overflow:ellipsis;">${display}</span>
+                </div>
+                <div style="font-size:11px; color:#777; display:flex; flex-wrap:wrap; gap:10px; margin-left:24px;">
+                    ${metaItems}
+                    ${conversationBadges ? `<span style="display:flex; gap:6px; flex-wrap:wrap;">${conversationBadges}</span>` : ''}
+                </div>
+            </label>
+        `;
+    }).join('');
+}
+
+async function loadPersonalFiles(force = false) {
+    if (!force && personalFilesCache.length) {
+        refreshPersonalFileFilterOptions();
+        renderPersonalFilePicker();
+        return;
+    }
+    try {
+        const resp = await fetch('/api/files');
+        personalFilesCache = resp.ok ? await resp.json() : [];
+    } catch (e) {
+        console.error('加载用户文件失败:', e);
+        personalFilesCache = [];
+    }
+    refreshPersonalFileFilterOptions();
+    renderPersonalFilePicker();
+}
+
+async function openPersonalFilePicker(refresh = false) {
+    const modal = document.getElementById('personalFileModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    initPersonalFileFilterControls();
+    await loadPersonalFiles(refresh);
+}
+
+function confirmPersonalFiles() {
+    const container = document.getElementById('personalFilesList');
+    if (!container) return;
+    personalSelectedFiles = Array.from(container.querySelectorAll('input[type="checkbox"]:checked')).map(i => decodeURIComponent(i.value));
+    renderSelectedPersonalFiles();
+    closePersonalFilePicker();
+}
+
+function clearPersonalFiles() {
+    personalSelectedFiles = [];
+    renderSelectedPersonalFiles();
+    renderPersonalFilePicker();
+}
+
+function appendPersonalMessage(role, text) {
+    const list = document.getElementById('personalChatMessages');
+    if (!list) return;
+    const item = document.createElement('div');
+    item.className = `chat-item ${role}`;
+    const avatar = document.createElement('div');
+    avatar.className = 'chat-avatar';
+    avatar.innerHTML = role === 'assistant' ? '<i class="fas fa-sparkles"></i>' : '<i class="fas fa-user"></i>';
+    item.appendChild(avatar);
+    const bubble = document.createElement('div');
+    bubble.className = `chat-bubble ${role}`;
+    bubble.style.whiteSpace = role === 'user' ? 'pre-wrap' : 'normal';
+    const contentWrap = document.createElement('div');
+    contentWrap.className = 'chat-content';
+    // Assistant 消息支持 Markdown 渲染
+    if (role === 'assistant' && window.marked && window.DOMPurify) {
+        try {
+            const html = DOMPurify.sanitize(marked.parse(text));
+            contentWrap.innerHTML = html;
+        } catch (e) {
+            contentWrap.textContent = text;
+        }
+    } else {
+        contentWrap.textContent = text;
+    }
+    bubble.appendChild(contentWrap);
+    const meta = document.createElement('div');
+    meta.className = 'chat-meta';
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'chat-time';
+    timeSpan.innerHTML = `<i class="far fa-clock"></i>${formatChatTime(new Date())}`;
+    meta.appendChild(timeSpan);
+    if (role === 'assistant') {
+        const tools = document.createElement('div');
+        tools.className = 'chat-tools';
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'chat-copy';
+        copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+        copyBtn.title = '复制内容';
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(text);
+                copyBtn.classList.add('copied');
+                copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+                setTimeout(() => {
+                    copyBtn.classList.remove('copied');
+                    copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+                }, 1500);
+            } catch (err) {
+                console.error('复制失败:', err);
+            }
+        });
+        tools.appendChild(copyBtn);
+        meta.appendChild(tools);
+    }
+    bubble.appendChild(meta);
+    item.appendChild(bubble);
+    list.appendChild(item);
+    // 对代码块执行高亮
+    try {
+        if (window.Prism) {
+            Prism.highlightAllUnder(bubble);
+        }
+    } catch {}
+    list.scrollTop = list.scrollHeight;
+}
+
+function formatChatTime(date) {
+    const h = date.getHours().toString().padStart(2, '0');
+    const m = date.getMinutes().toString().padStart(2, '0');
+    return `${h}:${m}`;
+}
+
+async function sendPersonalMessage() {
+    const input = document.getElementById('personalChatInput');
+    if (!input) return;
+    const message = (input.value || '').trim();
+    if (!message) return;
+    appendPersonalMessage('user', message);
+    input.value = '';
+
+    try {
+        // 插入"正在思考..."占位气泡，并在返回后替换
+        const list = document.getElementById('personalChatMessages');
+        let placeholder = null;
+        if (list) {
+            placeholder = document.createElement('div');
+            placeholder.className = 'chat-item assistant';
+            const avatar = document.createElement('div');
+            avatar.className = 'chat-avatar';
+            avatar.innerHTML = '<i class="fas fa-sparkles"></i>';
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble assistant';
+            const contentWrap = document.createElement('div');
+            contentWrap.className = 'chat-content';
+            contentWrap.textContent = '正在思考…';
+            bubble.appendChild(contentWrap);
+            const meta = document.createElement('div');
+            meta.className = 'chat-meta';
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'chat-time';
+            timeSpan.innerHTML = `<i class="far fa-clock"></i>${formatChatTime(new Date())}`;
+            meta.appendChild(timeSpan);
+            bubble.appendChild(meta);
+            placeholder.appendChild(avatar);
+            placeholder.appendChild(bubble);
+            list.appendChild(placeholder);
+            list.scrollTop = list.scrollHeight;
+        }
+
+        // 60s 超时控制
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort('timeout'), 60000);
+
+        const resp = await fetch('/api/personal_chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, files: personalSelectedFiles }),
+            signal: controller.signal
+        }).finally(() => clearTimeout(timeoutId));
+
+        const data = await resp.json().catch(() => ({}));
+        const replacePlaceholder = (text, renderMarkdown = true) => {
+            if (!placeholder) {
+                appendPersonalMessage('assistant', text);
+                return;
+            }
+            try {
+                const bubble = placeholder.querySelector('.chat-bubble.assistant .chat-content');
+                if (!bubble) {
+                    appendPersonalMessage('assistant', text);
+                    return;
+                }
+                if (renderMarkdown && window.marked && window.DOMPurify) {
+                    bubble.innerHTML = DOMPurify.sanitize(marked.parse(text));
+                    if (window.Prism) {
+                        const container = placeholder.querySelector('.chat-bubble.assistant');
+                        Prism.highlightAllUnder(container);
+                    }
+                } else {
+                    bubble.textContent = text;
+                }
+                const messagesBox = document.getElementById('personalChatMessages');
+                if (messagesBox) messagesBox.scrollTop = messagesBox.scrollHeight;
+            } catch {
+                appendPersonalMessage('assistant', text);
+            }
+        };
+
+        if (resp.status === 401) {
+            replacePlaceholder('请先登录再使用个性化助手。', false);
+            if (typeof showLogin === 'function') showLogin();
+            return;
+        }
+        if (resp.status === 400) {
+            replacePlaceholder(data.error || '请求不完整，请检查输入。', false);
+            return;
+        }
+        if (resp.ok) {
+            const reply = data.reply || '（无回复）';
+            replacePlaceholder(reply, true);
+        } else {
+            replacePlaceholder(data.error || '对话失败，请稍后重试。', false);
+        }
+    } catch (e) {
+        console.error('个性化对话失败:', e);
+        const isTimeout = (e && (e.name === 'AbortError' || e === 'timeout'));
+        const msg = isTimeout ? '响应超时（>60秒）。请精简输入或减少附件后重试。' : '网络异常，发送失败。';
+        appendPersonalMessage('assistant', msg);
+    }
+}
+
+// 重建用户RAG索引（使用已选择的文件；若未选择则索引目录下可索引文件）
+async function reindexRag() {
+    try {
+        const payload = {};
+        if (personalSelectedFiles && personalSelectedFiles.length > 0) {
+            payload.files = personalSelectedFiles.slice(0); // 复制数组
+        }
+        const resp = await fetch('/api/rag/reindex', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok !== false) {
+            const files = (data.files || []).length;
+            const chunks = data.chunks || 0;
+            showNotification(`索引完成：文件 ${files} 个，片段 ${chunks} 条`, 'success');
+        } else {
+            showNotification(data.error || '重建索引失败，请检查依赖是否安装（sentence-transformers、faiss-cpu）', 'error');
+        }
+    } catch (e) {
+        console.error('重建索引失败:', e);
+        showNotification('重建索引失败：' + e.message, 'error');
+    }
+}
 
 // 加载个性化推荐（暂时下线）
 async function loadRecommendations() {
