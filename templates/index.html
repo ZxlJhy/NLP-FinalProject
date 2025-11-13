@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LLM-学术资料搜索智能体</title>
+    <title>LLM Academic Resource Search Agent</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
     <link href="/static/css/style.css" rel="stylesheet">
@@ -15,28 +15,28 @@
             <div class="header-content">
                 <div class="logo">
                     <i class="fas fa-robot"></i>
-                    <h1>LLM-学术资料搜索智能体</h1>
+                    <h1>LLM Academic Resource Search Agent</h1>
                 </div>
                 <div class="header-actions">
                     <button id="backBtn" class="btn btn-outline" style="display: none;" onclick="backFromPersonalized()">
-                        <i class="fas fa-arrow-left"></i> 返回
+                        <i class="fas fa-arrow-left"></i> Back
                     </button>
                     <button class="btn btn-outline" onclick="openPersonalized()">
-                        <i class="fas fa-magic"></i> 个性化助手
+                        <i class="fas fa-magic"></i> Personal Assistant
                     </button>
                     <button class="btn btn-outline" onclick="showConfig()">
-                        <i class="fas fa-cog"></i> 配置
+                        <i class="fas fa-cog"></i> Settings
                     </button>
                     <button class="btn btn-outline" onclick="showFiles()">
-                        <i class="fas fa-folder"></i> 文件
+                        <i class="fas fa-folder"></i> Files
                     </button>
                     <button id="loginBtn" class="btn btn-outline" onclick="showLogin()">
-                        <i class="fas fa-user"></i> 登录
+                        <i class="fas fa-user"></i> Login
                     </button>
                     <div id="userInfo" class="user-info" style="display: none;">
                         <span id="userName"></span>
                         <button class="btn btn-outline btn-small" onclick="logout()">
-                            <i class="fas fa-sign-out-alt"></i> 退出
+                            <i class="fas fa-sign-out-alt"></i> Logout
                         </button>
                     </div>
                 </div>
@@ -49,8 +49,8 @@
             <div class="content-left" id="leftSidePanel">
                 <div class="history-panel">
                     <div class="history-header">
-                        <h3><i class="fas fa-comments"></i> 对话历史</h3>
-                        <button class="btn btn-outline btn-small" onclick="createNewConversation()" title="新建对话">
+                        <h3><i class="fas fa-comments"></i> Conversation History</h3>
+                        <button class="btn btn-outline btn-small" onclick="createNewConversation()" title="New Conversation">
                             <i class="fas fa-plus"></i>
                         </button>
                     </div>
@@ -59,16 +59,16 @@
                         <!-- 对话列表将在这里动态生成 -->
                     </div>
                     <div class="history-header" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-                        <h4><i class="fas fa-history"></i> 搜索历史</h4>
+                        <h4><i class="fas fa-history"></i> Search History</h4>
                         <button class="btn btn-outline btn-small" onclick="clearHistory()">
-                            <i class="fas fa-trash"></i> 清空
+                            <i class="fas fa-trash"></i> Clear
                         </button>
                     </div>
                     <div class="history-filter">
                         <select id="historyFilter" onchange="filterHistory()">
-                            <option value="all">全部类型</option>
-                            <option value="papers">学术论文</option>
-                            <option value="datasets">数据集</option>
+                            <option value="all">All Types</option>
+                            <option value="papers">Academic Papers</option>
+                            <option value="datasets">Datasets</option>
                         </select>
                     </div>
                     <div class="history-list" id="historyList">
@@ -83,51 +83,51 @@
             <div class="search-panel" id="searchPanel">
                 <div class="search-form">
                     <div class="form-group">
-                        <label for="searchType">搜索类型</label>
+                        <label for="searchType">Search Type</label>
                         <select id="searchType" onchange="onSearchTypeChange()">
-                            <option value="papers">学术论文</option>
-                            <option value="datasets">数据集</option>
+                            <option value="papers">Academic Papers</option>
+                            <option value="datasets">Datasets</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="keywords" id="keywordsLabel">搜索关键词</label>
-                        <input type="text" id="keywords" placeholder="输入搜索关键词，如：LLM推理优化、transformer optimization等" 
+                        <label for="keywords" id="keywordsLabel">Search Keywords</label>
+                        <input type="text" id="keywords" placeholder="Enter search keywords, e.g., LLM reasoning optimization, transformer optimization, etc." 
                                value="LLM">
                     </div>
                     <div class="form-group">
-                        <label for="timeRange">时间范围</label>
+                        <label for="timeRange">Time Range</label>
                         <select id="timeRange">
-                            <option value="auto">自动识别 / 不限</option>
-                            <option value="1d">一天内</option>
-                            <option value="3d">三天内</option>
-                            <option value="7d">一周内</option>
-                            <option value="30d">一月内</option>
-                            <option value="365d">一年内</option>
+                            <option value="auto">Auto Detect / No Limit</option>
+                            <option value="1d">Within 1 Day</option>
+                            <option value="3d">Within 3 Days</option>
+                            <option value="7d">Within 1 Week</option>
+                            <option value="30d">Within 1 Month</option>
+                            <option value="365d">Within 1 Year</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="sortBy">排序方式</label>
+                        <label for="sortBy">Sort By</label>
                         <select id="sortBy">
-                            <option value="smart">综合排序</option>
-                            <option value="time">最新优先</option>
-                            <option value="clicks">点击次数</option>
-                            <option value="citations">引用次数</option>
+                            <option value="smart">Smart Sort</option>
+                            <option value="time">Latest First</option>
+                            <option value="clicks">Most Clicks</option>
+                            <option value="citations">Most Citations</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="maxPapers" id="maxPapersLabel">数量</label>
+                        <label for="maxPapers" id="maxPapersLabel">Quantity</label>
                         <select id="maxPapers">
-                            <option value="3">3个</option>
-                            <option value="5">5个</option>
-                            <option value="10">10个</option>
+                            <option value="3">3</option>
+                            <option value="5">5</option>
+                            <option value="10">10</option>
                         </select>
                     </div>
                     <div class="form-actions">
                         <button id="startBtn" class="btn btn-primary" onclick="startTask()">
-                            <i class="fas fa-play"></i> 开始搜索
+                            <i class="fas fa-play"></i> Start Search
                         </button>
                         <button id="stopBtn" class="btn btn-danger" onclick="stopTask()" style="display: none;">
-                            <i class="fas fa-stop"></i> 停止任务
+                            <i class="fas fa-stop"></i> Stop Task
                         </button>
                     </div>
                 </div>
@@ -136,7 +136,7 @@
             <!-- 进度面板 -->
             <div class="progress-panel" id="progressPanel" style="display: none;">
                 <div class="progress-header">
-                    <h3>任务进度</h3>
+                    <h3>Task Progress</h3>
                     <span id="progressText">0%</span>
                 </div>
                 <div class="progress-bar">
@@ -145,17 +145,17 @@
                 <div class="progress-details">
                     <div class="step-info">
                         <i class="fas fa-info-circle"></i>
-                        <span id="currentStep">准备中...</span>
+                        <span id="currentStep">Preparing...</span>
                     </div>
                     <div class="message-info">
                         <i class="fas fa-comment"></i>
-                        <span id="currentMessage">正在初始化...</span>
+                        <span id="currentMessage">Initializing...</span>
                     </div>
                 </div>
                 <!-- Agent状态显示区域 -->
                 <div class="agents-status" id="agentsStatus" style="display: none;">
                     <div class="agents-status-header">
-                        <h4><i class="fas fa-robot"></i> Agent工作状态</h4>
+                        <h4><i class="fas fa-robot"></i> Agent Work Status</h4>
                         <button class="btn btn-outline btn-small" onclick="toggleAgentsStatus()">
                             <i class="fas fa-chevron-right" id="agentsToggleIcon"></i>
                         </button>
@@ -171,13 +171,13 @@
             <!-- 结果面板 -->
             <div class="results-panel" id="resultsPanel" style="display: none;">
                 <div class="results-header">
-                    <h3>搜索结果</h3>
+                    <h3>Search Results</h3>
                     <div class="results-actions">
                         <button class="btn btn-outline" onclick="downloadReport()">
-                            <i class="fas fa-download"></i> 下载报告
+                            <i class="fas fa-download"></i> Download Report
                         </button>
                         <button class="btn btn-outline" onclick="previewReport()">
-                            <i class="fas fa-eye"></i> 预览报告
+                            <i class="fas fa-eye"></i> Preview Report
                         </button>
                     </div>
                 </div>
@@ -189,10 +189,10 @@
             <!-- 个性化对话面板 -->
             <div class="results-panel" id="personalChatPanel" style="display: none;">
                 <div class="results-header">
-                    <h3><i class="fas fa-magic"></i> 个性化助手</h3>
+                    <h3><i class="fas fa-magic"></i> Personal Assistant</h3>
                     <div class="results-actions">
-                        <button class="btn btn-outline" onclick="refreshUserMemory()" title="清空个性化记忆（自定义回复前缀、问答历史等）">
-                            <i class="fas fa-sync-alt"></i> 刷新记忆
+                        <button class="btn btn-outline" onclick="refreshUserMemory()" title="Clear personal memory (custom reply prefix, Q&A history, etc.)">
+                            <i class="fas fa-sync-alt"></i> Refresh Memory
                         </button>
                     </div>
                 </div>
@@ -202,16 +202,16 @@
                         <div style="display: flex; flex-direction: column; gap: 12px;">
                             <div style="display: flex; gap: 10px;">
                                 <button class="btn btn-outline" onclick="openPersonalFilePicker()">
-                                    <i class="fas fa-folder-open"></i> 选择文件
+                                    <i class="fas fa-folder-open"></i> Select Files
                                 </button>
                                 <button class="btn btn-outline btn-small" onclick="clearPersonalFiles()">
-                                    <i class="fas fa-eraser"></i> 清空
+                                    <i class="fas fa-eraser"></i> Clear
                                 </button>
                             </div>
                             <div>
-                                <label style="font-size: 13px; color: #666;">已选择的文件</label>
+                                <label style="font-size: 13px; color: #666;">Selected Files</label>
                                 <div id="personalSelectedFiles" style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; align-items: center; background: rgba(102,126,234,0.08); border-radius: 8px; padding: 10px 12px;">
-                                    <span style="font-size: 12px; color: #999;">暂未选择文件</span>
+                                    <span style="font-size: 12px; color: #999;">No files selected</span>
                                 </div>
                             </div>
                         </div>
@@ -221,9 +221,9 @@
                                 <!-- 对话消息 -->
                             </div>
                             <div style="display: flex; gap: 10px;">
-                                <textarea id="personalChatInput" placeholder="输入你的问题..." style="flex: 1; padding: 12px 14px; border: 2px solid #e1e5e9; border-radius: 10px; font-size: 14px; min-height: 72px; resize: vertical;"></textarea>
+                                <textarea id="personalChatInput" placeholder="Enter your question..." style="flex: 1; padding: 12px 14px; border: 2px solid #e1e5e9; border-radius: 10px; font-size: 14px; min-height: 72px; resize: vertical;"></textarea>
                                 <button class="btn btn-primary" style="align-self: flex-end; padding: 12px 20px;" onclick="sendPersonalMessage()">
-                                    <i class="fas fa-paper-plane"></i> 发送
+                                    <i class="fas fa-paper-plane"></i> Send
                                 </button>
                             </div>
                         </div>
@@ -235,10 +235,10 @@
             <div class="modal" id="personalFileModal" onclick="if (event.target === this) closePersonalFilePicker()">
                 <div class="modal-content">
                     <div class="modal-header" style="justify-content: space-between;">
-                        <h3>选择对话文件</h3>
+                        <h3>Select Conversation Files</h3>
                         <div style="display: flex; gap: 8px; align-items: center;">
                             <button class="btn btn-outline btn-small" onclick="openPersonalFilePicker(true)">
-                                <i class="fas fa-sync"></i> 刷新
+                                <i class="fas fa-sync"></i> Refresh
                             </button>
                             <button class="close-btn" onclick="closePersonalFilePicker()">&times;</button>
                         </div>
@@ -246,26 +246,26 @@
                     <div class="modal-body" style="max-height: 50vh; overflow-y: auto;">
                         <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:14px; align-items:flex-end;">
                             <div style="display:flex; flex-direction:column; gap:6px; min-width:140px;">
-                                <label for="personalFileTypeFilter" style="font-size:12px; color:#666;">文件类型</label>
+                                <label for="personalFileTypeFilter" style="font-size:12px; color:#666;">File Type</label>
                                 <select id="personalFileTypeFilter" style="padding:6px 10px; border:2px solid #e1e5e9; border-radius:8px; font-size:13px; background:white; color:#333;">
-                                    <option value="all">全部类型</option>
-                                    <option value="paper">论文</option>
-                                    <option value="report">报告</option>
-                                    <option value="dataset">数据集</option>
+                                    <option value="all">All Types</option>
+                                    <option value="paper">Paper</option>
+                                    <option value="report">Report</option>
+                                    <option value="dataset">Dataset</option>
                                 </select>
                             </div>
                             <div style="display:flex; flex-direction:column; gap:6px; min-width:180px;">
-                                <label for="personalFileConversationFilter" style="font-size:12px; color:#666;">对话编号</label>
+                                <label for="personalFileConversationFilter" style="font-size:12px; color:#666;">Conversation ID</label>
                                 <select id="personalFileConversationFilter" style="padding:6px 10px; border:2px solid #e1e5e9; border-radius:8px; font-size:13px; background:white; color:#333;">
-                                    <option value="">全部对话</option>
+                                    <option value="">All Conversations</option>
                                 </select>
                             </div>
                             <div style="display:flex; flex-direction:column; gap:6px; min-width:160px;">
-                                <label for="personalFileDateFilter" style="font-size:12px; color:#666;">按日期</label>
-                                <input type="date" id="personalFileDateFilter" style="padding:6px 10px; border:2px solid #e1e5e9; border-radius:8px; font-size:13px; color:#333;">
+                                <label for="personalFileDateFilter" style="font-size:12px; color:#666;">By Date</label>
+                                <input type="date" id="personalFileDateFilter" lang="en-CA" placeholder="YYYY-MM-DD" style="padding:6px 10px; border:2px solid #e1e5e9; border-radius:8px; font-size:13px; color:#333;">
                             </div>
                             <button class="btn btn-outline btn-small" id="personalFileFilterReset" style="margin-left:auto;">
-                                <i class="fas fa-undo"></i> 清空筛选
+                                <i class="fas fa-undo"></i> Clear Filters
                             </button>
                         </div>
                         <div id="personalFilesList" style="display: grid; gap: 10px;">
@@ -273,8 +273,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-outline" onclick="closePersonalFilePicker()">取消</button>
-                        <button class="btn btn-primary" onclick="confirmPersonalFiles()">确认选择</button>
+                        <button class="btn btn-outline" onclick="closePersonalFilePicker()">Cancel</button>
+                        <button class="btn btn-primary" onclick="confirmPersonalFiles()">Confirm Selection</button>
                     </div>
                 </div>
             </div>
@@ -283,23 +283,23 @@
             <div class="error-panel" id="errorPanel" style="display: none;">
                 <div class="error-content">
                     <i class="fas fa-exclamation-triangle"></i>
-                    <h3>执行出错</h3>
+                    <h3>Execution Error</h3>
                     <p id="errorMessage"></p>
-                    <button class="btn btn-primary" onclick="hideError()">确定</button>
+                    <button class="btn btn-primary" onclick="hideError()">OK</button>
                 </div>
             </div>
 
             <!-- 个性化推荐模块 -->
             <div class="recommendation-panel" id="recommendationPanel" style="display: none;">
                 <div class="panel-header">
-                    <h3><i class="fas fa-lightbulb"></i> 个性化推荐</h3>
+                    <h3><i class="fas fa-lightbulb"></i> Personalized Recommendations</h3>
                     <button class="btn btn-outline btn-small" onclick="refreshRecommendations()">
-                        <i class="fas fa-sync-alt"></i> 刷新
+                        <i class="fas fa-sync-alt"></i> Refresh
                     </button>
                 </div>
                 <div class="panel-content" id="recommendationContent">
                     <div class="loading-spinner" id="recommendationLoading">
-                        <i class="fas fa-spinner fa-spin"></i> 正在生成推荐...
+                        <i class="fas fa-spinner fa-spin"></i> Generating recommendations...
                     </div>
                 </div>
             </div>
@@ -307,14 +307,14 @@
             <!-- 研究趋势分析模块 -->
             <div class="trend-analysis-panel" id="trendAnalysisPanel" style="display: none;">
                 <div class="panel-header">
-                    <h3><i class="fas fa-chart-line"></i> 研究趋势分析</h3>
+                    <h3><i class="fas fa-chart-line"></i> Research Trend Analysis</h3>
                     <button class="btn btn-outline btn-small" onclick="refreshTrends()">
-                        <i class="fas fa-sync-alt"></i> 刷新
+                        <i class="fas fa-sync-alt"></i> Refresh
                     </button>
                 </div>
                 <div class="panel-content" id="trendAnalysisContent">
                     <div class="loading-spinner" id="trendLoading">
-                        <i class="fas fa-spinner fa-spin"></i> 正在分析趋势...
+                        <i class="fas fa-spinner fa-spin"></i> Analyzing trends...
                     </div>
                 </div>
             </div>
@@ -325,27 +325,27 @@
         <div class="modal" id="configModal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3>配置设置</h3>
+                    <h3>Settings</h3>
                     <button class="close-btn" onclick="hideConfig()">&times;</button>
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="apiKey">DeepSeek API密钥</label>
-                        <input type="password" id="apiKey" placeholder="输入您的DeepSeek API密钥">
+                        <label for="apiKey">DeepSeek API Key</label>
+                        <input type="password" id="apiKey" placeholder="Enter your DeepSeek API key">
                     </div>
                     <div class="form-group">
-                        <label for="maxTokens">最大Token数</label>
+                        <label for="maxTokens">Max Tokens</label>
                         <input type="number" id="maxTokens" value="2000" min="1000" max="4000">
                     </div>
                     <div class="form-group">
-                        <label for="temperature">温度参数</label>
+                        <label for="temperature">Temperature</label>
                         <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.3">
                         <span id="temperatureValue">0.3</span>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-outline" onclick="hideConfig()">取消</button>
-                    <button class="btn btn-primary" onclick="saveConfig()">保存</button>
+                    <button class="btn btn-outline" onclick="hideConfig()">Cancel</button>
+                    <button class="btn btn-primary" onclick="saveConfig()">Save</button>
                 </div>
             </div>
         </div>
@@ -354,44 +354,44 @@
         <div class="modal" id="filesModal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3>文件管理</h3>
+                    <h3>File Management</h3>
                     <button class="close-btn" onclick="hideFiles()">&times;</button>
                 </div>
                 <div class="modal-body">
                     <div class="files-filter" style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; align-items: flex-end;">
                         <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px;">
-                            <label for="filesConversationFilter" style="font-size: 13px; color: #666;">筛选对话</label>
+                            <label for="filesConversationFilter" style="font-size: 13px; color: #666;">Filter by Conversation</label>
                             <select id="filesConversationFilter" onchange="filterFilesByConversation()" style="width: 100%; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 13px; background: white; color: #333; cursor: pointer;">
-                                <option value="">全部文件</option>
-                                <!-- 对话选项将在这里动态生成 -->
+                                <option value="">All Files</option>
+                                <!-- Conversation options will be dynamically generated here -->
                             </select>
                         </div>
                         <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px;">
-                            <label for="filesTypeFilter" style="font-size: 13px; color: #666;">文件类型</label>
+                            <label for="filesTypeFilter" style="font-size: 13px; color: #666;">File Type</label>
                             <select id="filesTypeFilter" style="width: 100%; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 13px; background: white; color: #333; cursor: pointer;">
-                                <option value="all">全部类型</option>
-                                <option value="paper">论文</option>
-                                <option value="report">报告</option>
-                                <option value="dataset">数据集</option>
+                                <option value="all">All Types</option>
+                                <option value="paper">Paper</option>
+                                <option value="report">Report</option>
+                                <option value="dataset">Dataset</option>
                             </select>
                         </div>
                         <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px;">
-                            <label for="filesDateFilter" style="font-size: 13px; color: #666;">生成日期</label>
-                            <input type="date" id="filesDateFilter" style="width: 100%; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 13px; color: #333;">
+                            <label for="filesDateFilter" style="font-size: 13px; color: #666;">Generation Date</label>
+                            <input type="date" id="filesDateFilter" lang="en-CA" placeholder="YYYY-MM-DD" style="width: 100%; padding: 8px 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 13px; color:  #333;">
                         </div>
                         <button class="btn btn-outline btn-small" id="filesFilterReset" style="margin-left: auto;">
-                            <i class="fas fa-undo"></i> 清空筛选
+                            <i class="fas fa-undo"></i> Clear Filters
                         </button>
                     </div>
-                    <!-- 批量操作工具栏 -->
+                    <!-- Batch Operations Toolbar -->
                     <div class="files-toolbar" style="display:flex; align-items:center; justify-content: space-between; gap: 12px; margin: 8px 0 12px 0;">
                         <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#555;">
                             <input type="checkbox" id="filesSelectAll" onchange="toggleSelectAllFiles(this.checked)">
-                            全选
+                            Select All
                         </label>
                         <div style="display:flex; gap:8px;">
-                            <button class="btn btn-outline" onclick="batchDownloadSelected()"><i class="fas fa-file-archive"></i> 批量下载</button>
-                            <button class="btn btn-outline btn-danger" onclick="batchDeleteSelected()"><i class="fas fa-trash"></i> 批量删除</button>
+                            <button class="btn btn-outline" onclick="batchDownloadSelected()"><i class="fas fa-file-archive"></i> Batch Download</button>
+                            <button class="btn btn-outline btn-danger" onclick="batchDeleteSelected()"><i class="fas fa-trash"></i> Batch Delete</button>
                         </div>
                     </div>
                     <div class="files-list" id="filesList">
@@ -405,17 +405,17 @@
         <div class="modal" id="reportModal">
             <div class="modal-content large">
                 <div class="modal-header">
-                    <h3>报告预览</h3>
+                    <h3>Report Preview</h3>
                     <button class="close-btn" onclick="hideReport()">&times;</button>
                 </div>
                 <div class="modal-body">
                     <div class="report-content" id="reportContent">
-                        <!-- 报告内容将在这里显示 -->
+                        <!-- Report content will be displayed here -->
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-outline" onclick="hideReport()">关闭</button>
-                    <button class="btn btn-primary" onclick="downloadReport()">下载报告</button>
+                    <button class="btn btn-outline" onclick="hideReport()">Close</button>
+                    <button class="btn btn-primary" onclick="downloadReport()">Download Report</button>
                 </div>
             </div>
         </div>
@@ -424,34 +424,34 @@
         <div class="modal" id="loginModal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3>用户登录</h3>
+                    <h3>User Login</h3>
                     <button class="close-btn" onclick="hideLogin()">&times;</button>
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="loginUsername">用户名</label>
-                        <input type="text" id="loginUsername" placeholder="请输入用户名">
+                        <label for="loginUsername">Username</label>
+                        <input type="text" id="loginUsername" placeholder="Enter your username">
                     </div>
                     <div class="form-group">
-                        <label for="loginPassword">密码</label>
-                        <input type="password" id="loginPassword" placeholder="请输入密码">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password">
                     </div>
                     <div class="form-group">
                         <label>
-                            <input type="checkbox" id="rememberMe"> 记住我
+                            <input type="checkbox" id="rememberMe"> Remember Me
                         </label>
                     </div>
                     <div id="loginError" class="error-message" style="display: none; color: #ff6b6b; margin-top: 10px; font-size: 14px;"></div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-outline" onclick="hideLogin()">取消</button>
+                    <button class="btn btn-outline" onclick="hideLogin()">Cancel</button>
                     <button class="btn btn-primary" onclick="doLogin()">
-                        <i class="fas fa-sign-in-alt"></i> 登录
+                        <i class="fas fa-sign-in-alt"></i> Login
                     </button>
                 </div>
                 <div class="modal-footer" style="border-top: 1px solid #e1e5e9; padding-top: 15px; margin-top: 15px;">
                     <p style="text-align: center; color: #999; font-size: 12px; margin: 0;">
-                        还没有账号？<a href="#" onclick="showRegister(); return false;" style="color: #667eea;">立即注册</a>
+                        Don't have an account? <a href="#" onclick="showRegister(); return false;" style="color: #667eea;">Register Now</a>
                     </p>
                 </div>
             </div>
@@ -461,37 +461,37 @@
         <div class="modal" id="registerModal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3>用户注册</h3>
+                    <h3>User Registration</h3>
                     <button class="close-btn" onclick="hideRegister()">&times;</button>
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="registerUsername">用户名</label>
-                        <input type="text" id="registerUsername" placeholder="请输入用户名（3-20个字符）">
+                        <label for="registerUsername">Username</label>
+                        <input type="text" id="registerUsername" placeholder="Enter username (3-20 characters)">
                     </div>
                     <div class="form-group">
-                        <label for="registerPassword">密码</label>
-                        <input type="password" id="registerPassword" placeholder="请输入密码（至少6个字符）">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" placeholder="Enter password (at least 6 characters)">
                     </div>
                     <div class="form-group">
-                        <label for="registerPasswordConfirm">确认密码</label>
-                        <input type="password" id="registerPasswordConfirm" placeholder="请再次输入密码">
+                        <label for="registerPasswordConfirm">Confirm Password</label>
+                        <input type="password" id="registerPasswordConfirm" placeholder="Enter password again">
                     </div>
                     <div class="form-group">
-                        <label for="registerEmail">邮箱（可选）</label>
-                        <input type="email" id="registerEmail" placeholder="请输入邮箱地址">
+                        <label for="registerEmail">Email (Optional)</label>
+                        <input type="email" id="registerEmail" placeholder="Enter email address">
                     </div>
                     <div id="registerError" class="error-message" style="display: none; color: #ff6b6b; margin-top: 10px; font-size: 14px;"></div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-outline" onclick="hideRegister()">取消</button>
+                    <button class="btn btn-outline" onclick="hideRegister()">Cancel</button>
                     <button class="btn btn-primary" onclick="doRegister()">
-                        <i class="fas fa-user-plus"></i> 注册
+                        <i class="fas fa-user-plus"></i> Register
                     </button>
                 </div>
                 <div class="modal-footer" style="border-top: 1px solid #e1e5e9; padding-top: 15px; margin-top: 15px;">
                     <p style="text-align: center; color: #999; font-size: 12px; margin: 0;">
-                        已有账号？<a href="#" onclick="showLogin(); return false;" style="color: #667eea;">立即登录</a>
+                        Already have an account? <a href="#" onclick="showLogin(); return false;" style="color: #667eea;">Login Now</a>
                     </p>
                 </div>
             </div>

@@ -120,7 +120,7 @@ class SearchAgent(BaseAgent):
                     'normalized_keywords': metadata.get('normalized_keywords')
                 }
             }
-            self.log(f"搜索完成，找到 {len(items)} 个结果")
+            self.log(f"Search completed, found {len(items)} results")
             return self.result
 
         except Exception as e:
@@ -183,12 +183,12 @@ class DownloadAgent(BaseAgent):
                 # 下载论文PDF
                 downloaded_files = self.base_agent.download_papers()
                 updated_items = self.base_agent.papers
-                self.log(f"论文下载完成，成功下载 {len(downloaded_files)} 个PDF文件")
+                self.log(f"Paper download completed, successfully downloaded {len(downloaded_files)} PDF files")
             else:
                 # 下载数据集
                 downloaded_files = self.base_agent.download_datasets()
                 updated_items = self.base_agent.datasets
-                self.log(f"数据集下载完成，成功下载 {len(downloaded_files)} 个数据集文件")
+                self.log(f"Dataset download completed, successfully downloaded {len(downloaded_files)} dataset files")
 
                 # 为数据集设置文件名字段 - 添加详细调试
                 for i, dataset in enumerate(updated_items):
@@ -250,7 +250,7 @@ class DownloadAgent(BaseAgent):
                 else:
                     self.log(f"最终结果数据集 {i + 1} 没有 pdf_filename")
 
-            self.log(f"下载完成，成功下载 {len(downloaded_files)} 个文件")
+            self.log(f"Download completed, successfully downloaded {len(downloaded_files)} files")
             return self.result
 
         except Exception as e:
@@ -339,7 +339,7 @@ class AnalysisAgent(BaseAgent):
                 'papers': analyzed_items,  # 仍然返回papers字段保持接口一致
                 'search_type': search_type
             }
-            self.log(f"分析完成")
+            self.log(f"Analysis completed")
             return self.result
 
         except Exception as e:
@@ -399,7 +399,7 @@ class ReportAgent(BaseAgent):
                 'report_path': report_path,
                 'search_type': search_type
             }
-            self.log(f"报告生成完成: {report_path}")
+            self.log(f"Report generation completed: {report_path}")
             return self.result
 
         except Exception as e:
@@ -440,25 +440,25 @@ class RecommendationAgent(BaseAgent):
             keywords_summary = ', '.join(set(keywords_list[:10]))  # 取最近10个不同的关键词
             type_summary = ', '.join(set(search_types))
 
-            prompt = f"""基于用户的搜索历史，提供5个个性化的研究推荐。用户关注的关键词包括：{keywords_summary}。搜索类型：{type_summary}。
+            prompt = f"""Based on the user's search history, provide 5 personalized research recommendations. User's keywords of interest include: {keywords_summary}. Search types: {type_summary}.
 
-请分析用户的兴趣领域，并推荐相关的：
-1. 研究方向（2-3个）
-2. 值得关注的新兴技术或方法（2-3个）
+Please analyze the user's areas of interest and recommend:
+1. Research directions (2-3)
+2. Emerging technologies or methods worth watching (2-3)
 
-请用中文回答，格式为JSON：
+Please respond in English, format as JSON:
 {{
-    "research_directions": ["方向1", "方向2", "方向3"],
-    "emerging_technologies": ["技术1", "技术2", "技术3"],
-    "recommended_keywords": ["关键词1", "关键词2", "关键词3", "关键词4", "关键词5"],
-    "reasoning": "推荐理由（简短说明）"
+    "research_directions": ["Direction 1", "Direction 2", "Direction 3"],
+    "emerging_technologies": ["Technology 1", "Technology 2", "Technology 3"],
+    "recommended_keywords": ["Keyword 1", "Keyword 2", "Keyword 3", "Keyword 4", "Keyword 5"],
+    "reasoning": "Recommendation reasoning (brief explanation)"
 }}"""
 
             response = self.client.chat.completions.create(
                 model="deepseek-chat",
                 messages=[
                     {"role": "system",
-                     "content": "你是一个学术研究推荐专家，能够根据用户的搜索历史提供精准的个性化推荐。"},
+                     "content": "You are an academic research recommendation expert, capable of providing accurate personalized recommendations based on user search history."},
                     {"role": "user", "content": prompt}
                 ],
                 temperature=0.7,
@@ -478,10 +478,10 @@ class RecommendationAgent(BaseAgent):
             except:
                 # 如果解析失败，使用默认结构
                 recommendation_data = {
-                    "research_directions": ["基于用户历史的推荐研究方向"],
-                    "emerging_technologies": ["相关新兴技术"],
-                    "recommended_keywords": keywords_list[:5] if keywords_list else ["LLM", "AI", "机器学习"],
-                    "reasoning": "基于您的搜索历史分析得出"
+                    "research_directions": ["Recommended research directions based on user history"],
+                    "emerging_technologies": ["Related emerging technologies"],
+                    "recommended_keywords": keywords_list[:5] if keywords_list else ["LLM", "AI", "Machine Learning"],
+                    "reasoning": "Based on analysis of your search history"
                 }
 
             self.status = 'completed'
@@ -532,39 +532,39 @@ class TrendAnalysisAgent(BaseAgent):
             paper_dates = [p.get('published_date', '') if isinstance(p, dict) else getattr(p, 'published_date', '') for
                            p in papers_data[-20:]]
 
-            prompt = f"""基于用户的搜索历史和论文数据，分析研究趋势并预测未来热点。
+            prompt = f"""Based on the user's search history and paper data, analyze research trends and predict future hotspots.
 
-用户关注领域的关键词：{keywords_summary}
-最近研究的论文标题（示例）：{', '.join(paper_titles[:5]) if paper_titles else '无'}
-论文发表时间范围：{min(paper_dates) if paper_dates else '未知'} 至 {max(paper_dates) if paper_dates else '未知'}
+User's keywords of interest: {keywords_summary}
+Recent paper titles (examples): {', '.join(paper_titles[:5]) if paper_titles else 'None'}
+Paper publication date range: {min(paper_dates) if paper_dates else 'Unknown'} to {max(paper_dates) if paper_dates else 'Unknown'}
 
-请分析并提供：
-1. 当前研究趋势（3-5个趋势）
-2. 未来1-2年的研究热点预测（3-5个）
-3. 可能的研究机会（2-3个）
+Please analyze and provide:
+1. Current research trends (3-5 trends)
+2. Future research hotspot predictions for the next 1-2 years (3-5 hotspots)
+3. Potential research opportunities (2-3 opportunities)
 
-请用中文回答，格式为JSON：
+Please respond in English, format as JSON:
 {{
     "current_trends": [
-        {{"trend": "趋势名称", "description": "趋势描述", "impact": "高/中/低"}},
+        {{"trend": "Trend name", "description": "Trend description", "impact": "High/Medium/Low"}},
         ...
     ],
     "future_hotspots": [
-        {{"hotspot": "热点名称", "description": "热点描述", "timeline": "预计时间"}},
+        {{"hotspot": "Hotspot name", "description": "Hotspot description", "timeline": "Expected time"}},
         ...
     ],
     "research_opportunities": [
-        {{"opportunity": "机会名称", "description": "机会描述", "potential": "高/中/低"}},
+        {{"opportunity": "Opportunity name", "description": "Opportunity description", "potential": "High/Medium/Low"}},
         ...
     ],
-    "summary": "总体趋势总结（2-3句话）"
+    "summary": "Overall trend summary (2-3 sentences)"
 }}"""
 
             response = self.client.chat.completions.create(
                 model="deepseek-chat",
                 messages=[
                     {"role": "system",
-                     "content": "你是一个研究趋势分析专家，能够基于数据洞察学术研究的发展方向和未来趋势。"},
+                     "content": "You are a research trend analysis expert, capable of gaining insights into the development direction and future trends of academic research based on data."},
                     {"role": "user", "content": prompt}
                 ],
                 temperature=0.7,
@@ -585,15 +585,15 @@ class TrendAnalysisAgent(BaseAgent):
                 # 如果解析失败，使用默认结构
                 trend_data = {
                     "current_trends": [
-                        {"trend": "基于用户历史分析的研究趋势", "description": "正在兴起的相关研究方向", "impact": "中"}
+                        {"trend": "Research trends based on user history analysis", "description": "Emerging related research directions", "impact": "Medium"}
                     ],
                     "future_hotspots": [
-                        {"hotspot": "预测的研究热点", "description": "未来可能的热点方向", "timeline": "1-2年"}
+                        {"hotspot": "Predicted research hotspots", "description": "Potential future hotspot directions", "timeline": "1-2 years"}
                     ],
                     "research_opportunities": [
-                        {"opportunity": "研究机会", "description": "值得关注的研究方向", "potential": "中"}
+                        {"opportunity": "Research opportunities", "description": "Research directions worth watching", "potential": "Medium"}
                     ],
-                    "summary": "基于您的搜索历史分析得出的研究趋势概览"
+                    "summary": "Research trend overview based on analysis of your search history"
                 }
 
             self.status = 'completed'
@@ -604,7 +604,7 @@ class TrendAnalysisAgent(BaseAgent):
                     'papers_count': len(papers_data)
                 }
             }
-            self.log(f"研究趋势分析完成")
+            self.log(f"Research trend analysis completed")
             return self.result
 
         except Exception as e:
@@ -706,7 +706,7 @@ class CoordinatorAgent:
 
         try:
             # 阶段1: 搜索
-            self.update_status('SearchAgent', 10, f'正在搜索关键词: {keywords}')
+            self.update_status('SearchAgent', 10, f'Searching keywords: {keywords}')
             search_result = self.agents['search'].execute({
                 'keywords': keywords,
                 'search_type': search_type,
@@ -726,17 +726,17 @@ class CoordinatorAgent:
             }
             # 搜索完成后立即更新状态
             if items:
-                self.update_status('SearchAgent', 20, f'搜索完成，找到 {len(items)} 个结果')
+                self.update_status('SearchAgent', 20, f'Search completed, found {len(items)} results')
 
             if not items:
-                workflow_result['error'] = f'未找到相关{search_type}'
+                workflow_result['error'] = f'No relevant {search_type} found'
                 self.task_status['status'] = 'completed'
-                self.update_status('SearchAgent', 20, '搜索完成，未找到结果')
+                self.update_status('SearchAgent', 20, 'Search completed, no results found')
                 return workflow_result
 
-            # 阶段2: 下载
-            download_type_name = 'PDF文件' if search_type == 'papers' else '数据集文件'
-            self.update_status('DownloadAgent', 30, f'正在下载 {len(items)} 个{download_type_name}...')
+            # Stage 2: Download
+            download_type_name = 'PDF files' if search_type == 'papers' else 'dataset files'
+            self.update_status('DownloadAgent', 30, f'Downloading {len(items)} {download_type_name}...')
 
             download_result = self.agents['download'].execute({
                 'papers': items,
@@ -775,27 +775,27 @@ class CoordinatorAgent:
                                 item['pdf_filename'] = filename
                             logger.info(f"为数据集 {i + 1} 生成文件名: {filename}")
 
-            download_status = f'下载完成，成功下载 {len(downloaded_files)} 个文件'
+            download_status = f'Download completed, successfully downloaded {len(downloaded_files)} files'
             self.update_status('DownloadAgent', 50, download_status)
 
-            # 阶段3: 分析
-            self.update_status('AnalysisAgent', 60, '正在使用DeepSeek API分析内容...')
+            # Stage 3: Analysis
+            self.update_status('AnalysisAgent', 60, 'Analyzing content using DeepSeek API...')
             analysis_result = self.agents['analysis'].execute({
                 'papers': items,
                 'search_type': search_type
             })
             analyzed_items = analysis_result.get('papers', items)
-            # 分析完成后立即更新状态
-            self.update_status('AnalysisAgent', 70, '分析完成')
+            # Update status immediately after analysis completion
+            self.update_status('AnalysisAgent', 70, 'Analysis completed')
 
-            # 阶段4: 生成报告
-            self.update_status('ReportAgent', 80, '正在生成结构化报告...')
+            # Stage 4: Generate report
+            self.update_status('ReportAgent', 80, 'Generating structured report...')
             report_result = self.agents['report'].execute({
                 'papers': analyzed_items,
                 'search_type': search_type
             })
-            # 报告生成完成后立即更新状态
-            self.update_status('ReportAgent', 95, '报告生成完成')
+            # Update status immediately after report generation completion
+            self.update_status('ReportAgent', 95, 'Report generation completed')
 
             # 准备最终结果 - 确保包含正确的数据
             workflow_result['papers'] = analyzed_items
@@ -809,17 +809,17 @@ class CoordinatorAgent:
                     elif isinstance(item, dict) and item.get('pdf_filename'):
                         logger.info(f"最终结果中数据集 {i + 1} 的文件名: {item['pdf_filename']}")
 
-            self.update_status('Coordinator', 100, '所有任务完成')
+            self.update_status('Coordinator', 100, 'All tasks completed')
             self.task_status['status'] = 'completed'
 
-            logger.info("工作流程执行完成")
+            logger.info("Workflow execution completed")
             return workflow_result
 
         except Exception as e:
             self.task_status['status'] = 'error'
             workflow_result['error'] = str(e)
-            self.update_status('Coordinator', 100, f'执行失败: {str(e)}')
-            logger.error(f"工作流程执行失败: {e}")
+            self.update_status('Coordinator', 100, f'Execution failed: {str(e)}')
+            logger.error(f"Workflow execution failed: {e}")
             return workflow_result
 
     # 添加辅助方法到 CoordinatorAgent
