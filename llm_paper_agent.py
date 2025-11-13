@@ -870,42 +870,110 @@ class LLMPaperAgent:
         lock = Lock()
 
         def download_single_paper(paper: Paper, index: int) -> Optional[str]:
-            """下载单个论文"""
-            try:
-                logger.info(f"下载论文 {index + 1}/{len(self.papers)}: {paper.title[:50]}...")
+            """下载单个论文（带重试机制）"""
+            # 生成文件名（格式：用户名-对话(对话编号)-搜索(搜索编号)-paper_序号_标题.pdf）
+            prefix = ""
+            if self.username and self.conversation_number:
+                prefix = f"{self.username}-对话{self.conversation_number}-"
+            if self.conversation_local_id:
+                prefix = f"{prefix}搜索{self.conversation_local_id}-"
+            filename = f"{prefix}paper_{index + 1}_{self._sanitize_filename(paper.title)}.pdf"
+            filepath = self.output_dir / filename
 
-                # 生成文件名（格式：用户名-对话(对话编号)-搜索(搜索编号)-paper_序号_标题.pdf）
-                prefix = ""
-                if self.username and self.conversation_number:
-                    prefix = f"{self.username}-对话{self.conversation_number}-"
-                if self.conversation_local_id:
-                    prefix = f"{prefix}搜索{self.conversation_local_id}-"
-                filename = f"{prefix}paper_{index + 1}_{self._sanitize_filename(paper.title)}.pdf"
-                filepath = self.output_dir / filename
-
-                if filepath.exists():
-                    logger.info(f"文件已存在，跳过: {filename}")
-                    with lock:
-                        downloaded_files.append(str(filepath))
-                    return str(filepath)
-
-                # 下载PDF
-                response = requests.get(paper.pdf_url, timeout=30, stream=True)
-                response.raise_for_status()
-
-                # 保存文件
-                with open(filepath, 'wb') as f:
-                    for chunk in response.iter_content(chunk_size=8192):
-                        f.write(chunk)
-
+            if filepath.exists():
+                logger.info(f"文件已存在，跳过: {filename}")
                 with lock:
                     downloaded_files.append(str(filepath))
-                logger.info(f"已下载: {filename}")
                 return str(filepath)
 
-            except Exception as e:
-                logger.error(f"下载论文失败 {paper.title}: {e}")
-                return None
+            logger.info(f"下载论文 {index + 1}/{len(self.papers)}: {paper.title[:50]}...")
+
+            # 尝试下载PDF（带重试机制）
+            pdf_urls_to_try = [paper.pdf_url]
+            
+            # 如果pdf_url看起来不是PDF链接（例如是HTML页面），尝试从页面提取
+            if not paper.pdf_url.endswith('.pdf') and paper.url:
+                extracted_pdf = self._extract_pdf_url_from_page(paper.url)
+                if extracted_pdf:
+                    pdf_urls_to_try.insert(0, extracted_pdf)  # 优先尝试提取的PDF链接
+            
+            # 尝试下载
+            for attempt, pdf_url in enumerate(pdf_urls_to_try, 1):
+                try:
+                    response = requests.get(pdf_url, timeout=30, stream=True, headers={'User-Agent': 'Mozilla/5.0'})
+                    response.raise_for_status()
+                    
+                    # 检查响应内容类型
+                    content_type = response.headers.get('Content-Type', '').lower()
+                    if 'pdf' not in content_type and not pdf_url.endswith('.pdf'):
+                        # 如果不是PDF，可能是HTML页面，继续尝试下一个URL
+                        if attempt < len(pdf_urls_to_try):
+                            continue
+                        raise ValueError(f"响应不是PDF格式: {content_type}")
+
+                    # 保存文件
+                    with open(filepath, 'wb') as f:
+                        for chunk in response.iter_content(chunk_size=8192):
+                            f.write(chunk)
+                    
+                    # 验证文件是否为有效的PDF
+                    try:
+                        with open(filepath, 'rb') as f:
+                            header = f.read(4)
+                            if header != b'%PDF':
+                                raise ValueError("下载的文件不是有效的PDF")
+                    except Exception:
+                        # 删除无效文件
+                        if filepath.exists():
+                            filepath.unlink()
+                        raise ValueError("下载的文件不是有效的PDF")
+
+                    with lock:
+                        downloaded_files.append(str(filepath))
+                    logger.info(f"已下载: {filename}")
+                    return str(filepath)
+
+                except Exception as e:
+                    if attempt < len(pdf_urls_to_try):
+                        logger.warning(f"下载尝试 {attempt} 失败，尝试下一个URL: {e}")
+                        continue
+                    else:
+                        logger.warning(f"所有URL尝试失败: {e}")
+
+            # 如果所有URL都失败，尝试重新搜索论文
+            logger.info(f"尝试重新搜索论文PDF: {paper.title[:50]}...")
+            retry_pdf_url = self._retry_search_paper_pdf(paper)
+            if retry_pdf_url:
+                try:
+                    response = requests.get(retry_pdf_url, timeout=30, stream=True, headers={'User-Agent': 'Mozilla/5.0'})
+                    response.raise_for_status()
+                    
+                    # 保存文件
+                    with open(filepath, 'wb') as f:
+                        for chunk in response.iter_content(chunk_size=8192):
+                            f.write(chunk)
+                    
+                    # 验证文件是否为有效的PDF
+                    try:
+                        with open(filepath, 'rb') as f:
+                            header = f.read(4)
+                            if header != b'%PDF':
+                                raise ValueError("下载的文件不是有效的PDF")
+                    except Exception:
+                        if filepath.exists():
+                            filepath.unlink()
+                        raise ValueError("下载的文件不是有效的PDF")
+
+                    with lock:
+                        downloaded_files.append(str(filepath))
+                    logger.info(f"通过重新搜索成功下载: {filename}")
+                    return str(filepath)
+                except Exception as e:
+                    logger.error(f"使用重新搜索的PDF链接下载失败: {e}")
+
+            # 所有尝试都失败
+            logger.error(f"下载论文失败 {paper.title[:50]}...: 所有重试方法均失败")
+            return None
 
         # 使用线程池并行下载
         with ThreadPoolExecutor(max_workers=self.max_workers_download) as executor:
@@ -1548,6 +1616,115 @@ class LLMPaperAgent:
         return dataset_files
 
     # ==================== 工具方法 ====================
+
+    def _extract_pdf_url_from_page(self, url: str) -> Optional[str]:
+        """从论文页面URL中提取PDF下载链接（支持NeurIPS、OpenReview等常见会议网站）"""
+        try:
+            # 处理NeurIPS会议网站
+            if 'proceedings.neurips.cc' in url or 'neurips.cc' in url:
+                # NeurIPS的PDF链接格式：将-Abstract-Conference.html替换为.pdf
+                if '-Abstract-' in url:
+                    pdf_url = url.replace('-Abstract-Conference.html', '.pdf')
+                    pdf_url = pdf_url.replace('-Abstract.html', '.pdf')
+                    return pdf_url
+                # 或者尝试从页面中提取
+                try:
+                    response = requests.get(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0'})
+                    if response.status_code == 200:
+                        soup = BeautifulSoup(response.text, 'html.parser')
+                        # 查找PDF链接
+                        pdf_links = soup.find_all('a', href=re.compile(r'\.pdf$'))
+                        if pdf_links:
+                            pdf_href = pdf_links[0].get('href')
+                            if pdf_href:
+                                if pdf_href.startswith('http'):
+                                    return pdf_href
+                                elif pdf_href.startswith('/'):
+                                    from urllib.parse import urljoin
+                                    return urljoin(url, pdf_href)
+                except Exception as e:
+                    logger.debug(f"从NeurIPS页面提取PDF链接失败: {e}")
+
+            # 处理OpenReview网站
+            if 'openreview.net' in url:
+                # OpenReview的PDF链接通常在页面中
+                try:
+                    response = requests.get(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0'})
+                    if response.status_code == 200:
+                        soup = BeautifulSoup(response.text, 'html.parser')
+                        # 查找PDF链接
+                        pdf_links = soup.find_all('a', href=re.compile(r'\.pdf|pdf'))
+                        for link in pdf_links:
+                            href = link.get('href', '')
+                            if 'pdf' in href.lower():
+                                if href.startswith('http'):
+                                    return href
+                                elif href.startswith('/'):
+                                    from urllib.parse import urljoin
+                                    return urljoin(url, href)
+                except Exception as e:
+                    logger.debug(f"从OpenReview页面提取PDF链接失败: {e}")
+
+            # 通用方法：尝试从页面中查找PDF链接
+            try:
+                response = requests.get(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0'})
+                if response.status_code == 200:
+                    soup = BeautifulSoup(response.text, 'html.parser')
+                    # 查找所有可能的PDF链接
+                    pdf_links = soup.find_all('a', href=re.compile(r'\.pdf$|pdf', re.I))
+                    for link in pdf_links:
+                        href = link.get('href', '')
+                        text = link.get_text().lower()
+                        if 'pdf' in text or href.endswith('.pdf'):
+                            if href.startswith('http'):
+                                return href
+                            elif href.startswith('/'):
+                                from urllib.parse import urljoin
+                                return urljoin(url, href)
+            except Exception as e:
+                logger.debug(f"从页面提取PDF链接失败: {e}")
+
+        except Exception as e:
+            logger.debug(f"提取PDF链接时出错: {e}")
+
+        return None
+
+    def _retry_search_paper_pdf(self, paper: Paper) -> Optional[str]:
+        """重新搜索论文的PDF链接（使用ArXiv）"""
+        try:
+            logger.info(f"尝试重新搜索论文PDF: {paper.title[:50]}...")
+            
+            # 使用论文标题搜索ArXiv
+            search_query = f"ti:{paper.title}"
+            search = arxiv.Search(
+                query=search_query,
+                max_results=5,
+                sort_by=arxiv.SortCriterion.Relevance
+            )
+            
+            results = list(search.results())
+            if results:
+                # 找到最匹配的结果
+                for result in results:
+                    # 简单匹配标题相似度
+                    if result.title.lower().strip() == paper.title.lower().strip():
+                        logger.info(f"在ArXiv找到匹配论文: {result.title}")
+                        return result.pdf_url
+                    # 或者检查标题是否包含关键词
+                    paper_keywords = set(paper.title.lower().split())
+                    result_keywords = set(result.title.lower().split())
+                    if len(paper_keywords & result_keywords) >= 3:  # 至少3个共同词
+                        logger.info(f"在ArXiv找到相似论文: {result.title}")
+                        return result.pdf_url
+                
+                # 如果没有精确匹配，返回第一个结果的PDF链接
+                if results:
+                    logger.info(f"使用ArXiv搜索结果: {results[0].title}")
+                    return results[0].pdf_url
+        except Exception as e:
+            logger.warning(f"重新搜索论文PDF失败: {e}")
+        
+        return None
 
     def _sanitize_filename(self, filename: str) -> str:
         """清理文件名"""

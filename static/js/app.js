@@ -3061,6 +3061,33 @@ async function reindexRag() {
     }
 }
 
+// 刷新用户个性化记忆（清空自定义回复前缀、问答历史等）
+async function refreshUserMemory() {
+    if (!confirm('确定要刷新个性化记忆吗？这将清空所有自定义回复前缀和问答历史，此操作不可恢复。')) {
+        return;
+    }
+    
+    try {
+        const resp = await fetch('/api/user/memory/refresh', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await resp.json().catch(() => ({}));
+        
+        if (resp.ok) {
+            showNotification('个性化记忆已刷新', 'success');
+        } else if (resp.status === 401) {
+            showNotification('请先登录', 'error');
+            if (typeof showLogin === 'function') showLogin();
+        } else {
+            showNotification(data.error || '刷新记忆失败', 'error');
+        }
+    } catch (e) {
+        console.error('刷新记忆失败:', e);
+        showNotification('刷新记忆失败：' + e.message, 'error');
+    }
+}
+
 // 加载个性化推荐（暂时下线）
 async function loadRecommendations() {
     const panel = document.getElementById('recommendationPanel');

@@ -22,7 +22,7 @@ import requests
 from flask import Flask, render_template, request, jsonify, send_file, send_from_directory, session
 from flask_cors import CORS
 from llm_paper_agent import LLMPaperAgent
-from typing import List, Tuple, Dict, Optional
+from typing import List, Tuple, Dict, Optional, Any, Callable
 
 # 配置日志
 logger = logging.getLogger(__name__)
@@ -491,6 +491,384 @@ CONVERSATIONS_FILE = Path('conversations.json')
 
 # 用户数据文件路径
 USERS_FILE = Path('users.json')
+
+# 用户记忆文件路径
+USER_MEMORY_FILE = Path('user_memory.json')
+_user_memory_lock = threading.Lock()
+MAX_QA_HISTORY = 50
+MAX_CUSTOM_INSTRUCTIONS = 20
+
+_MEMORY_SET_PATTERN = re.compile(
+    r'(?:以后|今后|往后|之后|请你以后)[^，。；;]*?(?:回答|回复)[^，。；;]*?(?:输出|说|带上|包含)(?P<content>.+)',
+    re.IGNORECASE
+)
+_MEMORY_CLEAR_PATTERN = re.compile(r'(?:取消|清除|删除)(?:[^，。；;]*)(?:记忆|指令)', re.IGNORECASE)
+
+def _load_all_user_memory() -> Dict[str, Any]:
+    """加载全部用户记忆数据。"""
+    if USER_MEMORY_FILE.exists():
+        try:
+            with open(USER_MEMORY_FILE, 'r', encoding='utf-8') as f:
+                fcntl.flock(f.fileno(), fcntl.LOCK_SH)
+                try:
+                    data = json.load(f)
+                finally:
+                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+            if isinstance(data, dict):
+                return data
+        except (json.JSONDecodeError, IOError, OSError) as e:
+            logger.warning(f"加载用户记忆失败: {e}，使用空字典")
+    return {}
+
+
+def _save_all_user_memory(data: Dict[str, Any]) -> None:
+    """保存全部用户记忆数据。"""
+    USER_MEMORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(USER_MEMORY_FILE, 'w', encoding='utf-8') as f:
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+            try:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
+            finally:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+    except (IOError, OSError) as e:
+        logger.error(f"保存用户记忆失败: {e}")
+        raise
+
+
+def _truncate_memory_lists(memory: Dict[str, Any]) -> Dict[str, Any]:
+    """限制记忆列表长度，避免无限增长。"""
+    history = memory.get('qa_history')
+    if isinstance(history, list):
+        memory['qa_history'] = history[-MAX_QA_HISTORY:]
+    else:
+        memory['qa_history'] = []
+
+    custom = memory.get('custom_instructions')
+    if isinstance(custom, list):
+        memory['custom_instructions'] = custom[-MAX_CUSTOM_INSTRUCTIONS:]
+    else:
+        memory['custom_instructions'] = []
+    return memory
+
+
+def _normalize_user_memory(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """确保记忆结构完整并限制长度。"""
+    memory: Dict[str, Any] = {}
+    if isinstance(raw, dict):
+        memory = dict(raw)
+    memory.setdefault('response_prefix', '')
+    memory.setdefault('response_suffix', '')
+    memory.setdefault('custom_instructions', [])
+    memory.setdefault('qa_history', [])
+    prefs = memory.get('response_preferences')
+    if not isinstance(prefs, dict):
+        prefs = {}
+    prefs.setdefault('include_word_count_on_any_reply', False)
+    prefs.setdefault('include_word_count_on_summary', False)
+    memory['response_preferences'] = prefs
+    return _truncate_memory_lists(memory)
+
+
+def get_user_memory(username: Optional[str]) -> Dict[str, Any]:
+    """获取某个用户的记忆，未登录返回默认结构。"""
+    if not username:
+        return _normalize_user_memory({})
+    data = _load_all_user_memory()
+    return _normalize_user_memory(data.get(username))
+
+
+def update_user_memory(username: Optional[str], updater: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]]) -> Dict[str, Any]:
+    """更新用户记忆，返回更新后的记忆。"""
+    if not username:
+        return _normalize_user_memory({})
+    with _user_memory_lock:
+        data = _load_all_user_memory()
+        current = _normalize_user_memory(data.get(username))
+        if updater:
+            updated = updater(current) or current
+        else:
+            updated = current
+        data[username] = _normalize_user_memory(updated)
+        _save_all_user_memory(data)
+        return data[username]
+
+
+def reset_user_memory(username: Optional[str]) -> Dict[str, Any]:
+    """刷新用户记忆为默认状态。"""
+    def _reset(_: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            'response_prefix': '',
+            'response_suffix': '',
+            'custom_instructions': [],
+            'qa_history': [],
+            'response_preferences': {
+                'include_word_count_on_any_reply': False,
+                'include_word_count_on_summary': False
+            }
+        }
+    return update_user_memory(username, _reset)
+
+
+def parse_memory_instruction(message: str) -> Optional[Dict[str, str]]:
+    """从输入消息中解析记忆指令。"""
+    if not message:
+        return None
+    text = message.strip()
+    if not text:
+        return None
+    lower_text = text.lower()
+
+    def has_any(words: List[str]) -> bool:
+        return any(word in text for word in words)
+
+    def has_negative() -> bool:
+        return any(word in text for word in ['不用', '不必', '不要', '无需', '不需', '不再', '取消', '停止', '别'])
+
+    # 特殊指令：概括/总结时报告字数
+    if has_any(['概括', '总结', '摘要']) and has_any(['报告', '内容', '总结']):
+        if has_any(['字数', '字符数', '字数统计']):
+            if has_negative():
+                return {'action': 'clear_summary_wordcount'}
+            if has_any(['告诉', '告知', '提供', '展示', '说明', '先告知']):
+                return {'action': 'set_summary_wordcount'}
+
+    # 特殊指令：使用所选文件作答时附带字数
+    if has_any(['文件', '材料', '文档']) and has_any(['字数', '字符数', '字数统计']) and has_any(['回答', '回复', '解答', '生成']):
+        if has_any(['选择', '所选', '选过', '这些']) or '所选' in lower_text or '选定' in lower_text:
+            if has_negative():
+                return {'action': 'clear_any_reply_wordcount'}
+            if has_any(['告诉', '告知', '提供', '展示', '说明', '先告知']):
+                return {'action': 'set_any_reply_wordcount'}
+
+    if _MEMORY_CLEAR_PATTERN.search(text):
+        return {'action': 'clear_response_prefix'}
+    match = _MEMORY_SET_PATTERN.search(text)
+    if match:
+        content = (match.group('content') or '').strip()
+        if not content:
+            return None
+        content = content.strip('“”"\'：:，。；;、 ')
+        content = re.sub(r'\s+', ' ', content)
+        if not content:
+            return None
+        if len(content) > 60:
+            content = content[:60]
+        return {'action': 'set_response_prefix', 'value': content}
+    return None
+
+
+def _apply_memory_instruction(memory: Dict[str, Any], instruction: Dict[str, str], source_text: str) -> Dict[str, Any]:
+    """应用解析出的记忆指令。"""
+    action = instruction.get('action')
+    now_iso = datetime.now().isoformat()
+    log_entry = {
+        'action': action,
+        'source': source_text,
+        'created_at': now_iso
+    }
+
+    if action == 'set_response_prefix':
+        value = instruction.get('value', '').strip()
+        memory['response_prefix'] = value
+        log_entry['value'] = value
+    elif action == 'clear_response_prefix':
+        memory['response_prefix'] = ''
+    elif action in {'set_summary_wordcount', 'clear_summary_wordcount', 'set_any_reply_wordcount', 'clear_any_reply_wordcount'}:
+        prefs = memory.get('response_preferences')
+        if not isinstance(prefs, dict):
+            prefs = {
+                'include_word_count_on_any_reply': False,
+                'include_word_count_on_summary': False
+            }
+        if action == 'set_summary_wordcount':
+            prefs['include_word_count_on_summary'] = True
+        elif action == 'clear_summary_wordcount':
+            prefs['include_word_count_on_summary'] = False
+        elif action == 'set_any_reply_wordcount':
+            prefs['include_word_count_on_any_reply'] = True
+        elif action == 'clear_any_reply_wordcount':
+            prefs['include_word_count_on_any_reply'] = False
+        memory['response_preferences'] = prefs
+    else:
+        return _truncate_memory_lists(memory)
+
+    custom = memory.get('custom_instructions', [])
+    if not isinstance(custom, list):
+        custom = []
+    custom.append(log_entry)
+    memory['custom_instructions'] = custom
+    return _truncate_memory_lists(memory)
+
+
+def _build_instruction_ack(instruction: Dict[str, str]) -> str:
+    """根据指令类型生成确认回复。"""
+    action = instruction.get('action')
+    if action == 'set_response_prefix':
+        value = instruction.get('value', '')
+        return f"好的，已记住。后续回复会包含：{value}"
+    if action == 'clear_response_prefix':
+        return "好的，已清除之前的回复前缀指令。"
+    if action == 'set_summary_wordcount':
+        return "好的，后续为您概括报告时将优先提供所选文件的字数统计。"
+    if action == 'clear_summary_wordcount':
+        return "好的，后续概括报告时不再附带文件字数。"
+    if action == 'set_any_reply_wordcount':
+        return "好的，后续基于所选文件作答时都会附带文件字数统计。"
+    if action == 'clear_any_reply_wordcount':
+        return "好的，后续回答时将不再附带文件字数。"
+    return "好的，记忆已更新。"
+
+
+def apply_memory_to_reply(memory: Dict[str, Any], reply: str) -> str:
+    """根据用户记忆调整回复内容。"""
+    prefix = str(memory.get('response_prefix', '') or '').strip()
+    suffix = str(memory.get('response_suffix', '') or '').strip()
+    segments = []
+    if prefix:
+        segments.append(prefix)
+    segments.append(reply.strip())
+    if suffix:
+        segments.append(suffix)
+    return "\n".join(part for part in segments if part)
+
+
+def _append_qa_history(memory: Dict[str, Any], question: str, answer: str) -> Dict[str, Any]:
+    """将一轮问答写入记忆。"""
+    history = memory.get('qa_history', [])
+    if not isinstance(history, list):
+        history = []
+    history.append({
+        'question': question,
+        'answer': answer,
+        'created_at': datetime.now().isoformat()
+    })
+    memory['qa_history'] = history
+    return _truncate_memory_lists(memory)
+
+
+DEFAULT_RECOMMENDATIONS = [
+    "请推荐当前值得跟进的最新研究问题",
+    "有没有相关的开源数据集供实验使用？",
+    "能否给出进一步的实操建议？",
+    "有哪些关键风险需要注意？",
+    "是否存在可复现的基线方法？"
+]
+
+
+def _generate_recommendations_from_history(history: List[Dict[str, Any]], max_items: int = 5) -> List[str]:
+    """基于历史问答生成推荐询问。"""
+    if not history:
+        return DEFAULT_RECOMMENDATIONS[:max_items]
+
+    suggestions: List[str] = []
+    seen = set()
+    for record in reversed(history):
+        question = str(record.get('question', '')).strip()
+        if not question:
+            continue
+        base = re.sub(r'[？?。!！…\s]+$', '', question)
+        templates = [
+            f"继续深入：{base}",
+            f"有没有相关案例：{base}",
+            f"需要哪些关键参考：{base}"
+        ]
+        for item in templates:
+            if len(suggestions) >= max_items:
+                break
+            if item and item not in seen:
+                suggestions.append(item)
+                seen.add(item)
+        if len(suggestions) >= max_items:
+            break
+
+    for default in DEFAULT_RECOMMENDATIONS:
+        if len(suggestions) >= max_items:
+            break
+        if default not in seen:
+            suggestions.append(default)
+            seen.add(default)
+
+    return suggestions[:max_items]
+
+
+def _format_char_count(num: int) -> str:
+    if num < 0:
+        num = 0
+    if num < 100:
+        return str(num)
+    if num < 1000:
+        return str(int(round(num / 10.0) * 10))
+    if num < 10000:
+        return f"{int(round(num / 100.0) * 100):,}"
+    return f"{int(round(num / 1000.0) * 1000):,}"
+
+
+def _compute_file_word_stats(username: str, files: List[str]) -> Tuple[List[Dict[str, Any]], int]:
+    user_dir = get_user_output_dir(username)
+    stats: List[Dict[str, Any]] = []
+    total_chars = 0
+    for name in files:
+        if not name:
+            continue
+        path = user_dir / Path(name).name
+        try:
+            path = path.resolve()
+            path.relative_to(user_dir.resolve())
+        except Exception:
+            continue
+        if not path.exists() or not path.is_file():
+            continue
+        try:
+            text = _read_file_text(path)
+        except Exception:
+            text = ""
+        if not text:
+            continue
+        char_count = len(re.sub(r'\s+', '', text))
+        stats.append({
+            'name': path.name,
+            'chars': char_count
+        })
+        total_chars += char_count
+    return stats, total_chars
+
+
+def _format_word_count_section(stats: List[Dict[str, Any]], total_chars: int) -> str:
+    if not stats:
+        return ""
+    lines = ["**文件字数统计**"]
+    for item in stats:
+        name = item.get('name', '未知文件')
+        chars = item.get('chars', 0)
+        lines.append(f"- {name}: 约 {_format_char_count(chars)} 字")
+    lines.append(f"- 总计: 约 {_format_char_count(total_chars)} 字")
+    return "\n".join(lines)
+
+
+def _is_summary_like_request(message: str) -> bool:
+    if not message:
+        return False
+    text = message.lower()
+    keywords = ['概括', '总结', '摘要', 'summary']
+    if any(k in text for k in keywords):
+        return True
+    return False
+
+
+def _should_include_word_count(memory: Dict[str, Any], message: str, files: List[str]) -> bool:
+    if not files:
+        return False
+    prefs = memory.get('response_preferences', {})
+    include_any = bool(prefs.get('include_word_count_on_any_reply'))
+    include_summary = bool(prefs.get('include_word_count_on_summary'))
+    if include_any:
+        return True
+    if include_summary and _is_summary_like_request(message):
+        return True
+    return False
 
 # 会话token存储（内存中，实际应用应使用Redis等）
 user_sessions = {}
@@ -1465,13 +1843,37 @@ def start_task():
 
 @app.route('/api/recommendations', methods=['GET'])
 def get_recommendations():
-    """获取个性化推荐（暂时下线）"""
-    return jsonify({'error': '个性化推荐功能已暂时下线'}), 404
+    """获取基于用户记忆的推荐询问。"""
+    is_logged_in, username, error_response, status_code = require_login()
+    if not is_logged_in:
+        return error_response, status_code
+
+    memory = get_user_memory(username)
+    history = memory.get('qa_history', [])
+    recommendations = _generate_recommendations_from_history(history, max_items=5)
+    source = 'qa_history' if history else 'default'
+    return jsonify({
+        'recommendations': recommendations,
+        'source': source
+    })
 
 @app.route('/api/trends', methods=['GET'])
 def get_trends():
     """获取研究趋势分析（暂时下线）"""
     return jsonify({'error': '研究趋势分析功能已暂时下线'}), 404
+
+@app.route('/api/user/memory/refresh', methods=['POST'])
+def refresh_memory():
+    """刷新当前用户的个性化记忆。"""
+    is_logged_in, username, error_response, status_code = require_login()
+    if not is_logged_in:
+        return error_response, status_code
+
+    memory = reset_user_memory(username)
+    return jsonify({
+        'message': '个性化记忆已刷新',
+        'memory': memory
+    })
 
 @app.route('/api/personal_chat', methods=['POST'])
 def personal_chat():
@@ -1491,6 +1893,20 @@ def personal_chat():
     custom_model = (data.get('model') or '').strip()
     if not message:
         return jsonify({'error': '消息为空'}), 400
+
+    memory_instruction = parse_memory_instruction(message)
+    if memory_instruction:
+        updated_memory = update_user_memory(
+            username,
+            lambda memo: _apply_memory_instruction(memo, memory_instruction, message)
+        )
+        ack_message = _build_instruction_ack(memory_instruction)
+        final_reply = apply_memory_to_reply(updated_memory, ack_message)
+        return jsonify({
+            'reply': final_reply,
+            'memory_updated': True,
+            'memory_action': memory_instruction.get('action')
+        })
 
     # 优先尝试RAG检索
     rag_snippets: List[str] = []
@@ -1665,7 +2081,23 @@ def personal_chat():
             max_tokens=MAX_COMPLETION_TOKENS
         )
         reply = resp.choices[0].message.content.strip()
-        return jsonify({'reply': reply})
+        final_reply = reply
+        current_memory = None
+        if username:
+            current_memory = get_user_memory(username)
+            word_section = ""
+            if _should_include_word_count(current_memory, message, files):
+                stats, total_chars = _compute_file_word_stats(username, files)
+                word_section = _format_word_count_section(stats, total_chars)
+            reply_with_extras = reply
+            if word_section:
+                reply_with_extras = f"{word_section}\n\n{reply}"
+            final_reply = apply_memory_to_reply(current_memory, reply_with_extras)
+            update_user_memory(
+                username,
+                lambda memo: _append_qa_history(memo, message, final_reply)
+            )
+        return jsonify({'reply': final_reply})
     except Exception as e:
         # 友好错误提示：识别上下文超限/400
         err_text = str(e)
